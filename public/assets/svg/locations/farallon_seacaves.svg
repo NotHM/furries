@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 64" preserveAspectRatio="xMidYMid slice" data-qwen-svg="1.0" data-zone-id="farallon_seacaves">
+  <defs>
+    <linearGradient id="sky-farallon_seacaves" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1c1917"/>
+      <stop offset="100%" stop-color="#44403c"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="64" fill="url(#sky-farallon_seacaves)"/>
+  <rect x="-40" y="10" width="70" height="7" rx="3" fill="#e2e8f0" opacity="0.24">
+    <animate attributeName="x" values="-40;210" dur="12s" repeatCount="indefinite"/>
+  </rect>
+  <path d="M40,64 C44,18 156,18 160,64 Z" fill="#090d16" stroke="#a855f7" stroke-width="3"/>
+      <circle cx="100" cy="40" r="10" fill="#a855f7" opacity="0.7"><animate attributeName="r" values="8;13;8" dur="1.8s" repeatCount="indefinite"/></circle>
+  <text x="10" y="58" font-family="monospace" font-weight="900" font-size="8" fill="#fde047" stroke="#020617" stroke-width="2" paint-order="stroke">FARALLON SEA-CAVES</text>
+</svg>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDisplayName</key>
+  <string>Furries</string>
+  <key>CFBundleIdentifier</key>
+  <string>com.furries.rpg</string>
+  <key>NSBluetoothAlwaysUsageDescription</key>
+  <string>Furries uses Bluetooth Low Energy mesh networking to chat with nearby SF Bay Area trainers and trade Furries offline.</string>
+  <key>NSBluetoothPeripheralUsageDescription</key>
+  <string>Furries relays encrypted BLE mesh chat messages between nearby trainers.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Furries uses the microphone for optional voice chat with local AI NPCs.</string>
+  <key>UIBackgroundModes</key>
+  <array>
+    <string>bluetooth-central</string>
+    <string>bluetooth-peripheral</string>
+  </array>
+</dict>
+</plist>

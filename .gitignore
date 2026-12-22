@@ -1,0 +1,31 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+src-tauri/target/
+
+# OS & Logs
+.DS_Store
+*.log
+
+# Local Environment & Secrets
+.env
+.env.local
+.env.mobile
+.secrets/
+*.keystore
+*.jks
+keystore.properties
+
+# Android Build & Local SDK Config
+src-tauri/gen/android/.gradle/
+src-tauri/gen/android/build/
+src-tauri/gen/android/app/build/
+src-tauri/gen/android/local.properties
+
+# iOS Build & Provisioning
+src-tauri/gen/apple/build/
+*.apk
+*.aab
+*.ipa
+*.p12
+*.mobileprovision

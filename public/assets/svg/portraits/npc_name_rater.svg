@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-qwen-svg="1.0" data-portrait-id="npc_name_rater" data-angle="front" data-wireframe="false" data-state="idle">
+  <defs>
+    <linearGradient id="fur-main-923" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e35151"/><stop offset="100%" stop-color="#dc2626"/>
+    </linearGradient>
+    <style>
+  svg[data-qwen-svg] .angle-view { display: none; }
+  svg[data-qwen-svg]:not([data-angle]) .angle-front,
+  svg[data-qwen-svg][data-angle="front"] .angle-front,
+  svg[data-qwen-svg][data-angle="back"] .angle-back,
+  svg[data-qwen-svg][data-angle="left"] .angle-left,
+  svg[data-qwen-svg][data-angle="right"] .angle-right { display: inline; }
+
+  svg[data-qwen-svg] .layer-wireframe { display: none; pointer-events: none; }
+  svg[data-qwen-svg][data-wireframe="true"] .layer-wireframe { display: inline; }
+  svg[data-qwen-svg][data-wireframe="true"] .skin-layer { opacity: 0.26; }
+
+  svg[data-qwen-svg][data-state="walk"] .limb-leg-l { transform-origin: 54px 96px; animation: qwenStepL 0.42s ease-in-out infinite; }
+  svg[data-qwen-svg][data-state="walk"] .limb-leg-r { transform-origin: 74px 96px; animation: qwenStepR 0.42s ease-in-out infinite; }
+  svg[data-qwen-svg][data-state="walk"] .limb-arm-l { transform-origin: 46px 70px; animation: qwenStepR 0.42s ease-in-out infinite; }
+  svg[data-qwen-svg][data-state="walk"] .limb-arm-r { transform-origin: 82px 70px; animation: qwenStepL 0.42s ease-in-out infinite; }
+  svg[data-qwen-svg][data-state="walk"] .rig-torso  { animation: qwenWalkBob 0.42s ease-in-out infinite; }
+
+  svg[data-qwen-svg][data-state="attack"] .rig-root   { animation: qwenLunge 0.34s steps(4) 1; }
+  svg[data-qwen-svg][data-state="attack"] .limb-arm-r { transform-origin: 82px 70px; animation: qwenSwipe 0.34s ease-out 1; }
+  svg[data-qwen-svg][data-state="hit"]    .rig-root   { animation: qwenHit 0.28s steps(3) 2; }
+  svg[data-qwen-svg][data-state="faint"]  .rig-root   { animation: qwenFaint 0.55s steps(6) forwards; }
+  svg[data-qwen-svg][data-state="capture"] .rig-root  { animation: qwenCapture 0.48s ease-in forwards; }
+
+  @keyframes qwenStepL   { 0%,100%{transform:rotate(-13deg)} 50%{transform:rotate(13deg)} }
+  @keyframes qwenStepR   { 0%,100%{transform:rotate(13deg)} 50%{transform:rotate(-13deg)} }
+  @keyframes qwenWalkBob { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-2.5px)} }
+  @keyframes qwenLunge   { 0%,100%{transform:translate(0,0)} 50%{transform:translate(11px,-5px)} }
+  @keyframes qwenSwipe   { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(-38deg)} }
+  @keyframes qwenHit     { 0%,100%{opacity:1;transform:translate(0,0)} 50%{opacity:0.25;transform:translate(-6px,0)} }
+  @keyframes qwenFaint   { to{opacity:0;transform:translate(0,36px)} }
+  @keyframes qwenCapture { to{opacity:0;transform:translate(0,-14px)} }
+</style>
+  </defs>
+  <g class="rig-root">
+    <rect width="128" height="128" rx="14" fill="#181425" stroke="#38bdf8" stroke-width="4"/>
+    <g class="skin-layer">
+      <path d="M24,124 C26,90 42,80 64,80 C86,80 102,90 104,124 Z" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+      <path d="M48,80 L64,102 L80,80 Z" fill="#38bdf8" opacity="0.85"/>
+      <g id="part-head" transform="translate(-6 12) scale(1.12)">
+    <g id="part-ears">
+      
+      <path d="M55,30 Q44,12 34,17" fill="none" stroke="#38bdf8" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="34" cy="17" r="3.4" fill="#dc2626" stroke="#181425" stroke-width="1.8"/>
+      <path d="M73,30 Q84,12 94,17" fill="none" stroke="#38bdf8" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="94" cy="17" r="3.4" fill="#dc2626" stroke="#181425" stroke-width="1.8"/>
+      <animateTransform attributeName="transform" type="rotate" values="0 64 32; -2.8 64 32; 2.8 64 32; 0 64 32" dur="2.4s" repeatCount="indefinite"/>
+    </g>
+    
+      <path d="M46,43 C46,31 54,28 64,28 C74,28 82,31 82,43 C80,54 71,58 64,58 C57,58 48,54 46,43 Z" fill="url(#fur-main-923)" stroke="#181425" stroke-width="2.3"/>
+    <g id="part-eyes">
+    
+        <ellipse cx="55" cy="41" rx="5.300000000000001" ry="5.4" fill="#38bdf8" stroke="#181425" stroke-width="2"/>
+        <ellipse cx="53.8" cy="39.2" rx="2" ry="2.4" fill="#ffffff" opacity="0.85"/>
+        <circle cx="56.4" cy="42.8" r="1.1" fill="#ffffff" opacity="0.65"/>
+    
+        <ellipse cx="73" cy="41" rx="5.300000000000001" ry="5.4" fill="#38bdf8" stroke="#181425" stroke-width="2"/>
+        <ellipse cx="71.8" cy="39.2" rx="2" ry="2.4" fill="#ffffff" opacity="0.85"/>
+        <circle cx="74.4" cy="42.8" r="1.1" fill="#ffffff" opacity="0.65"/>
+    <animate attributeName="opacity" values="1;1;0.08;1" keyTimes="0;0.92;0.96;1" dur="3.6s" repeatCount="indefinite"/>
+  </g>
+    <g id="part-mouth"><path d="M58,52 Q64,56 70,52" fill="none" stroke="#181425" stroke-width="1.9" stroke-linecap="round"/></g>
+  </g>
+    </g>
+    <g class="layer-wireframe" stroke="#22d3ee" stroke-width="1.6" fill="none">
+    <line x1="64" y1="42" x2="64" y2="66"/><line x1="64" y1="66" x2="64" y2="94"/>
+    <line x1="48" y1="68" x2="80" y2="68"/><line x1="48" y1="68" x2="38" y2="88"/><line x1="80" y1="68" x2="90" y2="88"/>
+    <line x1="54" y1="94" x2="74" y2="94"/><line x1="54" y1="94" x2="52" y2="111"/><line x1="74" y1="94" x2="76" y2="111"/>
+    <line x1="64" y1="90" x2="26" y2="64"/>
+    
+    <g fill="#facc15" stroke="#020617" stroke-width="1">
+      <circle cx="64" cy="42" r="2.8"/><circle cx="64" cy="66" r="2.8"/><circle cx="64" cy="94" r="2.8"/>
+      <circle cx="52" cy="111" r="2.4"/><circle cx="76" cy="111" r="2.4"/>
+    </g>
+  </g>
+    <text x="64" y="121" text-anchor="middle" font-family="monospace" font-weight="900" font-size="8" fill="#38bdf8" stroke="#020617" stroke-width="2" paint-order="stroke">BAY NAME RATER</text>
+  </g>
+</svg>

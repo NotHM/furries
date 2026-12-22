@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-qwen-svg="1.0" data-portrait-id="boss_kael_1" data-angle="front" data-wireframe="false" data-state="idle">
+  <defs>
+    <linearGradient id="fur-main-915" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e35151"/><stop offset="100%" stop-color="#dc2626"/>
+    </linearGradient>
+    <style>
+  svg[data-qwen-svg] .angle-view { display: none; }
+  svg[data-qwen-svg]:not([data-angle]) .angle-front,
+  svg[data-qwen-svg][data-angle="front"] .angle-front,
+  svg[data-qwen-svg][data-angle="back"] .angle-back,
+  svg[data-qwen-svg][data-angle="left"] .angle-left,
+  svg[data-qwen-svg][data-angle="right"] .angle-right { display: inline; }
+
+  svg[data-qwen-svg] .layer-wireframe { display: none; pointer-events: none; }
+  svg[data-qwen-svg][data-wireframe="true"] .layer-wireframe { display: inline; }
+  svg[data-qwen-svg][data-wireframe="true"] .skin-layer { opacity: 0.26; }
+
+  svg[data-qwen-svg][data-state="walk"] .limb-leg-l { transform-origin: 54px 96px; animation: qwenStepL 0.42s ease-in-out infinite; }
+  svg[data-qwen-svg][data-state="walk"] .limb-leg-r { transform-origin: 74px 96px; animation: qwenStepR 0.42s ease-in-out infinite; }
+  svg[data-qwen-svg][data-state="walk"] .limb-arm-l { transform-origin: 46px 70px; animation: qwenStepR 0.42s ease-in-out infinite; }
+  svg[data-qwen-svg][data-state="walk"] .limb-arm-r { transform-origin: 82px 70px; animation: qwenStepL 0.42s ease-in-out infinite; }
+  svg[data-qwen-svg][data-state="walk"] .rig-torso  { animation: qwenWalkBob 0.42s ease-in-out infinite; }
+
+  svg[data-qwen-svg][data-state="attack"] .rig-root   { animation: qwenLunge 0.34s steps(4) 1; }
+  svg[data-qwen-svg][data-state="attack"] .limb-arm-r { transform-origin: 82px 70px; animation: qwenSwipe 0.34s ease-out 1; }
+  svg[data-qwen-svg][data-state="hit"]    .rig-root   { animation: qwenHit 0.28s steps(3) 2; }
+  svg[data-qwen-svg][data-state="faint"]  .rig-root   { animation: qwenFaint 0.55s steps(6) forwards; }
+  svg[data-qwen-svg][data-state="capture"] .rig-root  { animation: qwenCapture 0.48s ease-in forwards; }
+
+  @keyframes qwenStepL   { 0%,100%{transform:rotate(-13deg)} 50%{transform:rotate(13deg)} }
+  @keyframes qwenStepR   { 0%,100%{transform:rotate(13deg)} 50%{transform:rotate(-13deg)} }
+  @keyframes qwenWalkBob { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-2.5px)} }
+  @keyframes qwenLunge   { 0%,100%{transform:translate(0,0)} 50%{transform:translate(11px,-5px)} }
+  @keyframes qwenSwipe   { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(-38deg)} }
+  @keyframes qwenHit     { 0%,100%{opacity:1;transform:translate(0,0)} 50%{opacity:0.25;transform:translate(-6px,0)} }
+  @keyframes qwenFaint   { to{opacity:0;transform:translate(0,36px)} }
+  @keyframes qwenCapture { to{opacity:0;transform:translate(0,-14px)} }
+</style>
+  </defs>
+  <g class="rig-root">
+    <rect width="128" height="128" rx="14" fill="#181425" stroke="#fde047" stroke-width="4"/>
+    <g class="skin-layer">
+      <path d="M24,124 C26,90 42,80 64,80 C86,80 102,90 104,124 Z" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+      <path d="M48,80 L64,102 L80,80 Z" fill="#fde047" opacity="0.85"/>
+      <g id="part-head" transform="translate(-6 12) scale(1.12)">
+    <g id="part-ears">
+      
+      <circle cx="47" cy="29" r="7.5" fill="#dc2626" stroke="#181425" stroke-width="2.2"/>
+      <circle cx="47" cy="29" r="3.8" fill="#fff7ed"/>
+      <circle cx="81" cy="29" r="7.5" fill="#dc2626" stroke="#181425" stroke-width="2.2"/>
+      <circle cx="81" cy="29" r="3.8" fill="#fff7ed"/>
+      <animateTransform attributeName="transform" type="rotate" values="0 64 32; -2.8 64 32; 2.8 64 32; 0 64 32" dur="2.4s" repeatCount="indefinite"/>
+    </g>
+    
+      <path d="M44,44 C44,30 53,26 64,26 C75,26 84,30 84,44 L90,48 L82,52 C76,58 52,58 46,52 L38,48 Z" fill="url(#fur-main-915)" stroke="#181425" stroke-width="2.4"/>
+      <path d="M45,48 C50,45 57,46 64,46 C71,46 78,45 83,48 C78,56 71,58 64,58 C57,58 50,56 45,48 Z" fill="#fff7ed"/>
+    <g id="part-eyes">
+    
+      <ellipse cx="55" cy="41" rx="4.2" ry="4.9" fill="#ffffff" stroke="#181425" stroke-width="1.9"/>
+      <ellipse cx="55" cy="41.6" rx="2.9" ry="3.5" fill="#fde047"/>
+      <ellipse cx="55" cy="41.8" rx="1.8" ry="2.3" fill="#181425"/>
+      <circle cx="53.6" cy="39.2" r="1.6" fill="#ffffff"/>
+      <circle cx="56.2" cy="42.6" r="0.8" fill="#ffffff" opacity="0.9"/>
+      <path d="M50.8,36.6 Q55,33.7 59.2,37.9" fill="none" stroke="#181425" stroke-width="2.1" stroke-linecap="round"/>
+    
+      <ellipse cx="73" cy="41" rx="4.2" ry="4.9" fill="#ffffff" stroke="#181425" stroke-width="1.9"/>
+      <ellipse cx="73" cy="41.6" rx="2.9" ry="3.5" fill="#fde047"/>
+      <ellipse cx="73" cy="41.8" rx="1.8" ry="2.3" fill="#181425"/>
+      <circle cx="71.6" cy="39.2" r="1.6" fill="#ffffff"/>
+      <circle cx="74.2" cy="42.6" r="0.8" fill="#ffffff" opacity="0.9"/>
+      <path d="M77.2,36.6 Q73,33.7 68.8,37.9" fill="none" stroke="#181425" stroke-width="2.1" stroke-linecap="round"/>
+    <animate attributeName="opacity" values="1;1;0.08;1" keyTimes="0;0.92;0.96;1" dur="3.6s" repeatCount="indefinite"/>
+  </g>
+    <g id="part-mouth">
+      <ellipse cx="64" cy="49.5" rx="4.6" ry="3.1" fill="#181425"/>
+      <path d="M57,54 Q64,58 71,54" fill="none" stroke="#181425" stroke-width="1.9" stroke-linecap="round"/>
+      </g>
+  </g>
+    </g>
+    <g class="layer-wireframe" stroke="#22d3ee" stroke-width="1.6" fill="none">
+    <line x1="64" y1="42" x2="64" y2="66"/><line x1="64" y1="66" x2="64" y2="94"/>
+    <line x1="48" y1="68" x2="80" y2="68"/><line x1="48" y1="68" x2="38" y2="88"/><line x1="80" y1="68" x2="90" y2="88"/>
+    <line x1="54" y1="94" x2="74" y2="94"/><line x1="54" y1="94" x2="52" y2="111"/><line x1="74" y1="94" x2="76" y2="111"/>
+    <line x1="64" y1="90" x2="26" y2="64"/>
+    
+    <g fill="#facc15" stroke="#020617" stroke-width="1">
+      <circle cx="64" cy="42" r="2.8"/><circle cx="64" cy="66" r="2.8"/><circle cx="64" cy="94" r="2.8"/>
+      <circle cx="52" cy="111" r="2.4"/><circle cx="76" cy="111" r="2.4"/>
+    </g>
+  </g>
+    <text x="64" y="121" text-anchor="middle" font-family="monospace" font-weight="900" font-size="8" fill="#fde047" stroke="#020617" stroke-width="2" paint-order="stroke">DIRECTOR KAEL (X-T</text>
+  </g>
+</svg>

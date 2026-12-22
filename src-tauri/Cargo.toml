@@ -1,0 +1,33 @@
+[package]
+name = "furries"
+version = "1.0.0"
+description = "Furries — 8-Bit SF Bay Area Monster-Catching & Dungeon RPG with Local AI NPC Chat & BLE Mesh Networking"
+authors = ["Furries Studio"]
+edition = "2021"
+
+[lib]
+name = "furries_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.13.0", features = [] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tokio = { version = "1.54.1", features = ["full"] }
+reqwest = { version = "0.12.28", default-features = false, features = ["json", "stream", "rustls-tls"] }
+ring = "0.17.14"
+base64 = "0.22.1"
+hex = "0.4.3"
+chrono = { version = "0.4.46", features = ["serde"] }
+socket2 = "0.6.5"
+futures-util = "0.3.34"
+anyhow = "1.0.105"
+
+[features]
+default = []
+# Enable on mobile/desktop release builds with CMake + Android NDK / Metal SDK:
+# embedded-llama = ["dep:llama-cpp-2"]
+# embedded-sherpa = ["dep:sherpa-rs"]

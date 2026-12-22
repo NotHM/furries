@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: #141222;
+    color: #f8f4e8;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    overscroll-behavior: none;
+  }
+}
+
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Authentic 8-Bit / 16-Bit Handheld Cartridge Parchment Dialogue Box */
+.rpg-parchment {
+  background: #f8f3e3;
+  color: #181425;
+  border: 3px solid #181425;
+  box-shadow:
+    inset 0 0 0 2px #d9b46c,
+    0 3px 0 0 rgba(12, 10, 20, 0.55);
+}
+
+/* Crisp Cartridge Bezel (No Generic Neon Glow Slop) */
+.gb-bezel {
+  background: #1e1b2e;
+  border: 3px solid #12101d;
+  box-shadow:
+    inset 0 0 0 2px #363150,
+    0 4px 0 0 #090810;
+}
+
+/* Backwards-compatible semantic frames refined to warm retro cartridge palette */
+.retro-frame {
+  background: #1c192b;
+  border: 3px solid #d9b46c;
+  box-shadow:
+    inset 0 0 0 2px #12101d,
+    0 4px 0 0 #090810;
+}
+
+.retro-frame-primal {
+  background: #23111c;
+  border: 3px solid #f43f5e;
+  box-shadow:
+    inset 0 0 0 2px #140810,
+    0 4px 0 0 #090810;
+}
+
+.crt-overlay {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.14) 3px
+  );
+  pointer-events: none;
+}
+
+@keyframes rpgShake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-5px, 2px); }
+  40% { transform: translate(5px, -2px); }
+  60% { transform: translate(-3px, 1px); }
+  80% { transform: translate(3px, -1px); }
+}
+
+.rpg-shake {
+  animation: rpgShake 0.28s steps(4) 1;
+}
+
+@keyframes dmgPop {
+  0% { opacity: 0; transform: translateY(6px) scale(0.75); }
+  20% { opacity: 1; transform: translateY(-6px) scale(1.12); }
+  80% { opacity: 1; transform: translateY(-16px) scale(1); }
+  100% { opacity: 0; transform: translateY(-24px) scale(0.95); }
+}
+
+.dmg-pop {
+  animation: dmgPop 0.95s ease-out forwards;
+}
+
+@keyframes podThrowArc {
+  0% { transform: translate(-110px, 75px) scale(0.65) rotate(0deg); opacity: 1; }
+  45% { transform: translate(-25px, -42px) scale(1.05) rotate(240deg); opacity: 1; }
+  70% { transform: translate(0px, 0px) scale(1) rotate(360deg); opacity: 1; }
+  80% { transform: translate(-6px, 0px) rotate(-18deg); opacity: 1; }
+  90% { transform: translate(6px, 0px) rotate(18deg); opacity: 1; }
+  100% { transform: translate(0px, 0px) rotate(0deg); opacity: 1; }
+}
+
+.pod-throw-anim {
+  animation: podThrowArc 0.85s ease-in-out 1;
+}
+
+@keyframes primal-glitch {
+  0%, 92%, 100% { transform: translate(0, 0); filter: none; }
+  94% { transform: translate(-2px, 1px); filter: hue-rotate(25deg) saturate(1.4); }
+  96% { transform: translate(2px, -1px); filter: contrast(1.25); }
+  98% { transform: translate(-1px, 0); filter: none; }
+}
+
+.primal-glitch-high {
+  animation: primal-glitch 2.8s steps(2) infinite;
+}

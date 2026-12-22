@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 64" preserveAspectRatio="xMidYMid slice" data-qwen-svg="1.0" data-zone-id="sf_embarcadero">
+  <defs>
+    <linearGradient id="sky-sf_embarcadero" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0c4a6e"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="64" fill="url(#sky-sf_embarcadero)"/>
+  <rect x="-40" y="10" width="70" height="7" rx="3" fill="#e2e8f0" opacity="0.24">
+    <animate attributeName="x" values="-40;210" dur="12s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="20" y="28" width="22" height="32" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+      <path d="M84,60 L90,10 C96,6 104,6 110,10 L116,60 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="2"/>
+      <rect x="140" y="22" width="32" height="38" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+      <polygon points="140,22 156,10 172,22" fill="#f59e0b"/>
+      <circle cx="100" cy="14" r="3" fill="#f43f5e"><animate attributeName="opacity" values="1;0.2;1" dur="1.2s" repeatCount="indefinite"/></circle>
+  <text x="10" y="58" font-family="monospace" font-weight="900" font-size="8" fill="#fde047" stroke="#020617" stroke-width="2" paint-order="stroke">SF EMBARCADERO</text>
+</svg>

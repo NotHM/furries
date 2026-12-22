@@ -1,0 +1,132 @@
+name: Build Tauri Mobile Apps
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: 'Target mobile platform'
+        required: true
+        default: 'android'
+        type: choice
+        options:
+          - android
+          - ios
+          - both
+      build_type:
+        description: 'Build configuration'
+        required: true
+        default: 'debug'
+        type: choice
+        options:
+          - debug
+          - release
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  android-build:
+    if: github.event_name == 'push' || inputs.platform == 'android' || inputs.platform == 'both'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Setup Rust with Android targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,x86_64-linux-android
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 35, Build-Tools & NDK 27
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.0.12077973"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973" >> "$GITHUB_ENV"
+
+      - name: Install JS dependencies
+        run: bun install
+
+      - name: Build web frontend
+        run: bun run build
+
+      - name: Configure Android signing keystore (optional release secret)
+        if: (inputs.build_type == 'release' || github.event_name == 'push') && env.HAS_KEYSTORE == 'true'
+        env:
+          HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p .secrets
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > .secrets/furries-upload.jks
+          cat <<EOF > src-tauri/gen/android/keystore.properties
+          storeFile=../../../.secrets/furries-upload.jks
+          storePassword=${ANDROID_KEYSTORE_PASSWORD}
+          keyAlias=${ANDROID_KEY_ALIAS}
+          keyPassword=${ANDROID_KEY_PASSWORD}
+          EOF
+
+      - name: Build Android APK / AAB with Tauri CLI
+        run: |
+          if [[ "${{ inputs.build_type }}" == "release" || "${{ github.event_name }}" == "push" ]]; then
+            bunx --bun @tauri-apps/cli android build --apk
+          else
+            bunx --bun @tauri-apps/cli android build --apk --debug
+          fi
+
+      - name: Upload Android artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: furries-android-${{ inputs.build_type || 'release' }}
+          path: |
+            src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+            src-tauri/gen/android/app/build/outputs/bundle/**/*.aab
+          if-no-files-found: warn
+
+  ios-build:
+    if: github.event_name == 'push' || inputs.platform == 'ios' || inputs.platform == 'both'
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Setup Rust with iOS simulator target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios-sim
+
+      - name: Install JS dependencies
+        run: bun install
+
+      - name: Build web frontend
+        run: bun run build
+
+      - name: Build iOS simulator bundle with Tauri CLI
+        run: |
+          if [[ "${{ inputs.build_type }}" == "release" || "${{ github.event_name }}" == "push" ]]; then
+            bunx --bun @tauri-apps/cli ios build --target aarch64-sim
+          else
+            bunx --bun @tauri-apps/cli ios build --debug --target aarch64-sim
+          fi
+
+      - name: Upload iOS simulator artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: furries-ios-sim-${{ inputs.build_type || 'release' }}
+          path: src-tauri/gen/apple/build/**/*.app
+          if-no-files-found: warn

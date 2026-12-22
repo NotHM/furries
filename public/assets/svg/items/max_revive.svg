@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-qwen-svg="1.0" data-item-id="max_revive">
+  <rect width="64" height="64" rx="10" fill="#181425" stroke="#475569" stroke-width="2"/>
+  <rect x="24" y="8" width="16" height="10" rx="2" fill="#38bdf8" stroke="#0f172a" stroke-width="2.6"/>
+      <path d="M18,22 L46,22 L50,52 C50,56 46,58 32,58 C18,58 14,56 14,52 Z" fill="#10b981" stroke="#0f172a" stroke-width="3"/>
+      <rect x="22" y="34" width="20" height="8" rx="3" fill="#fef08a"/>
+</svg>
