@@ -3,7 +3,9 @@ import {
   ChevronDown,
   ChevronUp,
   Crown,
+  Menu,
   Radio,
+  Save,
   ScrollText,
   Settings,
   Volume2,
@@ -13,15 +15,19 @@ import { chiptuneMusic } from './audio/chiptuneMusic';
 import { audioEngine, type VoicePlaybackStatus } from './audio/voiceAndChipEngine';
 import { BattleStage } from './components/BattleStage';
 import { BleMeshChatModal } from './components/BleMeshChatModal';
+import { ClassicStartMenu, type StartMenuAction } from './components/ClassicStartMenu';
 import { EvolutionModal } from './components/EvolutionModal';
 import { MobileGamepadControls } from './components/MobileGamepadControls';
 import { NpcChatModal } from './components/NpcChatModal';
 import { QuestBoardModal } from './components/QuestBoardModal';
 import { QwenSvgView } from './components/QwenSvgView';
+import { SaveManagerModal } from './components/SaveManagerModal';
 import { SfBayOverworldCanvas } from './components/SfBayOverworldCanvas';
 import { SfBayWorldMapModal } from './components/SfBayWorldMapModal';
 import { StarterAdoptionModal } from './components/StarterAdoptionModal';
 import { StorageBagAndDexModals } from './components/StorageBagAndDexModals';
+import { TitleMenuScreen } from './components/TitleMenuScreen';
+import { TrainerCardModal } from './components/TrainerCardModal';
 import { getNpcsInZone } from './data/entities';
 import { buildInteriorLayout } from './data/interiors';
 import { SPECIES_BY_ID } from './data/species';
@@ -66,6 +72,22 @@ import {
   generateBayQuests,
 } from './engine/questGenerator';
 import {
+  deleteSaveSlot,
+  formatPlayTime,
+  getActiveSlotId,
+  getAutoSaveEnabled,
+  getMostRecentSaveMeta,
+  listSaveSlots,
+  loadFromSlot,
+  saveToSlot,
+  setActiveSlotId,
+  setAutoSaveEnabled,
+  syncSaveSlotsFromTauri,
+  triggerSaveFileDownload,
+  type SaveSlotId,
+  type SaveSlotMeta,
+} from './engine/saveManager';
+import {
   adoptStarterFurry,
   assignPalToCamp,
   collectPalCampLoot,
@@ -88,6 +110,9 @@ import type { GameState, NpcAllowedAction, SkuEdition } from './types/core';
 
 type ActiveOverlay =
   | null
+  | 'START_MENU'
+  | 'SAVE'
+  | 'TRAINER_CARD'
   | 'MAP'
   | 'MESH'
   | 'QUESTS'
@@ -97,37 +122,29 @@ type ActiveOverlay =
   | 'FURRIDEX'
   | 'SETTINGS';
 
-const SAVE_STORAGE_KEY = 'furries_sfbay_save_v3';
-
 const DEFAULT_SKU: SkuEdition =
   (import.meta.env.VITE_SKU as SkuEdition) === 'FERAL_CYAN' ? 'FERAL_CYAN' : 'APEX_RED';
 
 export function App() {
-  const [skuChoice, setSkuChoice] = useState<SkuEdition>(DEFAULT_SKU);
-  const [nameInput, setNameInput] = useState('Alex');
   const [globalWireframe, setGlobalWireframe] = useState(false);
   const [aiExpanded, setAiExpanded] = useState(false);
   const [starterModalFocus, setStarterModalFocus] = useState<1 | 4 | 7 | null>(null);
+
+  const [activeSlotId, setActiveSlotState] = useState<SaveSlotId>(() => getActiveSlotId());
+  const [saveSlots, setSaveSlots] = useState<Array<SaveSlotMeta | null>>(() => listSaveSlots());
+  const [autoSave, setAutoSave] = useState<boolean>(() => getAutoSaveEnabled());
 
   const [state, setState] = useState<GameState>(() => {
     const autostart =
       typeof window !== 'undefined' &&
       new URLSearchParams(window.location.search).get('autostart') === '1';
-    if (!autostart && typeof window !== 'undefined' && window.localStorage) {
-      try {
-        const raw = window.localStorage.getItem(SAVE_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw) as GameState;
-          if (parsed && parsed.zoneId && Array.isArray(parsed.party) && parsed.party.length > 0) {
-            return {
-              ...createInitialGameState({ sku: parsed.sku ?? DEFAULT_SKU }),
-              ...parsed,
-              phase: 'title',
-            };
-          }
+    if (!autostart) {
+      const recent = getMostRecentSaveMeta();
+      if (recent) {
+        const loaded = loadFromSlot(recent.slotId);
+        if (loaded.ok && loaded.state) {
+          return { ...loaded.state, phase: 'title' };
         }
-      } catch {
-        // ignore corrupt save
       }
     }
     const init = createInitialGameState({ sku: DEFAULT_SKU, starterSpeciesId: 4 });
@@ -149,6 +166,26 @@ export function App() {
   const stateRef = useRef(state);
   stateRef.current = state;
 
+  const refreshSlots = useCallback(() => {
+    setSaveSlots(listSaveSlots());
+  }, []);
+
+  // Hydrate slots from native Tauri backend on mount
+  useEffect(() => {
+    void syncSaveSlotsFromTauri().then(() => refreshSlots());
+  }, [refreshSlots]);
+
+  // Real playtime clock (ticks every second while actively playing)
+  useEffect(() => {
+    if (state.phase === 'title') return;
+    const id = window.setInterval(() => {
+      setState((prev) =>
+        prev.phase === 'title' ? prev : { ...prev, playTimeSec: (prev.playTimeSec ?? 0) + 1 }
+      );
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [state.phase]);
+
   const stopAutoWalk = useCallback(() => {
     walkQueueRef.current = [];
     setTapTarget(null);
@@ -164,19 +201,31 @@ export function App() {
     }
   }, [state.phase]);
 
+  // Auto-save to the active slot whenever key game progression changes (debounced lightly via deps)
   useEffect(() => {
-    if (state.phase === 'title') return;
-    try {
-      const json = JSON.stringify(state);
-      window.localStorage?.setItem(SAVE_STORAGE_KEY, json);
-      const w = window as unknown as {
-        __TAURI__?: { core?: { invoke: (c: string, a: Record<string, unknown>) => Promise<void> } };
-      };
-      void w.__TAURI__?.core?.invoke('save_game_slot', { slotId: 'autosave', stateJson: json });
-    } catch {
-      // ignore
-    }
-  }, [state]);
+    if (state.phase === 'title' || !autoSave) return;
+    const res = saveToSlot(activeSlotId, state);
+    if (res.ok) refreshSlots();
+  }, [
+    autoSave,
+    activeSlotId,
+    state.phase,
+    state.zoneId,
+    state.floor,
+    state.playerX,
+    state.playerY,
+    state.activeInterior?.buildingId,
+    state.credits,
+    state.badges.length,
+    state.caughtSpecies.length,
+    state.defeatedTrainers.length,
+    state.starterChosen,
+    state.party.length,
+    state.completedQuestCount,
+    state.activeQuests.length,
+    state.bag.length,
+    refreshSlots,
+  ]);
 
   useEffect(() => {
     const unsubMesh = bleMeshService.subscribe(setMeshState);
@@ -236,7 +285,12 @@ export function App() {
       if (res.uiSignal === 'OPEN_SHOP') setOverlay('SHOP');
       if (res.uiSignal === 'OPEN_PC' || res.uiSignal === 'OPEN_CAMP') setOverlay('PC_VAULT');
       if (res.uiSignal === 'OPEN_STARTER_MODAL') setStarterModalFocus(res.starterFocusId ?? 4);
-      if (res.state.battle || res.state.activeNpcId || res.state.zoneId !== prev.zoneId || res.state.activeInterior !== prev.activeInterior) {
+      if (
+        res.state.battle ||
+        res.state.activeNpcId ||
+        res.state.zoneId !== prev.zoneId ||
+        res.state.activeInterior !== prev.activeInterior
+      ) {
         walkQueueRef.current = [];
         setTapTarget(null);
       }
@@ -289,10 +343,10 @@ export function App() {
     [handleMove, stepWalkQueue, stopAutoWalk]
   );
 
-  // Desktop keyboard controls including interior Space/Enter/E interaction!
+  // Desktop keyboard controls including classic Start Menu (`M` / `Tab`) + interior interact!
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (state.phase !== 'playing') return;
+      if (state.phase === 'title') return;
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
@@ -300,6 +354,12 @@ export function App() {
         stopAutoWalk();
         setOverlay(null);
         setState((prev) => ({ ...prev, activeNpcId: null }));
+        return;
+      }
+      if ((e.key === 'm' || e.key === 'M' || e.key === 'Tab') && !state.battle && !state.activeNpcId) {
+        e.preventDefault();
+        stopAutoWalk();
+        setOverlay((cur) => (cur === 'START_MENU' ? null : 'START_MENU'));
         return;
       }
       if (overlay || state.activeNpcId || state.battle) return;
@@ -350,14 +410,20 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [state.phase, state.battle, state.activeNpcId, overlay, nearbyNpc, handleMove, stopAutoWalk]);
 
-  const startNewGame = () => {
+  const startNewGameFromMenu = (opts: { playerName: string; sku: SkuEdition; slotId: SaveSlotId }) => {
     const fresh = createInitialGameState({
-      playerName: nameInput,
-      sku: skuChoice,
+      playerName: opts.playerName,
+      sku: opts.sku,
       awaitingStarterChoice: true,
     });
+    const playing: GameState = { ...fresh, phase: 'playing' };
+    setActiveSlotId(opts.slotId);
+    setActiveSlotState(opts.slotId);
+    saveToSlot(opts.slotId, playing);
+    refreshSlots();
     setStarterModalFocus(null);
-    setState({ ...fresh, phase: 'playing' });
+    setOverlay(null);
+    setState(playing);
     audioEngine.playSfx('victory');
     chiptuneMusic.startOverworldMusic();
     void audioEngine.speakNpcLine(
@@ -366,6 +432,82 @@ export function App() {
       'primal_ai_overmind',
       1
     );
+  };
+
+  const handleContinueSlot = (slotId: SaveSlotId) => {
+    const loaded = loadFromSlot(slotId);
+    if (!loaded.ok || !loaded.state) return;
+    setActiveSlotId(slotId);
+    setActiveSlotState(slotId);
+    setOverlay(null);
+    setState({
+      ...loaded.state,
+      phase: loaded.state.phase === 'champion' ? 'champion' : 'playing',
+      toast: loaded.warning ?? `Loaded ${slotId.replace('_', ' ').toUpperCase()}.`,
+    });
+    audioEngine.playSfx('portal');
+    chiptuneMusic.startOverworldMusic();
+  };
+
+  const handleImportSaveIntoSlot = (loadedState: GameState, targetSlot: SaveSlotId, notice: string) => {
+    const nextState: GameState = {
+      ...loadedState,
+      phase: loadedState.phase === 'champion' ? 'champion' : 'playing',
+      toast: notice,
+    };
+    setActiveSlotId(targetSlot);
+    setActiveSlotState(targetSlot);
+    saveToSlot(targetSlot, nextState);
+    refreshSlots();
+    setOverlay(null);
+    setState(nextState);
+    audioEngine.playSfx('puzzle');
+    chiptuneMusic.startOverworldMusic();
+  };
+
+  const handleStartMenuSelect = (action: StartMenuAction) => {
+    switch (action) {
+      case 'FURRIDEX':
+        setOverlay('FURRIDEX');
+        break;
+      case 'SQUAD':
+        setOverlay('PC_VAULT');
+        break;
+      case 'BAG':
+        setOverlay('BAG');
+        break;
+      case 'TRAINER_CARD':
+        setOverlay('TRAINER_CARD');
+        break;
+      case 'QUESTS':
+        setOverlay('QUESTS');
+        break;
+      case 'SAVE':
+        refreshSlots();
+        setOverlay('SAVE');
+        break;
+      case 'SF_MAP':
+        setOverlay('MAP');
+        break;
+      case 'MESH':
+        audioEngine.playSfx('meshPing');
+        setOverlay('MESH');
+        break;
+      case 'OPTIONS':
+        setOverlay('SETTINGS');
+        break;
+      case 'TITLE':
+        if (autoSave) {
+          saveToSlot(activeSlotId, stateRef.current);
+        }
+        refreshSlots();
+        setOverlay(null);
+        stopAutoWalk();
+        setState((prev) => ({ ...prev, phase: 'title', activeNpcId: null }));
+        break;
+      default:
+        setOverlay(null);
+    }
   };
 
   const handleAdoptStarter = (speciesId: 1 | 4 | 7, nickname?: string) => {
@@ -390,12 +532,6 @@ export function App() {
       audioEngine.playSfx('encounter');
       return startWildBattle(prev, wild.speciesId, wild.level);
     });
-  };
-
-  const continueSavedGame = () => {
-    setState((prev) => ({ ...prev, phase: 'playing' }));
-    audioEngine.playSfx('portal');
-    chiptuneMusic.startOverworldMusic();
   };
 
   const handleNpcAction = (npcId: string, action: NpcAllowedAction) => {
@@ -436,10 +572,7 @@ export function App() {
       }
       audioEngine.playSfx('encounter');
       const bState = startWildBattle(prev, quest.bossSpeciesId, quest.bossLevel);
-      return {
-        ...bState,
-        toast: `MESH QUEST BOSS: ${quest.title}!`,
-      };
+      return { ...bState, toast: `MESH QUEST BOSS: ${quest.title}!` };
     });
   };
 
@@ -477,108 +610,77 @@ export function App() {
   const activeQuests = state.activeQuests ?? [];
   const leadQuest = activeQuests[0];
 
-  // ================= SUNLIT BAY-DAYLIGHT TITLE SCREEN =================
+  const mostRecentSave = useMemo(() => {
+    const filled = saveSlots.filter((m): m is SaveSlotMeta => m !== null);
+    if (filled.length === 0) return null;
+    filled.sort((a, b) => Date.parse(b.savedAt) - Date.parse(a.savedAt));
+    return filled[0];
+  }, [saveSlots]);
+
+  // ================= CLASSIC HANDHELD TITLE & MAIN MENU =================
   if (state.phase === 'title') {
-    const hasSave = state.stepsTaken > 0 || state.badges.length > 0;
-    const starters = [1, 4, 7].map((id) => SPECIES_BY_ID[id]);
-
     return (
-      <div className="min-h-full w-full flex flex-col items-center justify-center p-4 bg-[#232826]">
-        <div className="w-full max-w-lg rpg-parchment rounded-2xl p-5 space-y-4">
-          <div className="text-center space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 text-[10px] font-black tracking-widest px-2.5 py-0.5 rounded-full bg-[#232826] text-[#d49a2a]">
-              <Radio className="w-3 h-3 text-[#c94a29]" /> SAN FRANCISCO BAY · ZERO BALLS EDITION
-            </div>
-            <h1 className="text-4xl font-black tracking-wider text-[#1d211f]">
-              FURRIES
-            </h1>
-            <p className="text-xs font-bold text-[#545047] leading-snug">
-              Aliens flash-terraformed SF overnight. Zero metal balls, zero collars: pass Vibe Checks, share snacks, roast the X-Team, and survive an unhinged System AI.
-            </p>
-          </div>
+      <>
+        <TitleMenuScreen
+          slots={saveSlots}
+          mostRecentSave={mostRecentSave}
+          defaultSku={DEFAULT_SKU}
+          onContinueSlot={handleContinueSlot}
+          onStartNewGame={startNewGameFromMenu}
+          onImportSaveFile={handleImportSaveIntoSlot}
+          onExportSlot={(slotId) => {
+            const loaded = loadFromSlot(slotId);
+            if (loaded.ok && loaded.state) {
+              triggerSaveFileDownload(loaded.state, slotId);
+            }
+          }}
+          onDeleteSlot={(slotId) => {
+            deleteSaveSlot(slotId);
+            refreshSlots();
+          }}
+          onOpenOptions={() => setOverlay('SETTINGS')}
+        />
 
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              onClick={() => setSkuChoice('APEX_RED')}
-              className={`p-2.5 rounded-lg border-2 border-[#1d211f] text-left transition ${
-                skuChoice === 'APEX_RED' ? 'bg-[#c94a29] text-[#fbf7ec] shadow' : 'bg-[#eae0c8] text-[#1d211f]'
-              }`}
-            >
-              <div className="font-black text-xs">APEX RED (Fog Edition)</div>
-              <div className="text-[10px] font-bold opacity-90">Pyromane · Scythemantis</div>
-            </button>
-            <button
-              onClick={() => setSkuChoice('FERAL_CYAN')}
-              className={`p-2.5 rounded-lg border-2 border-[#1d211f] text-left transition ${
-                skuChoice === 'FERAL_CYAN' ? 'bg-[#1d6f8a] text-[#fbf7ec] shadow' : 'bg-[#eae0c8] text-[#1d211f]'
-              }`}
-            >
-              <div className="font-black text-xs">FERAL CYAN (Bay Edition)</div>
-              <div className="text-[10px] font-bold opacity-90">Kitsunova · Magmalynx</div>
-            </button>
-          </div>
-
-          <div className="space-y-1.5">
-            <div className="text-[10px] font-black text-[#545047] uppercase text-center">
-              Meet Your 3 Living Starters Inside Prof. Lupin’s SF Bio-Lab
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {starters.map((sp) => (
-                <div
-                  key={sp.id}
-                  className="p-2 rounded-lg border-2 bg-[#f5efe0] border-[#1d211f] flex flex-col items-center shadow-sm"
-                >
-                  <QwenSvgView speciesId={sp.id} angle="front" className="w-20 h-20" playCryOnClick />
-                  <div className="text-[11px] font-black text-[#1d211f] mt-1">{sp.name}</div>
-                  <div className="text-[9px] font-bold text-[#545047]">{sp.types.join('/')}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <label className="text-xs font-black text-[#1d211f] shrink-0">Chosen Name:</label>
-            <input
-              type="text"
-              maxLength={14}
-              value={nameInput}
-              onChange={(e) => setNameInput(e.target.value)}
-              className="flex-1 bg-white border-2 border-[#1d211f] rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#1d211f]"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <button
-              data-start="true"
-              onClick={startNewGame}
-              className="w-full py-3 rounded-xl bg-[#d49a2a] hover:bg-[#bf8922] border-2 border-[#1d211f] text-[#1d211f] font-black text-sm tracking-wider shadow"
-            >
-              START SF BAY ADVENTURE
-            </button>
-            {hasSave && (
-              <button
-                onClick={continueSavedGame}
-                className="w-full py-2.5 rounded-xl bg-[#232826] hover:bg-[#313835] text-[#f5efe0] font-bold text-xs border-2 border-[#1d211f]"
-              >
-                CONTINUE ({state.playerName} · {ZONE_BY_ID[state.zoneId]?.name} · {state.badges.length}/8 Badges)
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
+        {overlay === 'SETTINGS' && (
+          <StorageBagAndDexModals
+            tab="SETTINGS"
+            state={state}
+            globalWireframe={globalWireframe}
+            onToggleGlobalWireframe={setGlobalWireframe}
+            onToggleFreeRoamMap={(enabled) =>
+              setState((prev) => ({ ...prev, freeRoamMapJump: enabled }))
+            }
+            autoSaveEnabled={autoSave}
+            onToggleAutoSave={(enabled) => {
+              setAutoSaveEnabled(enabled);
+              setAutoSave(enabled);
+            }}
+            onImportSave={(loaded) =>
+              handleImportSaveIntoSlot(loaded, activeSlotId, 'Loaded save file!')
+            }
+            onClose={() => setOverlay(null)}
+            onUseBagItem={() => {}}
+            onDepositItem={() => {}}
+            onWithdrawItem={() => {}}
+            onDepositFurry={() => {}}
+            onWithdrawFurry={() => {}}
+            onBuyItem={() => {}}
+          />
+        )}
+      </>
     );
   }
 
   // ================= RESPONSIVE WIDESCREEN STUDIO + MOBILE PLAY VIEWPORT =================
   return (
-    <div className="min-h-full w-full flex flex-col items-center bg-[#232826] overflow-y-auto px-2.5 py-2.5 relative">
+    <div className="min-h-full w-full flex flex-col items-center bg-[#232826] overflow-y-auto px-2.5 py-2 relative">
       {settings.crtScanlines && <div className="crt-overlay fixed inset-0 z-40" />}
 
-      <div className="w-full max-w-[540px] lg:max-w-[1220px] grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_310px] gap-3 items-start">
+      <div className="w-full max-w-[540px] lg:max-w-[1220px] grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_310px] gap-2.5 items-start">
         {/* LEFT COLUMN: Main Game Screen */}
-        <div className="flex flex-col gap-2 min-w-0">
+        <div className="flex flex-col gap-1.5 min-w-0">
           {/* Top Status HUD */}
-          <header className="gb-bezel rounded-xl px-3 py-2 space-y-1.5">
+          <header className="gb-bezel rounded-xl px-3 py-1.5 space-y-1">
             <div className="flex items-center justify-between gap-2 text-xs">
               <div className="min-w-0">
                 <div className="font-black text-[#d49a2a] truncate flex items-center gap-1.5 text-sm">
@@ -589,11 +691,13 @@ export function App() {
                     </span>
                   )}
                 </div>
-                <div className="text-[10px] text-[#eae0c8] truncate">{currentZone?.sfLandmark}</div>
+                <div className="text-[10px] text-[#eae0c8] truncate">
+                  {currentZone?.sfLandmark} · {formatPlayTime(state.playTimeSec)}
+                </div>
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
-                <span className="text-[10px] font-black px-2 py-0.5 rounded bg-[#1d211f] border border-[#d49a2a] text-[#d49a2a]">
+                <span className="hidden sm:inline text-[10px] font-black px-2 py-0.5 rounded bg-[#1d211f] border border-[#d49a2a] text-[#d49a2a]">
                   {state.badges.length}/8 BADGES
                 </span>
                 <span className="text-[10px] font-black px-2 py-0.5 rounded bg-[#1d211f] border border-[#2c6e49] text-[#a7d6a5]">
@@ -608,6 +712,31 @@ export function App() {
                     <VolumeX className="w-3.5 h-3.5" />
                   </button>
                 )}
+                {!state.battle && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      refreshSlots();
+                      setOverlay('SAVE');
+                    }}
+                    aria-label="Save Game"
+                    title="Save Game"
+                    className="px-2 py-1 rounded bg-[#2c6e49] hover:bg-[#235739] text-[#fbf7ec] border border-[#1d211f] text-[10px] font-black flex items-center gap-1"
+                  >
+                    <Save className="w-3 h-3" /> <span className="hidden sm:inline">SAVE</span>
+                  </button>
+                )}
+                {!state.battle && (
+                  <button
+                    type="button"
+                    onClick={() => setOverlay('START_MENU')}
+                    aria-label="Open Start Menu"
+                    title="Classic Start Menu (M)"
+                    className="px-2 py-1 rounded bg-[#d49a2a] hover:bg-[#be8922] text-[#1d211f] border border-[#1d211f] text-[10px] font-black flex items-center gap-1"
+                  >
+                    <Menu className="w-3.5 h-3.5" /> <span>MENU</span>
+                  </button>
+                )}
                 <button
                   onClick={() => setOverlay('SETTINGS')}
                   aria-label="Audio, Voice and AI Settings"
@@ -620,7 +749,7 @@ export function App() {
 
             {/* Expandable System AI Broadcast Strip */}
             <div
-              className={`px-2.5 py-1 rounded bg-[#362621] border border-[#c94a29] flex items-start gap-1.5 text-[10.5px] ${
+              className={`px-2.5 py-0.5 rounded bg-[#362621] border border-[#c94a29] flex items-start gap-1.5 text-[10px] ${
                 state.primalAi.instabilityStage >= 6 ? 'primal-glitch-high' : ''
               }`}
             >
@@ -673,7 +802,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setStarterModalFocus(4)}
-              className="w-full px-3 py-2 rounded-lg bg-[#d49a2a] hover:bg-[#bf8922] border-2 border-[#1d211f] text-[#1d211f] font-black text-xs flex items-center justify-between shadow"
+              className="w-full px-3 py-1.5 rounded-lg bg-[#d49a2a] hover:bg-[#bf8922] border-2 border-[#1d211f] text-[#1d211f] font-black text-xs flex items-center justify-between shadow"
             >
               <span>Tap Sproutkit, Cinderpup, or Splashfin in the Bio-Lab to team up!</span>
               <span className="px-2 py-0.5 rounded bg-[#232826] text-[#f5efe0] text-[10px]">
@@ -683,7 +812,7 @@ export function App() {
           )}
 
           {state.toast && !state.battle && (
-            <div className="rpg-parchment rounded-lg px-3 py-1.5 text-[11px] font-bold leading-snug">
+            <div className="rpg-parchment rounded-lg px-3 py-1 text-[11px] font-bold leading-snug">
               &gt; {state.toast}
             </div>
           )}
@@ -836,7 +965,7 @@ export function App() {
         </div>
 
         {/* RIGHT COLUMN (Desktop Widescreen Studio Sidebar) */}
-        <aside className="hidden lg:flex flex-col gap-3">
+        <aside className="hidden lg:flex flex-col gap-2.5">
           {/* Live Squad Card */}
           <div className="rpg-parchment rounded-xl p-3 space-y-2">
             <div className="flex items-center justify-between">
@@ -854,7 +983,7 @@ export function App() {
                   return (
                     <div
                       key={idx}
-                      className="h-11 rounded-lg bg-[#eae0c8]/60 border border-dashed border-[#8c8475] flex items-center justify-center text-[10px] font-bold text-[#666055]"
+                      className="h-10 rounded-lg bg-[#eae0c8]/60 border border-dashed border-[#8c8475] flex items-center justify-center text-[10px] font-bold text-[#666055]"
                     >
                       Open Slot
                     </div>
@@ -868,7 +997,7 @@ export function App() {
                     onClick={() => audioEngine.playSpeciesCry(sp.crySpec)}
                     className="w-full p-1.5 rounded-lg bg-[#f5efe0] hover:bg-[#e5d9bc] border border-[#1d211f] flex items-center gap-2 text-left"
                   >
-                    <QwenSvgView speciesId={mon.speciesId} angle="front" className="w-10 h-10 shrink-0" />
+                    <QwenSvgView speciesId={mon.speciesId} angle="front" className="w-9 h-9 shrink-0" />
                     <div className="min-w-0 flex-1">
                       <div className="flex justify-between items-center text-[11px] font-black text-[#1d211f]">
                         <span className="truncate">{mon.nickname || sp.name}</span>
@@ -891,7 +1020,7 @@ export function App() {
           </div>
 
           {/* Active Quest Tracker */}
-          <div className="rpg-parchment rounded-xl p-3 space-y-2">
+          <div className="rpg-parchment rounded-xl p-3 space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-black flex items-center gap-1.5 text-[#1d211f]">
                 <ScrollText className="w-3.5 h-3.5 text-[#c94a29]" /> ACTIVE QUEST
@@ -921,15 +1050,70 @@ export function App() {
 
           {/* Quick Field Guide */}
           <div className="rpg-parchment rounded-xl p-3 text-[10.5px] font-semibold text-[#3f3b33] space-y-1">
-            <div className="font-black text-[#1d211f] text-xs">FIELD CONTROLS</div>
+            <div className="font-black text-[#1d211f] text-xs flex justify-between items-center">
+              <span>FIELD CONTROLS</span>
+              <span className="text-[9px] text-[#2c6e49]">{activeSlotId.replace('_', ' ').toUpperCase()}</span>
+            </div>
             <div>Click/tap anywhere to walk</div>
-            <div>WASD / Arrows move · E / Space talk</div>
-            <div>Esc closes menus &amp; dialogues</div>
+            <div>WASD / Arrows · E / Space talk</div>
+            <div>M / Tab: Start Menu · Esc: Close</div>
           </div>
         </aside>
       </div>
 
       {/* MODALS */}
+      {overlay === 'START_MENU' && (
+        <ClassicStartMenu
+          playerName={state.playerName}
+          activeQuestCount={activeQuests.length}
+          meshPeerCount={meshState.peers.length}
+          onSelect={handleStartMenuSelect}
+          onClose={() => setOverlay(null)}
+        />
+      )}
+
+      {overlay === 'SAVE' && (
+        <SaveManagerModal
+          mode="SAVE"
+          state={state}
+          activeSlotId={activeSlotId}
+          slots={saveSlots}
+          autoSaveEnabled={autoSave}
+          onToggleAutoSave={(enabled) => {
+            setAutoSaveEnabled(enabled);
+            setAutoSave(enabled);
+          }}
+          onSaveToSlot={(slotId) => {
+            const res = saveToSlot(slotId, stateRef.current);
+            if (res.ok) {
+              setActiveSlotState(slotId);
+              refreshSlots();
+              audioEngine.playSfx('victory');
+            }
+            return res;
+          }}
+          onLoadFromSlot={handleContinueSlot}
+          onDeleteSlot={(slotId) => {
+            deleteSaveSlot(slotId);
+            refreshSlots();
+          }}
+          onExportCurrent={(slotId) => {
+            const res = triggerSaveFileDownload(stateRef.current, slotId);
+            return res.filename;
+          }}
+          onImportSaveFile={handleImportSaveIntoSlot}
+          onClose={() => setOverlay(null)}
+        />
+      )}
+
+      {overlay === 'TRAINER_CARD' && (
+        <TrainerCardModal
+          state={state}
+          activeSlotId={activeSlotId}
+          onClose={() => setOverlay(null)}
+        />
+      )}
+
       {state.activeNpcId && (
         <NpcChatModal
           npcId={state.activeNpcId}
@@ -944,12 +1128,8 @@ export function App() {
         <QuestBoardModal
           state={state}
           onClose={() => setOverlay(null)}
-          onAccept={(qid) =>
-            setState((prev) => acceptQuest(prev, qid).state)
-          }
-          onAbandon={(qid) =>
-            setState((prev) => abandonQuest(prev, qid).state)
-          }
+          onAccept={(qid) => setState((prev) => acceptQuest(prev, qid).state)}
+          onAbandon={(qid) => setState((prev) => abandonQuest(prev, qid).state)}
           onClaim={(qid) => {
             audioEngine.playSfx('victory');
             setState((prev) => claimQuestReward(prev, qid).state);
@@ -1027,10 +1207,18 @@ export function App() {
               toast: enabled ? 'Free-Roam Map Jump enabled!' : 'Fast travel gated to HM02 Glide.',
             }))
           }
-          onImportSave={(loaded) => {
-            setState({ ...loaded, phase: 'playing', toast: 'Save JSON restored!' });
-            setOverlay(null);
+          autoSaveEnabled={autoSave}
+          onToggleAutoSave={(enabled) => {
+            setAutoSaveEnabled(enabled);
+            setAutoSave(enabled);
           }}
+          onOpenSaveManager={() => {
+            refreshSlots();
+            setOverlay('SAVE');
+          }}
+          onImportSave={(loaded) =>
+            handleImportSaveIntoSlot(loaded, activeSlotId, 'Save file restored!')
+          }
           onClose={() => setOverlay(null)}
           onUseBagItem={(itemId, partyIdx) =>
             setState((prev) => {
@@ -1050,7 +1238,7 @@ export function App() {
               const res = triggerLinkSyncEvolution(prev, partyIdx);
               if (res.ok) setOverlay(null);
               return { ...res.state, toast: res.message };
-            })
+            });
           }}
           onDepositItem={(itemId) =>
             setState((prev) => {

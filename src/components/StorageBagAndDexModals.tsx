@@ -25,6 +25,11 @@ import { FURRY_CLASS_TYPES, SPECIES_BY_ID, SPECIES_DB } from '../data/species';
 import { TYPE_COLORS } from '../data/typesMatrix';
 import { VIBE_ARCHETYPE_META, getSpeciesVibeArchetype } from '../data/vibeCheckData';
 import { getEligibleEvolution, getEvolutionChain, getTotalStoredCreatures } from '../engine/creatureFactory';
+import {
+  getActiveSlotId,
+  parseAndValidateSaveFile,
+  triggerSaveFileDownload,
+} from '../engine/saveManager';
 import type { QwenSvgAngle, QwenSvgAnimState } from '../engine/qwenSvgRuntime';
 import { GAME_LIMITS, type FurryClassType, type GameState, type PalCampTask } from '../types/core';
 import { QwenSvgView } from './QwenSvgView';
@@ -37,6 +42,9 @@ interface StorageBagAndDexModalsProps {
   globalWireframe?: boolean;
   onToggleGlobalWireframe?: (enabled: boolean) => void;
   onToggleFreeRoamMap?: (enabled: boolean) => void;
+  autoSaveEnabled?: boolean;
+  onToggleAutoSave?: (enabled: boolean) => void;
+  onOpenSaveManager?: () => void;
   onImportSave?: (nextState: GameState) => void;
   onClose: () => void;
   onUseBagItem: (itemId: string, partyIdx: number) => void;
@@ -58,6 +66,9 @@ export const StorageBagAndDexModals: React.FC<StorageBagAndDexModalsProps> = ({
   globalWireframe = false,
   onToggleGlobalWireframe,
   onToggleFreeRoamMap,
+  autoSaveEnabled = true,
+  onToggleAutoSave,
+  onOpenSaveManager,
   onImportSave,
   onClose,
   onUseBagItem,
@@ -119,35 +130,22 @@ export const StorageBagAndDexModals: React.FC<StorageBagAndDexModalsProps> = ({
   const selectedVibeMeta = VIBE_ARCHETYPE_META[getSpeciesVibeArchetype(selectedSp.id)];
 
   const handleExportSave = () => {
-    try {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `furries-save-${state.playerName.toLowerCase()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      setSaveNotice('Exported save JSON!');
-    } catch {
-      setSaveNotice('Export failed.');
-    }
+    const res = triggerSaveFileDownload(state, getActiveSlotId());
+    setSaveNotice(res.ok ? `Downloaded ${res.filename}!` : 'Export failed.');
   };
 
   const handleImportFile = (ev: React.ChangeEvent<HTMLInputElement>) => {
     const file = ev.target.files?.[0];
+    ev.target.value = '';
     if (!file || !onImportSave) return;
     const reader = new FileReader();
     reader.onload = () => {
-      try {
-        const parsed = JSON.parse(String(reader.result)) as GameState;
-        if (parsed && parsed.zoneId && Array.isArray(parsed.party)) {
-          onImportSave(parsed);
-          setSaveNotice('Save JSON imported!');
-        } else {
-          setSaveNotice('Invalid save format.');
-        }
-      } catch {
-        setSaveNotice('Could not parse JSON file.');
+      const parsed = parseAndValidateSaveFile(String(reader.result ?? ''), getActiveSlotId());
+      if (parsed.ok && parsed.state) {
+        onImportSave(parsed.state);
+        setSaveNotice(parsed.warning ?? `Imported ${file.name}!`);
+      } else {
+        setSaveNotice(parsed.error ?? 'Invalid save file.');
       }
     };
     reader.readAsText(file);
@@ -877,18 +875,39 @@ export const StorageBagAndDexModals: React.FC<StorageBagAndDexModalsProps> = ({
               </div>
 
               <div className="p-3 rounded-lg bg-[#fbf7ec] border-2 border-[#1d211f] space-y-2">
-                <div className="font-black text-[#1d211f]">Save Backup (JSON)</div>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="font-black text-[#1d211f]">Save Files (.furries.json)</div>
+                  {onToggleAutoSave && (
+                    <label className="flex items-center gap-1.5 text-[11px] font-bold cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={autoSaveEnabled}
+                        onChange={(e) => onToggleAutoSave(e.target.checked)}
+                      />
+                      <span>Auto-Save</span>
+                    </label>
+                  )}
+                </div>
                 <div className="flex flex-wrap gap-2 items-center">
+                  {onOpenSaveManager && (
+                    <button
+                      type="button"
+                      onClick={onOpenSaveManager}
+                      className="px-3 py-1.5 rounded bg-[#2c6e49] text-[#fbf7ec] border border-[#1d211f] font-black text-[11px]"
+                    >
+                      Manage 3 Save Slots
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={handleExportSave}
                     className="px-3 py-1.5 rounded bg-[#d49a2a] border border-[#1d211f] font-black text-[11px] flex items-center gap-1"
                   >
-                    <Download className="w-3.5 h-3.5" /> Export Save JSON
+                    <Download className="w-3.5 h-3.5" /> Download Save
                   </button>
                   <label className="px-3 py-1.5 rounded bg-[#eae0c8] hover:bg-[#ddd0b0] border border-[#1d211f] font-black text-[11px] flex items-center gap-1 cursor-pointer">
-                    <Upload className="w-3.5 h-3.5" /> Import Save JSON
-                    <input type="file" accept="application/json" onChange={handleImportFile} className="hidden" />
+                    <Upload className="w-3.5 h-3.5" /> Import Save
+                    <input type="file" accept=".json,.furries.json,application/json" onChange={handleImportFile} className="hidden" />
                   </label>
                   {saveNotice && <span className="text-[11px] font-black text-[#2c6e49]">{saveNotice}</span>}
                 </div>

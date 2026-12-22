@@ -88,6 +88,25 @@ fn load_game_slot(
 }
 
 #[tauri::command]
+fn delete_game_slot(
+    services: State<'_, AppServices>,
+    slot_id: String,
+) -> Result<bool, String> {
+    services
+        .storage
+        .delete_game(&slot_id)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn list_save_slots(services: State<'_, AppServices>) -> Result<Vec<String>, String> {
+    services
+        .storage
+        .list_save_slots()
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 fn mesh_get_state(services: State<'_, AppServices>) -> Result<MeshSnapshot, String> {
     Ok(services.mesh.snapshot())
 }
@@ -181,6 +200,8 @@ pub fn run() {
             synthesize_local_voice,
             save_game_slot,
             load_game_slot,
+            delete_game_slot,
+            list_save_slots,
             mesh_get_state,
             mesh_update_presence,
             mesh_send_chat,

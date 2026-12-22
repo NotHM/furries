@@ -95,6 +95,22 @@ impl FurriesStorage {
         Ok(st.saves.get(slot_id).cloned())
     }
 
+    pub fn delete_game(&self, slot_id: &str) -> Result<bool> {
+        let mut st = self.state.lock().unwrap();
+        let removed = st.saves.remove(slot_id).is_some();
+        if removed {
+            self.flush_locked(&st);
+        }
+        Ok(removed)
+    }
+
+    pub fn list_save_slots(&self) -> Result<Vec<String>> {
+        let st = self.state.lock().unwrap();
+        let mut keys: Vec<String> = st.saves.keys().cloned().collect();
+        keys.sort();
+        Ok(keys)
+    }
+
     pub fn append_npc_turn(&self, npc_id: &str, role: &str, content: &str) -> Result<()> {
         let now = Utc::now().timestamp_millis();
         let mut st = self.state.lock().unwrap();
@@ -238,5 +254,22 @@ mod tests {
             .unwrap();
         assert!(db.get_cached_tts("k1").unwrap().is_none());
         assert!(db.get_cached_tts("k2").unwrap().is_some());
+    }
+
+    #[test]
+    fn test_multi_slot_save_load_list_and_delete() {
+        let db = FurriesStorage::open_in_memory().unwrap();
+        db.save_game("slot_1", r#"{"playerName":"Alex"}"#).unwrap();
+        db.save_game("slot_2", r#"{"playerName":"Maya"}"#).unwrap();
+        let mut slots = db.list_save_slots().unwrap();
+        slots.sort();
+        assert_eq!(slots, vec!["slot_1".to_string(), "slot_2".to_string()]);
+        assert_eq!(
+            db.load_game("slot_1").unwrap().as_deref(),
+            Some(r#"{"playerName":"Alex"}"#)
+        );
+        assert!(db.delete_game("slot_1").unwrap());
+        assert!(db.load_game("slot_1").unwrap().is_none());
+        assert_eq!(db.list_save_slots().unwrap(), vec!["slot_2".to_string()]);
     }
 }

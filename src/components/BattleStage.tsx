@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Award,
   Backpack,
   Heart,
   LogOut,
@@ -158,7 +159,7 @@ export const BattleStage: React.FC<BattleStageProps> = ({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className={`relative w-full aspect-[16/11] rounded-lg overflow-hidden gb-bezel select-none ${shakeStage ? 'rpg-shake' : ''}`}>
+      <div className={`relative w-full aspect-[16/10] max-h-[52vh] rounded-lg overflow-hidden gb-bezel select-none ${shakeStage ? 'rpg-shake' : ''}`}>
         <BattleBackdrop zoneId={state.zoneId} biome={zone?.biome} isXTeam={battle.isXTeamAmbush} />
 
         {/* Top Bar Overlay */}
@@ -264,10 +265,10 @@ export const BattleStage: React.FC<BattleStageProps> = ({
           )}
         </div>
 
-        {/* Comic Speech Bubble */}
+        {/* Comic Speech Bubble positioned near the enemy Furry (stripped of duplicate quotes) */}
         {battle.enemyQuip && !battle.finished && (
-          <div className="absolute top-[41%] left-2 max-w-[46%] bg-[#fbf7ec] border-2 border-[#1d211f] rounded-lg px-2 py-1 text-[9.5px] font-bold text-[#1d211f] shadow quip-pop leading-tight">
-            &ldquo;{battle.enemyQuip}&rdquo;
+          <div className="absolute top-[52%] right-3 max-w-[44%] bg-[#fbf7ec] border-2 border-[#1d211f] rounded-lg px-2 py-1 text-[9.5px] font-bold text-[#1d211f] shadow quip-pop leading-tight z-10">
+            &ldquo;{battle.enemyQuip.trim().replace(/^["'“”]+|["'“”]+$/g, '')}&rdquo;
           </div>
         )}
 
@@ -581,9 +582,9 @@ export const BattleStage: React.FC<BattleStageProps> = ({
                         triggerVibeAnim();
                         onVibeAction('BOOP');
                       }}
-                      className="p-2 rounded-lg rpg-parchment hover:bg-[#e8f5e5] text-center text-[11px] font-black"
+                      className="p-2 rounded-lg rpg-parchment hover:bg-[#e8f5e5] text-center text-[11px] font-black flex items-center justify-center gap-1"
                     >
-                      BOOP SNOOT
+                      <Heart className="w-3.5 h-3.5 text-[#c94a29]" /> BOOP SNOOT
                     </button>
                     <button
                       type="button"
@@ -591,9 +592,9 @@ export const BattleStage: React.FC<BattleStageProps> = ({
                         triggerVibeAnim();
                         onVibeAction('FLEX');
                       }}
-                      className="p-2 rounded-lg rpg-parchment hover:bg-[#e8f5e5] text-center text-[11px] font-black"
+                      className="p-2 rounded-lg rpg-parchment hover:bg-[#e8f5e5] text-center text-[11px] font-black flex items-center justify-center gap-1"
                     >
-                      STYLE FLEX
+                      <Award className="w-3.5 h-3.5 text-[#d49a2a]" /> STYLE FLEX
                     </button>
                     <button
                       type="button"

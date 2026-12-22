@@ -64,6 +64,13 @@ import {
   movePlayerOnMap,
 } from './worldEngine';
 import { bleMeshService, projectGpsToSfBayZone } from '../mesh/bleMeshAndSync';
+import {
+  SAVE_MAGIC,
+  buildSaveEnvelope,
+  computeTrainerId,
+  formatPlayTime,
+  parseAndValidateSaveFile,
+} from './saveManager';
 import { GAME_LIMITS } from '../types/core';
 
 describe('1. Minimum World, Progression, Entity, Item & Creature Standards', () => {
@@ -605,5 +612,53 @@ describe('3. Pure Multi-Angle Qwen-SVG Assets, Local AI ActionGuard, GPS Sync & 
       if (banned.test(txt)) hits.push(path.relative(process.cwd(), f));
     }
     expect(hits).toEqual([]);
+  });
+
+  test('Save File Manager: envelope, checksum validation, legacy migration, and corrupt JSON rejection', () => {
+    const state = {
+      ...createInitialGameState({ playerName: 'Sora', sku: 'FERAL_CYAN' }),
+      phase: 'playing' as const,
+      credits: 4321,
+      playTimeSec: 3672,
+      badges: [1, 2],
+    };
+
+    const env = buildSaveEnvelope(state, 'slot_2');
+    expect(env.magic).toBe(SAVE_MAGIC);
+    expect(env.slotId).toBe('slot_2');
+    expect(env.checksum.length).toBe(8);
+
+    const parsed = parseAndValidateSaveFile(JSON.stringify(env));
+    expect(parsed.ok).toBe(true);
+    expect(parsed.warning).toBeUndefined();
+    expect(parsed.state?.playerName).toBe('Sora');
+    expect(parsed.state?.credits).toBe(4321);
+    expect(parsed.meta?.badgesCount).toBe(2);
+    expect(formatPlayTime(3672)).toBe('1:01:12');
+    expect(computeTrainerId('Sora', 'FERAL_CYAN').length).toBe(5);
+
+    // Tampered checksum still loads safely with a non-fatal warning
+    const tampered = { ...env, checksum: 'deadbeef' };
+    const tRes = parseAndValidateSaveFile(JSON.stringify(tampered));
+    expect(tRes.ok).toBe(true);
+    expect(tRes.warning).toContain('checksum');
+
+    // Legacy raw GameState migrates cleanly
+    const legacyRes = parseAndValidateSaveFile(JSON.stringify({ zoneId: 'pacifica_cove', party: state.party, playerName: 'Legacy' }));
+    expect(legacyRes.ok).toBe(true);
+    expect(legacyRes.state?.playerName).toBe('Legacy');
+    expect(legacyRes.state?.visitedZones).toEqual(['pacifica_cove']);
+
+    // Corrupt / invalid JSON fails cleanly
+    expect(parseAndValidateSaveFile('{bad json').ok).toBe(false);
+    expect(parseAndValidateSaveFile('{}').ok).toBe(false);
+
+    // Title screen does NOT render starter preview cards (picking happens in-world inside Bio-Lab)
+    const titleSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/TitleMenuScreen.tsx'), 'utf8');
+    expect(titleSrc).toContain('PRESS START');
+    expect(titleSrc).toContain('CONTINUE');
+    expect(titleSrc).toContain('NEW GAME');
+    expect(titleSrc).toContain('SAVE FILES');
+    expect(titleSrc).not.toContain('Adopt Your Starter');
   });
 });

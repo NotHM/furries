@@ -347,7 +347,7 @@ export const SfBayOverworldCanvas: React.FC<SfBayOverworldCanvasProps> = ({
         role="img"
         aria-label={interior ? `${interior.buildingName} Interior` : 'San Francisco Bay Area Overworld'}
         className={`relative w-full ${
-          interior ? 'aspect-[18/14]' : isWide ? 'aspect-[22/14]' : 'aspect-[15/10]'
+          interior ? 'aspect-[18/14] max-h-[58vh]' : isWide ? 'aspect-[22/14] max-h-[58vh]' : 'aspect-[15/10]'
         } rounded-lg gb-bezel overflow-hidden cursor-pointer select-none bg-[#232826]`}
       >
         <svg viewBox={`${camX * TILE_PX} ${camY * TILE_PX} ${viewW} ${viewH}`} className="w-full h-full block">
@@ -507,7 +507,7 @@ export const SfBayOverworldCanvas: React.FC<SfBayOverworldCanvasProps> = ({
                     className="absolute pointer-events-auto cursor-pointer flex items-center justify-center"
                   >
                     <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#fbf7ec] border border-[#1d211f] rounded px-1 text-[7.5px] font-black text-[#1d211f] leading-tight shadow">
-                      {act.name.split(' ')[0]}
+                      {act.name.startsWith('Prof.') ? act.name : act.name.split(' ')[0]}
                     </div>
                     {act.role === 'SHORKIE_PLUSH' ? (
                       <QwenSvgView speciesId={130} angle="front" wireframe={wireframe} className="w-[130%] h-[130%]" />
@@ -585,7 +585,7 @@ export const SfBayOverworldCanvas: React.FC<SfBayOverworldCanvasProps> = ({
                             }`}
                           >
                             {hasQuest ? '! ' : ''}
-                            {npc.name.split(' ')[0]}
+                            {npc.name.startsWith('Prof.') ? npc.name : npc.name.split(' ')[0]}
                           </div>
                         )}
                         <QwenSvgView

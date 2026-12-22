@@ -195,10 +195,10 @@ export function buildInteriorLayout(interior: ActiveInteriorState): InteriorLayo
     tiles[4][15] = 'PLANT';
     tiles[10][2] = 'PLANT';
     tiles[10][15] = 'PLANT';
-    // Raised lounge rug / cushion pads behind starters
-    tiles[4][6] = 'STARTER_TABLE';
-    tiles[4][8] = 'STARTER_TABLE';
-    tiles[4][10] = 'STARTER_TABLE';
+    // Cozy botanical cushion pads right under the 3 living starters
+    tiles[5][6] = 'STARTER_TABLE';
+    tiles[5][8] = 'STARTER_TABLE';
+    tiles[5][10] = 'STARTER_TABLE';
 
     const prof = zoneNpcs.find((n) => n.id === 'npc_prof_lupin') ?? zoneNpcs.find((n) => n.isUnique);
     actors.push({
@@ -280,7 +280,6 @@ export function buildInteriorLayout(interior: ActiveInteriorState): InteriorLayo
     tiles[7][13] = 'CAMP_BENCH';
     tiles[7][14] = 'CAMP_BENCH';
     tiles[2][8] = 'PC_TERMINAL';
-    tiles[2][9] = 'PC_TERMINAL';
     tiles[10][2] = 'PLANT';
     tiles[10][15] = 'PLANT';
 

@@ -504,9 +504,9 @@ export function renderZoneProp(prop: ZoneProp, wireframe: boolean): React.ReactN
       return (
         <g key={prop.id}>
           <rect x={cx - 2} y={cy - 2} width="4" height="14" fill="#3b423f" />
-          <rect x={cx - 22} y={cy - 18} width="44" height="16" rx="3" fill="#fbf7ec" stroke={INK} strokeWidth="1.6" />
-          <text x={cx} y={cy - 7} textAnchor="middle" fill="#c94a29" fontFamily="monospace" fontWeight="900" fontSize="6.5">
-            {prop.label?.slice(0, 11) ?? 'SF BAY'}
+          <rect x={cx - 29} y={cy - 18} width="58" height="16" rx="3" fill="#fbf7ec" stroke={INK} strokeWidth="1.6" />
+          <text x={cx} y={cy - 7} textAnchor="middle" fill="#c94a29" fontFamily="monospace" fontWeight="900" fontSize="6.4">
+            {prop.label?.slice(0, 14) ?? 'SF BAY'}
           </text>
         </g>
       );

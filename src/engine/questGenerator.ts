@@ -178,11 +178,12 @@ export function generateBayQuests(
       const destNpc =
         NPCS_DB.find((n) => n.zoneId === destHub.id && (n.role === 'NURSE' || n.role === 'SHOPKEEPER' || n.isUnique)) ??
         giver;
+      const destNpcShort = destNpc.name.replace(/\s*\([^)]*\)$/, '').trim();
       q = {
         id: `q_deliv_${state.zoneId}_${salt}_${i}`,
         kind,
         title: `Warm Cold Brew to ${destHub.name}`,
-        briefing: `Deliver a fresh thermos of Blue Bottle Cold Brew to ${destNpc.name} in ${destHub.name} before it gets lukewarm!`,
+        briefing: `Deliver a fresh thermos of Blue Bottle Cold Brew to ${destNpcShort} in ${destHub.name} before it gets lukewarm!`,
         giverNpcId: giver.id,
         giverNpcName: giver.name,
         targetZoneId: destHub.id,
@@ -197,7 +198,7 @@ export function generateBayQuests(
         rewardItemName: ITEM_BY_ID['boba_elixir']?.name ?? 'Double-Shot Matcha',
         status: 'AVAILABLE',
         coopBoosted,
-        steps: [{ label: `Talk to ${destNpc.name} in ${destHub.name}`, done: false }],
+        steps: [{ label: `Talk to ${destNpcShort} in ${destHub.name}`, done: false }],
       };
     } else if (kind === 'TYPE_TRIAL') {
       const enc = route.encounters[roll % route.encounters.length];
