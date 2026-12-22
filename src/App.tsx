@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ChevronDown,
+  ChevronUp,
   Crown,
   Radio,
+  ScrollText,
   Settings,
-  Sparkles,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -14,20 +16,28 @@ import { BleMeshChatModal } from './components/BleMeshChatModal';
 import { EvolutionModal } from './components/EvolutionModal';
 import { MobileGamepadControls } from './components/MobileGamepadControls';
 import { NpcChatModal } from './components/NpcChatModal';
+import { QuestBoardModal } from './components/QuestBoardModal';
 import { QwenSvgView } from './components/QwenSvgView';
 import { SfBayOverworldCanvas } from './components/SfBayOverworldCanvas';
 import { SfBayWorldMapModal } from './components/SfBayWorldMapModal';
 import { StarterAdoptionModal } from './components/StarterAdoptionModal';
 import { StorageBagAndDexModals } from './components/StorageBagAndDexModals';
 import { getNpcsInZone } from './data/entities';
+import { buildInteriorLayout } from './data/interiors';
 import { SPECIES_BY_ID } from './data/species';
 import { ZONE_BY_ID } from './data/sfWorld';
 import {
+  acceptPostSparRecruit,
+  answerVibeBanter,
   attemptBattleRun,
   attemptCapturePod,
   closeFinishedBattle,
+  declinePostSparRecruit,
   executeBattleMove,
   executePalBondSurge,
+  openVibeBanter,
+  performTrainerHeckle,
+  performVibeAction,
   startWildBattle,
   switchBattleCreature,
   useBattleItem,
@@ -43,9 +53,18 @@ import {
   addItemToBag,
   buyShopItem,
   depositBagItemToPc,
+  equipHeldItem,
   useBagItemOnParty,
   withdrawPcItemToBag,
 } from './engine/inventoryEngine';
+import {
+  abandonQuest,
+  acceptQuest,
+  advanceQuestsOnBattleFinish,
+  advanceQuestsOnNpcTalk,
+  claimQuestReward,
+  generateBayQuests,
+} from './engine/questGenerator';
 import {
   adoptStarterFurry,
   assignPalToCamp,
@@ -71,13 +90,14 @@ type ActiveOverlay =
   | null
   | 'MAP'
   | 'MESH'
+  | 'QUESTS'
   | 'BAG'
   | 'PC_VAULT'
   | 'SHOP'
   | 'FURRIDEX'
   | 'SETTINGS';
 
-const SAVE_STORAGE_KEY = 'furries_sfbay_save_v2';
+const SAVE_STORAGE_KEY = 'furries_sfbay_save_v3';
 
 const DEFAULT_SKU: SkuEdition =
   (import.meta.env.VITE_SKU as SkuEdition) === 'FERAL_CYAN' ? 'FERAL_CYAN' : 'APEX_RED';
@@ -86,6 +106,7 @@ export function App() {
   const [skuChoice, setSkuChoice] = useState<SkuEdition>(DEFAULT_SKU);
   const [nameInput, setNameInput] = useState('Alex');
   const [globalWireframe, setGlobalWireframe] = useState(false);
+  const [aiExpanded, setAiExpanded] = useState(false);
   const [starterModalFocus, setStarterModalFocus] = useState<1 | 4 | 7 | null>(null);
 
   const [state, setState] = useState<GameState>(() => {
@@ -122,7 +143,6 @@ export function App() {
     rmsLevel: 0,
   });
 
-  // Mobile-First Tap-to-Walk Step Queue
   const [tapTarget, setTapTarget] = useState<{ x: number; y: number } | null>(null);
   const walkQueueRef = useRef<Array<[number, number]>>([]);
   const walkTimerRef = useRef<number | null>(null);
@@ -144,7 +164,6 @@ export function App() {
     }
   }, [state.phase]);
 
-  // Persist save automatically
   useEffect(() => {
     if (state.phase === 'title') return;
     try {
@@ -159,7 +178,6 @@ export function App() {
     }
   }, [state]);
 
-  // Subscribe to BLE Mesh + Voice state
   useEffect(() => {
     const unsubMesh = bleMeshService.subscribe(setMeshState);
     const unsubVoice = audioEngine.subscribe(setVoiceStatus);
@@ -168,14 +186,15 @@ export function App() {
         if (prev.phase !== 'playing' || prev.battle || prev.gauntletLocked || prev.zoneId === mappedZoneId) {
           return prev;
         }
+        const target = ZONE_BY_ID[mappedZoneId];
         return {
           ...prev,
           activeInterior: null,
           zoneId: mappedZoneId,
           floor: 1,
-          playerX: 9,
-          playerY: 7,
-          toast: `GPS Physical Sync aligned avatar to ${ZONE_BY_ID[mappedZoneId]?.name ?? mappedZoneId}!`,
+          playerX: target?.spawnX ?? 10,
+          playerY: target?.spawnY ?? 10,
+          toast: `GPS Physical Sync aligned avatar to ${target?.name ?? mappedZoneId}!`,
         };
       });
     });
@@ -239,7 +258,7 @@ export function App() {
     }
     handleMove(nextStep[0], nextStep[1]);
     if (walkQueueRef.current.length > 0) {
-      walkTimerRef.current = window.setTimeout(stepWalkQueue, 125);
+      walkTimerRef.current = window.setTimeout(stepWalkQueue, 115);
     } else {
       setTapTarget(null);
       walkTimerRef.current = null;
@@ -253,7 +272,6 @@ export function App() {
       if (cur.battle || cur.activeNpcId || cur.phase !== 'playing') return;
       const path = computeTapWalkPath(cur, tx, ty);
       if (path.length === 0) {
-        // Fallback single directional nudge toward tapped point
         const px = cur.activeInterior ? cur.activeInterior.playerX : cur.playerX;
         const py = cur.activeInterior ? cur.activeInterior.playerY : cur.playerY;
         const dx = tx - px;
@@ -271,7 +289,7 @@ export function App() {
     [handleMove, stepWalkQueue, stopAutoWalk]
   );
 
-  // Desktop keyboard support stays silently available behind the mobile-first UI
+  // Desktop keyboard controls including interior Space/Enter/E interaction!
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (state.phase !== 'playing') return;
@@ -302,9 +320,30 @@ export function App() {
         e.preventDefault();
         stopAutoWalk();
         handleMove(1, 0);
-      } else if (e.key === 'Enter' || e.key === ' ') {
+      } else if (e.key === 'Enter' || e.key === ' ' || e.key === 'e' || e.key === 'E') {
         e.preventDefault();
-        if (nearbyNpc) setState((prev) => ({ ...prev, activeNpcId: nearbyNpc.id }));
+        const cur = stateRef.current;
+        if (cur.activeInterior) {
+          const layout = buildInteriorLayout(cur.activeInterior);
+          const { playerX: px, playerY: py, facing } = cur.activeInterior;
+          const fx = px + (facing === 'LEFT' ? -1 : facing === 'RIGHT' ? 1 : 0);
+          const fy = py + (facing === 'UP' ? -1 : facing === 'DOWN' ? 1 : 0);
+          const near =
+            layout.actors.find((a) => a.x === fx && a.y === fy) ??
+            layout.actors.find((a) => Math.abs(a.x - px) + Math.abs(a.y - py) <= 2);
+          if (near) {
+            setState((prev) => {
+              const res = interactInteriorActor(prev, near.id);
+              audioEngine.playSfx(res.sfx);
+              if (res.uiSignal === 'OPEN_SHOP') setOverlay('SHOP');
+              if (res.uiSignal === 'OPEN_PC' || res.uiSignal === 'OPEN_CAMP') setOverlay('PC_VAULT');
+              if (res.uiSignal === 'OPEN_STARTER_MODAL') setStarterModalFocus(res.starterFocusId ?? 4);
+              return res.state;
+            });
+          }
+        } else if (nearbyNpc) {
+          setState((prev) => advanceQuestsOnNpcTalk({ ...prev, activeNpcId: nearbyNpc.id }, nearbyNpc.id));
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -312,22 +351,18 @@ export function App() {
   }, [state.phase, state.battle, state.activeNpcId, overlay, nearbyNpc, handleMove, stopAutoWalk]);
 
   const startNewGame = () => {
-    // Classic RPG Opening: wake up inside Prof. Lupin's Bio-Lab to inspect & pick your Starter Furry Pal in-world!
     const fresh = createInitialGameState({
       playerName: nameInput,
       sku: skuChoice,
       awaitingStarterChoice: true,
     });
     setStarterModalFocus(null);
-    setState({
-      ...fresh,
-      phase: 'playing',
-    });
+    setState({ ...fresh, phase: 'playing' });
     audioEngine.playSfx('victory');
     chiptuneMusic.startOverworldMusic();
     void audioEngine.speakNpcLine(
       fresh.primalAi.broadcastTicker,
-      'Primal System AI',
+      'System AI',
       'primal_ai_overmind',
       1
     );
@@ -335,10 +370,7 @@ export function App() {
 
   const handleAdoptStarter = (speciesId: 1 | 4 | 7, nickname?: string) => {
     setStarterModalFocus(null);
-    setState((prev) => {
-      const res = adoptStarterFurry(prev, speciesId, nickname);
-      return res.state;
-    });
+    setState((prev) => adoptStarterFurry(prev, speciesId, nickname).state);
     audioEngine.playSfx('victory');
     const sp = SPECIES_BY_ID[speciesId];
     if (sp) {
@@ -352,7 +384,7 @@ export function App() {
       if (prev.party.length === 0 || prev.starterChosen === false) {
         return {
           ...prev,
-          toast: "Prof. Lupin: Visit my Bio-Lab and adopt your Starter Bond Collar before battling wild Furries!",
+          toast: 'Prof. Lupin: Visit my Bio-Lab and fist-bump a starter Pal before challenging wild Furries!',
         };
       }
       audioEngine.playSfx('encounter');
@@ -399,14 +431,14 @@ export function App() {
       if (prev.party.length === 0 || prev.starterChosen === false) {
         return {
           ...prev,
-          toast: 'Adopt your Starter Furry Pal in Prof. Lupin’s Bio-Lab before challenging a Mesh Quest boss!',
+          toast: 'Team up with a starter Pal in Prof. Lupin’s Bio-Lab before challenging a Mesh Quest boss!',
         };
       }
       audioEngine.playSfx('encounter');
       const bState = startWildBattle(prev, quest.bossSpeciesId, quest.bossLevel);
       return {
         ...bState,
-        toast: `⚡ MESH QUEST BOSS: ${quest.title}!`,
+        toast: `MESH QUEST BOSS: ${quest.title}!`,
       };
     });
   };
@@ -419,88 +451,99 @@ export function App() {
       return {
         ...res.state,
         credits: prev.credits + 2500,
-        toast: `⚡ MESH QUEST REWARD CLAIMED: ${quest.exclusiveRewardName} (+2,500 CR)!`,
+        toast: `MESH QUEST REWARD: ${quest.exclusiveRewardName} (+2,500 CR)!`,
       };
+    });
+  };
+
+  const handleCloseBattle = () => {
+    setState((prev) => {
+      const b = prev.battle;
+      const enemyId = b?.enemyTeam[b.activeEnemyIdx]?.speciesId;
+      const won = b?.finished === 'WIN';
+      const recruited = b?.finished === 'CAUGHT';
+      const closed = closeFinishedBattle(prev);
+      return advanceQuestsOnBattleFinish(closed, {
+        zoneId: prev.zoneId,
+        enemySpeciesId: enemyId,
+        won,
+        recruited,
+      });
     });
   };
 
   const settings = audioEngine.getSettings();
   const campLootTotal = (state.palCamp?.readyLoot ?? []).reduce((s, l) => s + l.quantity, 0);
+  const activeQuests = state.activeQuests ?? [];
+  const leadQuest = activeQuests[0];
 
-  // ================= AUTHENTIC 8-BIT CARTRIDGE TITLE SCREEN =================
+  // ================= SUNLIT BAY-DAYLIGHT TITLE SCREEN =================
   if (state.phase === 'title') {
     const hasSave = state.stepsTaken > 0 || state.badges.length > 0;
     const starters = [1, 4, 7].map((id) => SPECIES_BY_ID[id]);
 
     return (
-      <div className="min-h-full w-full flex flex-col items-center justify-center p-3 bg-[#141222]">
-        <div className="w-full max-w-[440px] rpg-parchment rounded-2xl p-4 space-y-4">
-          <div className="text-center space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-[10px] font-black tracking-widest px-2.5 py-0.5 rounded-full bg-[#181425] text-amber-300">
-              <Radio className="w-3 h-3 text-rose-400" /> SAN FRANCISCO BAY • 8-BIT EDITION
+      <div className="min-h-full w-full flex flex-col items-center justify-center p-4 bg-[#232826]">
+        <div className="w-full max-w-lg rpg-parchment rounded-2xl p-5 space-y-4">
+          <div className="text-center space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 text-[10px] font-black tracking-widest px-2.5 py-0.5 rounded-full bg-[#232826] text-[#d49a2a]">
+              <Radio className="w-3 h-3 text-[#c94a29]" /> SAN FRANCISCO BAY · ZERO BALLS EDITION
             </div>
-            <h1 className="text-3xl font-black tracking-wider text-[#181425]">
+            <h1 className="text-4xl font-black tracking-wider text-[#1d211f]">
               FURRIES
             </h1>
-            <p className="text-[11px] font-bold text-stone-700 leading-snug">
-              Aliens flash-terraformed SF into Furries & dungeons overnight. Catch 151 Pals, build your Den Camp, roast the X-Team, and survive an unhinged System AI.
+            <p className="text-xs font-bold text-[#545047] leading-snug">
+              Aliens flash-terraformed SF overnight. Zero metal balls, zero collars: pass Vibe Checks, share snacks, roast the X-Team, and survive an unhinged System AI.
             </p>
           </div>
 
-          {/* Cartridge Edition Selector */}
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             <button
               onClick={() => setSkuChoice('APEX_RED')}
-              className={`p-2 rounded-lg border-2 text-left transition ${
-                skuChoice === 'APEX_RED'
-                  ? 'bg-rose-600 border-[#181425] text-white shadow'
-                  : 'bg-[#ede4c8] border-stone-400 text-stone-700'
+              className={`p-2.5 rounded-lg border-2 border-[#1d211f] text-left transition ${
+                skuChoice === 'APEX_RED' ? 'bg-[#c94a29] text-[#fbf7ec] shadow' : 'bg-[#eae0c8] text-[#1d211f]'
               }`}
             >
-              <div className="font-black text-xs">APEX RED</div>
-              <div className="text-[9px] font-bold opacity-90">Pyromane • Scythemantis</div>
+              <div className="font-black text-xs">APEX RED (Fog Edition)</div>
+              <div className="text-[10px] font-bold opacity-90">Pyromane · Scythemantis</div>
             </button>
             <button
               onClick={() => setSkuChoice('FERAL_CYAN')}
-              className={`p-2 rounded-lg border-2 text-left transition ${
-                skuChoice === 'FERAL_CYAN'
-                  ? 'bg-sky-600 border-[#181425] text-white shadow'
-                  : 'bg-[#ede4c8] border-stone-400 text-stone-700'
+              className={`p-2.5 rounded-lg border-2 border-[#1d211f] text-left transition ${
+                skuChoice === 'FERAL_CYAN' ? 'bg-[#1d6f8a] text-[#fbf7ec] shadow' : 'bg-[#eae0c8] text-[#1d211f]'
               }`}
             >
-              <div className="font-black text-xs">FERAL CYAN</div>
-              <div className="text-[9px] font-bold opacity-90">Kitsunova • Magmalynx</div>
+              <div className="font-black text-xs">FERAL CYAN (Bay Edition)</div>
+              <div className="text-[10px] font-bold opacity-90">Kitsunova · Magmalynx</div>
             </button>
           </div>
 
-          {/* Preview Showcase of the 3 Bio-Lab Starters (Adopted IN-WORLD inside Prof. Lupin's Lab!) */}
           <div className="space-y-1.5">
-            <div className="text-[10px] font-black text-stone-700 uppercase text-center">
-              Adopt Your Starter Furry Inside Prof. Lupin’s SF Bio-Lab!
+            <div className="text-[10px] font-black text-[#545047] uppercase text-center">
+              Meet Your 3 Living Starters Inside Prof. Lupin’s SF Bio-Lab
             </div>
             <div className="grid grid-cols-3 gap-2">
               {starters.map((sp) => (
                 <div
                   key={sp.id}
-                  className="p-2 rounded-lg border-2 bg-[#fff9eb] border-[#181425]/80 flex flex-col items-center shadow-sm"
+                  className="p-2 rounded-lg border-2 bg-[#f5efe0] border-[#1d211f] flex flex-col items-center shadow-sm"
                 >
-                  <QwenSvgView speciesId={sp.id} angle="front" className="w-16 h-16" playCryOnClick />
-                  <div className="text-[11px] font-black text-[#181425] mt-1">{sp.name}</div>
-                  <div className="text-[9px] font-bold text-stone-600">{sp.types.join('/')}</div>
+                  <QwenSvgView speciesId={sp.id} angle="front" className="w-20 h-20" playCryOnClick />
+                  <div className="text-[11px] font-black text-[#1d211f] mt-1">{sp.name}</div>
+                  <div className="text-[9px] font-bold text-[#545047]">{sp.types.join('/')}</div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Chosen Name Input */}
           <div className="flex items-center gap-2">
-            <label className="text-[11px] font-black text-[#181425] shrink-0">Chosen Name:</label>
+            <label className="text-xs font-black text-[#1d211f] shrink-0">Chosen Name:</label>
             <input
               type="text"
               maxLength={14}
               value={nameInput}
               onChange={(e) => setNameInput(e.target.value)}
-              className="flex-1 bg-white border-2 border-[#181425] rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#181425]"
+              className="flex-1 bg-white border-2 border-[#1d211f] rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#1d211f]"
             />
           </div>
 
@@ -508,16 +551,16 @@ export function App() {
             <button
               data-start="true"
               onClick={startNewGame}
-              className="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 border-2 border-[#181425] text-[#181425] font-black text-sm tracking-wider shadow"
+              className="w-full py-3 rounded-xl bg-[#d49a2a] hover:bg-[#bf8922] border-2 border-[#1d211f] text-[#1d211f] font-black text-sm tracking-wider shadow"
             >
-              START SF BAY ADVENTURE ▸
+              START SF BAY ADVENTURE
             </button>
             {hasSave && (
               <button
                 onClick={continueSavedGame}
-                className="w-full py-2 rounded-xl bg-[#181425] hover:bg-[#2a2442] text-amber-300 font-bold text-xs"
+                className="w-full py-2.5 rounded-xl bg-[#232826] hover:bg-[#313835] text-[#f5efe0] font-bold text-xs border-2 border-[#1d211f]"
               >
-                CONTINUE ({state.playerName} • {ZONE_BY_ID[state.zoneId]?.name} • {state.badges.length}/8 Badges)
+                CONTINUE ({state.playerName} · {ZONE_BY_ID[state.zoneId]?.name} · {state.badges.length}/8 Badges)
               </button>
             )}
           </div>
@@ -526,190 +569,294 @@ export function App() {
     );
   }
 
-  // ================= FULL-BLEED MOBILE-FIRST PLAY VIEWPORT =================
+  // ================= RESPONSIVE WIDESCREEN STUDIO + MOBILE PLAY VIEWPORT =================
   return (
-    <div className="min-h-full w-full flex flex-col items-center bg-[#141222] overflow-y-auto px-2 py-2 relative">
+    <div className="min-h-full w-full flex flex-col items-center bg-[#232826] overflow-y-auto px-2.5 py-2.5 relative">
       {settings.crtScanlines && <div className="crt-overlay fixed inset-0 z-40" />}
 
-      <div className="w-full max-w-[460px] flex flex-col gap-2">
-        {/* Compact Sleek Cartridge Top HUD */}
-        <header className="gb-bezel rounded-xl px-2.5 py-1.5 space-y-1">
-          <div className="flex items-center justify-between gap-2 text-xs">
-            <div className="min-w-0">
-              <div className="font-black text-amber-300 truncate flex items-center gap-1.5">
-                <span>{state.activeInterior ? state.activeInterior.buildingName : currentZone?.name}</span>
-                {!state.activeInterior && currentZone && currentZone.floors > 1 && (
-                  <span className="text-[9px] px-1 rounded bg-purple-900 text-purple-200">
-                    F{state.floor}/{currentZone.floors}
-                  </span>
-                )}
+      <div className="w-full max-w-[540px] lg:max-w-[1220px] grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_310px] gap-3 items-start">
+        {/* LEFT COLUMN: Main Game Screen */}
+        <div className="flex flex-col gap-2 min-w-0">
+          {/* Top Status HUD */}
+          <header className="gb-bezel rounded-xl px-3 py-2 space-y-1.5">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <div className="min-w-0">
+                <div className="font-black text-[#d49a2a] truncate flex items-center gap-1.5 text-sm">
+                  <span>{state.activeInterior ? state.activeInterior.buildingName : currentZone?.name}</span>
+                  {!state.activeInterior && currentZone && currentZone.floors > 1 && (
+                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#9c4221] text-[#fbf7ec]">
+                      F{state.floor}/{currentZone.floors}
+                    </span>
+                  )}
+                </div>
+                <div className="text-[10px] text-[#eae0c8] truncate">{currentZone?.sfLandmark}</div>
               </div>
-              <div className="text-[10px] text-stone-400 truncate">
-                {currentZone?.sfLandmark}
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className="text-[10px] font-black px-2 py-0.5 rounded bg-[#1d211f] border border-[#d49a2a] text-[#d49a2a]">
+                  {state.badges.length}/8 BADGES
+                </span>
+                <span className="text-[10px] font-black px-2 py-0.5 rounded bg-[#1d211f] border border-[#2c6e49] text-[#a7d6a5]">
+                  {state.credits} CR
+                </span>
+                {voiceStatus.isSpeaking && (
+                  <button
+                    onClick={() => audioEngine.stopVoiceover()}
+                    aria-label="Stop Voiceover"
+                    className="p-1.5 rounded bg-[#c94a29] text-[#fbf7ec]"
+                  >
+                    <VolumeX className="w-3.5 h-3.5" />
+                  </button>
+                )}
+                <button
+                  onClick={() => setOverlay('SETTINGS')}
+                  aria-label="Audio, Voice and AI Settings"
+                  className="p-1.5 rounded bg-[#f5efe0] hover:bg-[#eae0c8] text-[#1d211f] border border-[#1d211f]"
+                >
+                  <Settings className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-[#12101d] border border-amber-400/50 text-amber-300">
-                🏅 {state.badges.length}/8
+            {/* Expandable System AI Broadcast Strip */}
+            <div
+              className={`px-2.5 py-1 rounded bg-[#362621] border border-[#c94a29] flex items-start gap-1.5 text-[10.5px] ${
+                state.primalAi.instabilityStage >= 6 ? 'primal-glitch-high' : ''
+              }`}
+            >
+              <span className="font-black text-[#d49a2a] shrink-0">AI:</span>
+              <span className={`text-[#f5efe0] flex-1 ${aiExpanded ? '' : 'truncate'}`}>
+                {state.primalAi.broadcastTicker}
               </span>
-              <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-[#12101d] border border-emerald-400/50 text-emerald-300">
-                {state.credits} CR
-              </span>
-              {voiceStatus.isSpeaking && (
-                <button
-                  onClick={() => audioEngine.stopVoiceover()}
-                  aria-label="Stop Voiceover"
-                  className="p-1 rounded bg-rose-600 text-white"
-                >
-                  <VolumeX className="w-3.5 h-3.5" />
-                </button>
-              )}
               <button
-                onClick={() => setOverlay('SETTINGS')}
-                aria-label="Audio, Voice and AI Settings"
-                className="p-1 rounded bg-[#2a2442] hover:bg-[#383157] text-amber-200"
+                type="button"
+                onClick={() => setAiExpanded((v) => !v)}
+                aria-label="Expand System AI Broadcast"
+                className="text-[#eae0c8] shrink-0"
               >
-                <Settings className="w-3.5 h-3.5" />
+                {aiExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  audioEngine.speakNpcLine(
+                    state.primalAi.broadcastTicker,
+                    'System AI',
+                    'primal_ai_overmind',
+                    state.primalAi.instabilityStage
+                  )
+                }
+                aria-label="Hear System AI Broadcast"
+                className="text-[#d49a2a] hover:text-[#fbf7ec] shrink-0"
+              >
+                <Volume2 className="w-3.5 h-3.5" />
               </button>
             </div>
-          </div>
+          </header>
 
-          {/* Compact 1-Line DCC System AI Broadcast Strip */}
-          <div
-            className={`px-2 py-0.5 rounded bg-[#26111c] border border-rose-500/40 flex items-center gap-1.5 text-[10px] ${
-              state.primalAi.instabilityStage >= 6 ? 'primal-glitch-high' : ''
-            }`}
-          >
-            <span className="font-black text-rose-400 shrink-0">AI:</span>
-            <span className="text-amber-100 truncate flex-1">{state.primalAi.broadcastTicker}</span>
+          {meshState.activeQuest && !state.battle && (
             <button
-              onClick={() =>
-                audioEngine.speakNpcLine(
-                  state.primalAi.broadcastTicker,
-                  'Primal System AI',
-                  'primal_ai_overmind',
-                  state.primalAi.instabilityStage
-                )
-              }
-              aria-label="Hear System AI Broadcast"
-              className="text-amber-300 hover:text-amber-100 shrink-0"
+              onClick={() => setOverlay('MESH')}
+              className="w-full px-3 py-1.5 rounded-lg bg-[#c94a29] border-2 border-[#1d211f] text-[11px] font-black text-[#fbf7ec] flex items-center justify-between shadow"
             >
-              <Volume2 className="w-3.5 h-3.5" />
+              <span className="flex items-center gap-1.5 truncate">
+                <Radio className="w-3.5 h-3.5 shrink-0" />
+                MESH QUEST: {meshState.activeQuest.title}
+              </span>
+              <span className="text-[10px] bg-[#d49a2a] text-[#1d211f] px-1.5 py-0.5 rounded font-black">
+                JOIN
+              </span>
             </button>
-          </div>
-        </header>
+          )}
 
-        {/* Active Mesh Quest Banner */}
-        {meshState.activeQuest && !state.battle && (
-          <button
-            onClick={() => setOverlay('MESH')}
-            className="w-full px-2.5 py-1.5 rounded-lg bg-rose-700 border-2 border-amber-300 text-[11px] font-black text-white flex items-center justify-between shadow"
-          >
-            <span className="flex items-center gap-1.5 truncate">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-              MESH QUEST: {meshState.activeQuest.title}
-            </span>
-            <span className="text-[10px] bg-amber-300 text-[#181425] px-1.5 py-0.5 rounded font-black">
-              JOIN ▸
-            </span>
-          </button>
-        )}
+          {!state.battle && (!state.starterChosen || state.party.length === 0) && (
+            <button
+              type="button"
+              onClick={() => setStarterModalFocus(4)}
+              className="w-full px-3 py-2 rounded-lg bg-[#d49a2a] hover:bg-[#bf8922] border-2 border-[#1d211f] text-[#1d211f] font-black text-xs flex items-center justify-between shadow"
+            >
+              <span>Tap Sproutkit, Cinderpup, or Splashfin in the Bio-Lab to team up!</span>
+              <span className="px-2 py-0.5 rounded bg-[#232826] text-[#f5efe0] text-[10px]">
+                CHOOSE
+              </span>
+            </button>
+          )}
 
-        {/* In-World Starter Adoption Callout Banner inside Prof. Lupin's Lab */}
-        {!state.battle && (!state.starterChosen || state.party.length === 0) && (
-          <button
-            type="button"
-            onClick={() => setStarterModalFocus(4)}
-            className="w-full px-3 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 border-2 border-[#181425] text-[#181425] font-black text-xs flex items-center justify-between shadow animate-pulse"
-          >
-            <span className="flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4" />
-              Pick Your Starter Furry Pal on Prof. Lupin’s Table!
-            </span>
-            <span className="px-1.5 py-0.5 rounded bg-[#181425] text-amber-300 text-[10px]">
-              CHOOSE ▸
-            </span>
-          </button>
-        )}
+          {state.toast && !state.battle && (
+            <div className="rpg-parchment rounded-lg px-3 py-1.5 text-[11px] font-bold leading-snug">
+              &gt; {state.toast}
+            </div>
+          )}
 
-        {/* Classic Parchment Toast Notification */}
-        {state.toast && !state.battle && (
-          <div className="rpg-parchment rounded-lg px-2.5 py-1.5 text-[11px] font-bold leading-snug">
-            ▸ {state.toast}
-          </div>
-        )}
+          {state.phase === 'champion' && !state.battle && (
+            <div className="px-3 py-1.5 rounded-lg bg-[#d49a2a] border-2 border-[#1d211f] text-xs text-[#1d211f] font-black flex items-center gap-2">
+              <Crown className="w-4 h-4" />
+              SF BAY CHAMPION! Visit Caldecott Floor 3 to challenge Terra-Rex #150!
+            </div>
+          )}
 
-        {state.phase === 'champion' && !state.battle && (
-          <div className="px-3 py-1.5 rounded-lg bg-amber-400 border-2 border-[#181425] text-xs text-[#181425] font-black flex items-center gap-2">
-            <Crown className="w-4 h-4" />
-            SF BAY CHAMPION! Explore Caldecott Floor 3 to face Terra-Rex #150!
-          </div>
-        )}
-
-        {/* Main Screen: Classic 8-Bit Battle Stage OR Full-Bleed Mobile Overworld & Interiors */}
-        {state.battle ? (
-          <BattleStage
-            state={state}
-            wireframe={globalWireframe}
-            onUseMove={(idx) => {
-              audioEngine.playSfx('hit');
-              setState((prev) => executeBattleMove(prev, idx));
-            }}
-            onUseBattleItem={(itemId) => {
-              audioEngine.playSfx('puzzle');
-              setState((prev) => useBattleItem(prev, itemId));
-            }}
-            onBondSurge={() => {
-              audioEngine.playSfx('victory');
-              setState((prev) => executePalBondSurge(prev));
-            }}
-            onThrowPod={(podId) => {
-              audioEngine.playSfx('catch');
-              setState((prev) => attemptCapturePod(prev, podId));
-            }}
-            onSwitchFurry={(pIdx) => setState((prev) => switchBattleCreature(prev, pIdx))}
-            onRun={() => setState((prev) => attemptBattleRun(prev))}
-            onFinishClose={() => setState((prev) => closeFinishedBattle(prev))}
-          />
-        ) : (
-          <>
-            <SfBayOverworldCanvas
+          {state.battle ? (
+            <BattleStage
               state={state}
               wireframe={globalWireframe}
-              tapTarget={tapTarget}
-              hasActiveConvergenceEvent={Boolean(
-                meshState.activeQuest && meshState.activeQuest.zoneId === state.zoneId
-              )}
-              onStepDirection={(dx, dy) => {
-                stopAutoWalk();
-                handleMove(dx, dy);
+              onUseMove={(idx) => {
+                audioEngine.playSfx('hit');
+                setState((prev) => executeBattleMove(prev, idx));
               }}
-              onTapTile={handleTapTile}
-              onSelectNpc={(npcId) => {
-                stopAutoWalk();
-                setState((prev) => ({ ...prev, activeNpcId: npcId }));
+              onUseBattleItem={(itemId) => {
+                audioEngine.playSfx('puzzle');
+                setState((prev) => useBattleItem(prev, itemId));
               }}
-              onEncounterWild={handleEncounterWild}
-              onInteractInteriorActor={handleInteractInteriorActor}
-              onExitInterior={() => {
-                stopAutoWalk();
-                audioEngine.playSfx('portal');
-                setState((prev) => exitInterior(prev));
+              onBondSurge={() => {
+                audioEngine.playSfx('victory');
+                setState((prev) => executePalBondSurge(prev));
               }}
+              onThrowPod={(podId) => {
+                audioEngine.playSfx('catch');
+                setState((prev) => attemptCapturePod(prev, podId));
+              }}
+              onVibeAction={(action) => {
+                audioEngine.playSfx('puzzle');
+                setState((prev) => performVibeAction(prev, action));
+              }}
+              onOpenBanter={() => setState((prev) => openVibeBanter(prev))}
+              onAnswerBanter={(optIdx) => {
+                audioEngine.playSfx('puzzle');
+                setState((prev) => answerVibeBanter(prev, optIdx));
+              }}
+              onTrainerHeckle={() => {
+                audioEngine.playSfx('hit');
+                setState((prev) => performTrainerHeckle(prev));
+              }}
+              onAcceptPostSparRecruit={() => {
+                audioEngine.playSfx('catch');
+                setState((prev) => acceptPostSparRecruit(prev));
+              }}
+              onDeclinePostSparRecruit={() => setState((prev) => declinePostSparRecruit(prev))}
+              onSwitchFurry={(pIdx) => setState((prev) => switchBattleCreature(prev, pIdx))}
+              onRun={() => setState((prev) => attemptBattleRun(prev))}
+              onFinishClose={handleCloseBattle}
             />
+          ) : (
+            <>
+              <SfBayOverworldCanvas
+                state={state}
+                wireframe={globalWireframe}
+                tapTarget={tapTarget}
+                hasActiveConvergenceEvent={Boolean(
+                  meshState.activeQuest && meshState.activeQuest.zoneId === state.zoneId
+                )}
+                onStepDirection={(dx, dy) => {
+                  stopAutoWalk();
+                  handleMove(dx, dy);
+                }}
+                onTapTile={handleTapTile}
+                onSelectNpc={(npcId) => {
+                  stopAutoWalk();
+                  setState((prev) => advanceQuestsOnNpcTalk({ ...prev, activeNpcId: npcId }, npcId));
+                }}
+                onEncounterWild={handleEncounterWild}
+                onInteractInteriorActor={handleInteractInteriorActor}
+                onExitInterior={() => {
+                  stopAutoWalk();
+                  audioEngine.playSfx('portal');
+                  setState((prev) => exitInterior(prev));
+                }}
+              />
 
-            {/* Compact Active Party Strip (Tap any Pal to hear cry!) */}
-            <div className="grid grid-cols-6 gap-1">
+              {/* Compact Mobile Party Strip */}
+              <div className="grid grid-cols-6 gap-1 lg:hidden">
+                {Array.from({ length: 6 }, (_, idx) => {
+                  const mon = state.party[idx];
+                  if (!mon) {
+                    return (
+                      <div
+                        key={idx}
+                        className="h-10 rounded-lg bg-[#2c3330] border border-[#4a524e] flex items-center justify-center text-[8px] text-[#eae0c8]/50 font-bold"
+                      >
+                        OPEN
+                      </div>
+                    );
+                  }
+                  const sp = SPECIES_BY_ID[mon.speciesId];
+                  const hpPct = Math.round((mon.currentHp / mon.maxHp) * 100);
+                  return (
+                    <button
+                      key={mon.uid}
+                      onClick={() => audioEngine.playSpeciesCry(sp.crySpec)}
+                      className="p-1 rounded-lg bg-[#f5efe0] border border-[#1d211f] text-left flex flex-col justify-between"
+                    >
+                      <div className="text-[8.5px] font-black text-[#1d211f] truncate">{sp.name}</div>
+                      <div className="w-full h-1.5 bg-[#eae0c8] rounded overflow-hidden mt-0.5">
+                        <div
+                          className={`h-full ${hpPct > 50 ? 'bg-[#2c6e49]' : hpPct > 22 ? 'bg-[#d49a2a]' : 'bg-[#c94a29]'}`}
+                          style={{ width: `${hpPct}%` }}
+                        />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <MobileGamepadControls
+                onOpenChat={() => {
+                  if (nearbyNpc) {
+                    setState((prev) => advanceQuestsOnNpcTalk({ ...prev, activeNpcId: nearbyNpc.id }, nearbyNpc.id));
+                  }
+                }}
+                onOpenMesh={() => {
+                  audioEngine.playSfx('meshPing');
+                  setOverlay('MESH');
+                }}
+                onOpenMap={() => setOverlay('MAP')}
+                onOpenBag={() => setOverlay('BAG')}
+                onOpenVault={() => setOverlay('PC_VAULT')}
+                onOpenDex={() => setOverlay('FURRIDEX')}
+                onOpenQuests={() => setOverlay('QUESTS')}
+                onCollectCampLoot={() => {
+                  audioEngine.playSfx('puzzle');
+                  setState((prev) => {
+                    const res = collectPalCampLoot(prev);
+                    return { ...res.state, toast: res.message };
+                  });
+                }}
+                onExitInterior={() => {
+                  stopAutoWalk();
+                  audioEngine.playSfx('portal');
+                  setState((prev) => exitInterior(prev));
+                }}
+                isInsideBuilding={Boolean(state.activeInterior)}
+                nearbyNpcName={nearbyNpc?.name}
+                meshPeerCount={meshState.peers.length}
+                campLootCount={campLootTotal}
+                activeQuestCount={activeQuests.length}
+              />
+            </>
+          )}
+        </div>
+
+        {/* RIGHT COLUMN (Desktop Widescreen Studio Sidebar) */}
+        <aside className="hidden lg:flex flex-col gap-3">
+          {/* Live Squad Card */}
+          <div className="rpg-parchment rounded-xl p-3 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-black tracking-wide text-[#1d211f]">
+                SQUAD ({state.party.length}/6)
+              </span>
+              <span className="text-[10px] font-bold text-[#2c6e49]">
+                DEX {state.caughtSpecies.length}/151
+              </span>
+            </div>
+            <div className="space-y-1.5">
               {Array.from({ length: 6 }, (_, idx) => {
                 const mon = state.party[idx];
                 if (!mon) {
                   return (
                     <div
                       key={idx}
-                      className="h-10 rounded-lg bg-[#1c192b] border border-[#2f2a47] flex items-center justify-center text-[8px] text-stone-600 font-bold"
+                      className="h-11 rounded-lg bg-[#eae0c8]/60 border border-dashed border-[#8c8475] flex items-center justify-center text-[10px] font-bold text-[#666055]"
                     >
-                      EMPTY
+                      Open Slot
                     </div>
                   );
                 }
@@ -719,52 +866,67 @@ export function App() {
                   <button
                     key={mon.uid}
                     onClick={() => audioEngine.playSpeciesCry(sp.crySpec)}
-                    className="p-1 rounded-lg bg-[#252038] border border-amber-300/40 text-left flex flex-col justify-between"
+                    className="w-full p-1.5 rounded-lg bg-[#f5efe0] hover:bg-[#e5d9bc] border border-[#1d211f] flex items-center gap-2 text-left"
                   >
-                    <div className="text-[8.5px] font-black text-amber-200 truncate">{sp.name}</div>
-                    <div className="w-full h-1.5 bg-[#12101d] rounded overflow-hidden mt-0.5">
-                      <div
-                        className={`h-full ${hpPct > 50 ? 'bg-emerald-400' : hpPct > 22 ? 'bg-amber-400' : 'bg-rose-500'}`}
-                        style={{ width: `${hpPct}%` }}
-                      />
+                    <QwenSvgView speciesId={mon.speciesId} angle="front" className="w-10 h-10 shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex justify-between items-center text-[11px] font-black text-[#1d211f]">
+                        <span className="truncate">{mon.nickname || sp.name}</span>
+                        <span className="text-[9.5px] text-[#9c4221] shrink-0">Lv.{mon.level}</span>
+                      </div>
+                      <div className="w-full h-1.5 bg-[#232826] rounded overflow-hidden mt-0.5">
+                        <div
+                          className={`h-full ${hpPct > 50 ? 'bg-[#2c6e49]' : hpPct > 22 ? 'bg-[#d49a2a]' : 'bg-[#c94a29]'}`}
+                          style={{ width: `${hpPct}%` }}
+                        />
+                      </div>
+                      <div className="text-[9px] font-bold text-[#545047]">
+                        HP {mon.currentHp}/{mon.maxHp}
+                      </div>
                     </div>
                   </button>
                 );
               })}
             </div>
+          </div>
 
-            {/* Pure Mobile-First Bottom Dock (Zero Plastic D-Pad!) */}
-            <MobileGamepadControls
-              onOpenChat={() => {
-                if (nearbyNpc) setState((prev) => ({ ...prev, activeNpcId: nearbyNpc.id }));
-              }}
-              onOpenMesh={() => {
-                audioEngine.playSfx('meshPing');
-                setOverlay('MESH');
-              }}
-              onOpenMap={() => setOverlay('MAP')}
-              onOpenBag={() => setOverlay('BAG')}
-              onOpenVault={() => setOverlay('PC_VAULT')}
-              onOpenDex={() => setOverlay('FURRIDEX')}
-              onCollectCampLoot={() => {
-                audioEngine.playSfx('puzzle');
-                setState((prev) => {
-                  const res = collectPalCampLoot(prev);
-                  return { ...res.state, toast: res.message };
-                });
-              }}
-              onExitInterior={() => {
-                stopAutoWalk();
-                audioEngine.playSfx('portal');
-                setState((prev) => exitInterior(prev));
-              }}
-              isInsideBuilding={Boolean(state.activeInterior)}
-              nearbyNpcName={nearbyNpc?.name}
-              meshPeerCount={meshState.peers.length}
-              campLootCount={campLootTotal}
-            />
-          </>
-        )}
+          {/* Active Quest Tracker */}
+          <div className="rpg-parchment rounded-xl p-3 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-black flex items-center gap-1.5 text-[#1d211f]">
+                <ScrollText className="w-3.5 h-3.5 text-[#c94a29]" /> ACTIVE QUEST
+              </span>
+              <button
+                type="button"
+                onClick={() => setOverlay('QUESTS')}
+                className="text-[10px] font-black px-2 py-0.5 rounded bg-[#d49a2a] border border-[#1d211f] text-[#1d211f]"
+              >
+                BOARD ({activeQuests.length})
+              </button>
+            </div>
+            {leadQuest ? (
+              <div className="space-y-1">
+                <div className="text-xs font-black text-[#2c6e49]">{leadQuest.title}</div>
+                <p className="text-[10.5px] font-semibold text-[#3f3b33] leading-snug">{leadQuest.briefing}</p>
+                <div className="text-[10px] font-black text-[#9c4221]">
+                  Reward: {leadQuest.rewardCredits} CR + {leadQuest.rewardItemName}
+                </div>
+              </div>
+            ) : (
+              <div className="text-[11px] font-semibold text-[#545047]">
+                No active quest tracked. Open the Quest Board to pick up a Bay bounty!
+              </div>
+            )}
+          </div>
+
+          {/* Quick Field Guide */}
+          <div className="rpg-parchment rounded-xl p-3 text-[10.5px] font-semibold text-[#3f3b33] space-y-1">
+            <div className="font-black text-[#1d211f] text-xs">FIELD CONTROLS</div>
+            <div>Click/tap anywhere to walk</div>
+            <div>WASD / Arrows move · E / Space talk</div>
+            <div>Esc closes menus &amp; dialogues</div>
+          </div>
+        </aside>
       </div>
 
       {/* MODALS */}
@@ -775,6 +937,31 @@ export function App() {
           wireframe={globalWireframe}
           onClose={() => setState((prev) => ({ ...prev, activeNpcId: null }))}
           onExecuteAction={handleNpcAction}
+        />
+      )}
+
+      {overlay === 'QUESTS' && (
+        <QuestBoardModal
+          state={state}
+          onClose={() => setOverlay(null)}
+          onAccept={(qid) =>
+            setState((prev) => acceptQuest(prev, qid).state)
+          }
+          onAbandon={(qid) =>
+            setState((prev) => abandonQuest(prev, qid).state)
+          }
+          onClaim={(qid) => {
+            audioEngine.playSfx('victory');
+            setState((prev) => claimQuestReward(prev, qid).state);
+          }}
+          onRefresh={() =>
+            setState((prev) => ({
+              ...prev,
+              availableQuests: generateBayQuests(prev, 4, { seedSalt: Date.now() % 9999 }),
+              toast: 'Posted fresh SF Bay quests!',
+            }))
+          }
+          onOpenMap={() => setOverlay('MAP')}
         />
       )}
 
@@ -795,14 +982,18 @@ export function App() {
               setState((prev) => ({ ...prev, toast: 'Cannot leave Mt. Tamalpais during 5-Boss Gauntlet!' }));
               return;
             }
+            const target = ZONE_BY_ID[zoneId];
             setState((prev) => ({
               ...prev,
               activeInterior: null,
               zoneId,
               floor: 1,
-              playerX: 9,
-              playerY: 7,
-              toast: `Traveled to ${ZONE_BY_ID[zoneId]?.name ?? zoneId}!`,
+              playerX: target?.spawnX ?? 10,
+              playerY: target?.spawnY ?? 10,
+              visitedZones: (prev.visitedZones ?? []).includes(zoneId)
+                ? prev.visitedZones
+                : [...(prev.visitedZones ?? ['pacifica_cove']), zoneId],
+              toast: `Jumped to ${target?.name ?? zoneId}!`,
             }));
             setOverlay(null);
           }}
@@ -829,6 +1020,17 @@ export function App() {
           state={state}
           globalWireframe={globalWireframe}
           onToggleGlobalWireframe={setGlobalWireframe}
+          onToggleFreeRoamMap={(enabled) =>
+            setState((prev) => ({
+              ...prev,
+              freeRoamMapJump: enabled,
+              toast: enabled ? 'Free-Roam Map Jump enabled!' : 'Fast travel gated to HM02 Glide.',
+            }))
+          }
+          onImportSave={(loaded) => {
+            setState({ ...loaded, phase: 'playing', toast: 'Save JSON restored!' });
+            setOverlay(null);
+          }}
           onClose={() => setOverlay(null)}
           onUseBagItem={(itemId, partyIdx) =>
             setState((prev) => {
@@ -837,12 +1039,18 @@ export function App() {
               return { ...res.state, toast: res.message };
             })
           }
+          onEquipHeldItem={(itemId, partyIdx) =>
+            setState((prev) => {
+              const res = equipHeldItem(prev, itemId, partyIdx);
+              return { ...res.state, toast: res.message };
+            })
+          }
           onTriggerLinkEvolve={(partyIdx) => {
             setState((prev) => {
               const res = triggerLinkSyncEvolution(prev, partyIdx);
               if (res.ok) setOverlay(null);
               return { ...res.state, toast: res.message };
-            });
+            })
           }}
           onDepositItem={(itemId) =>
             setState((prev) => {
@@ -892,7 +1100,7 @@ export function App() {
           }
         />
       )}
-      {/* IN-WORLD STARTER FURRY ADOPTION CEREMONY MODAL (Prof. Lupin's Bio-Lab!) */}
+
       {starterModalFocus !== null && (
         <StarterAdoptionModal
           initialStarterId={starterModalFocus}
@@ -902,7 +1110,6 @@ export function App() {
         />
       )}
 
-      {/* CELEBRATORY 8-BIT EVOLUTION CUTSCENE MODAL */}
       {!state.battle && (
         <EvolutionModal
           state={state}

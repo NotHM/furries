@@ -12,7 +12,7 @@ import type { CodeAudioCrySpec } from '../types/core';
  */
 
 export type QwenSvgAngle = 'front' | 'back' | 'left' | 'right';
-export type QwenSvgAnimState = 'idle' | 'walk' | 'attack' | 'hit' | 'faint' | 'capture';
+export type QwenSvgAnimState = 'idle' | 'walk' | 'attack' | 'hit' | 'faint' | 'vibed' | 'capture';
 
 export interface ParsedCodeAudio {
   sampleRate: number;

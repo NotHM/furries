@@ -285,7 +285,7 @@ export function confirmPendingEvolution(state: GameState): {
       caughtSpecies,
       palCamp: state.palCamp ? { ...state.palCamp, workers: nextWorkers } : state.palCamp,
       pendingEvolution: null,
-      toast: `✨ ${fromName} evolved into ${evo.evolvedName}!${
+      toast: `${fromName} evolved into ${evo.evolvedName}!${
         evo.learnedMoveName ? ` Learned ${evo.learnedMoveName}!` : ''
       }`,
     },
@@ -374,7 +374,7 @@ export function awardExperience(
     if (sp.evolvesTo && sp.evolvesTo.method === 'LEVEL' && sp.evolvesTo.level && curr.level >= sp.evolvesTo.level) {
       if (opts?.deferEvolution) {
         readyEvolution = { fromSpeciesId: sp.id, toSpeciesId: sp.evolvesTo.speciesId };
-        messages.push(`✨ ${curr.nickname || sp.name} is glowing with evolution energy!`);
+        messages.push(`${curr.nickname || sp.name} is glowing with evolution energy!`);
       } else {
         const evo = evolveCreature(curr, sp.evolvesTo.speciesId);
         curr = evo.creature;

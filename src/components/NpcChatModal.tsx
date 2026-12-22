@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Mic, MicOff, Send, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
+import { Mic, MicOff, Send, Volume2, VolumeX, X } from 'lucide-react';
 import { localLlm } from '../ai/transformersLocalAi';
 import { audioEngine, type VoicePlaybackStatus } from '../audio/voiceAndChipEngine';
 import { NPC_BY_ID } from '../data/entities';
@@ -17,7 +17,7 @@ interface NpcChatModalProps {
 
 /**
  * Zero-Slop Authentic 8-Bit RPG Dialogue Sheet
- * - Renders each NPC's OWN genuine portrait (unique portrait SVG or their real actor SVG — never wrong faces!)
+ * - Renders each NPC's OWN genuine portrait (unique portrait SVG or their real actor SVG)
  * - Warm parchment-cream RPG dialogue aesthetic without developer debug badges cluttering gameplay
  * - Local human studio voice + real-time mouth lip-sync + free-form typing & Push-to-Talk mic!
  */
@@ -163,7 +163,7 @@ export const NpcChatModal: React.FC<NpcChatModalProps> = ({
     };
     const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
     if (!Ctor) {
-      setMicStatus('Mic voice input needs Chrome/Safari — type your reply below!');
+      setMicStatus('Mic voice input needs Chrome/Safari. Type your reply below!');
       inputRef.current?.focus();
       return;
     }
@@ -201,8 +201,8 @@ export const NpcChatModal: React.FC<NpcChatModalProps> = ({
         const code = err?.error ?? 'error';
         setMicStatus(
           code === 'not-allowed'
-            ? 'Mic permission blocked — allow microphone access or type below.'
-            : 'Didn’t catch that — tap the mic again or type below.'
+            ? 'Mic permission blocked. Allow microphone access or type below.'
+            : 'Did not catch that. Tap the mic again or type below.'
         );
       };
       rec.onend = () => {
@@ -212,7 +212,7 @@ export const NpcChatModal: React.FC<NpcChatModalProps> = ({
       rec.start();
     } catch {
       setListening(false);
-      setMicStatus('Could not start microphone — type below!');
+      setMicStatus('Could not start microphone. Type below!');
     }
   };
 
@@ -254,16 +254,16 @@ export const NpcChatModal: React.FC<NpcChatModalProps> = ({
         {/* Clean Handheld RPG Character Header */}
         <div
           className={`px-3 py-2.5 flex items-center gap-3 border-b-2 ${
-            npc.role === 'PRIMAL_TERMINAL'
-              ? 'bg-[#2c0e20] border-rose-500/60 text-amber-200'
-              : 'bg-[#ede4c8] border-[#181425] text-[#181425]'
+          npc.role === 'PRIMAL_TERMINAL'
+            ? 'bg-[#3d221c] border-[#c94a29] text-[#f5efe0]'
+            : 'bg-[#eae0c8] border-[#1d211f] text-[#1d211f]'
           }`}
         >
           <div
             className={`w-14 h-14 rounded-lg border-2 overflow-hidden shrink-0 flex items-center justify-center ${
               npc.role === 'PRIMAL_TERMINAL'
-                ? 'bg-[#120612] border-rose-400'
-                : 'bg-[#fff9eb] border-[#181425]'
+                ? 'bg-[#232826] border-[#d49a2a]'
+                : 'bg-[#fbf7ec] border-[#1d211f]'
             }`}
           >
             {hasUniquePortrait ? (
@@ -302,7 +302,7 @@ export const NpcChatModal: React.FC<NpcChatModalProps> = ({
                     type="button"
                     onClick={() => audioEngine.stopVoiceover()}
                     aria-label="Stop Voice"
-                    className="p-1.5 rounded-lg bg-rose-600 text-white border border-[#181425]"
+                    className="p-1.5 rounded-lg bg-rose-600 text-white border border-[#1d211f]"
                   >
                     <VolumeX className="w-3.5 h-3.5" />
                   </button>
@@ -321,7 +321,7 @@ export const NpcChatModal: React.FC<NpcChatModalProps> = ({
                       }
                     }}
                     aria-label="Replay NPC Voice"
-                    className="p-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#181425] border border-[#181425]"
+                    className="p-1.5 rounded-lg bg-[#d49a2a] hover:bg-[#bf8922] text-[#1d211f] border border-[#1d211f]"
                   >
                     <Volume2 className="w-3.5 h-3.5" />
                   </button>
@@ -329,7 +329,7 @@ export const NpcChatModal: React.FC<NpcChatModalProps> = ({
                 <button
                   onClick={onClose}
                   aria-label="Close Dialogue"
-                  className="p-1.5 rounded-lg bg-[#181425] text-[#f8f3e3] hover:opacity-90"
+                  className="p-1.5 rounded-lg bg-[#232826] text-[#f5efe0] hover:opacity-90"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -342,7 +342,7 @@ export const NpcChatModal: React.FC<NpcChatModalProps> = ({
         <div
           ref={scrollRef}
           className={`flex-1 overflow-y-auto p-3 space-y-2 min-h-[170px] ${
-            npc.role === 'PRIMAL_TERMINAL' ? 'bg-[#160812]' : 'bg-[#fbf7eb]'
+            npc.role === 'PRIMAL_TERMINAL' ? 'bg-[#2e1a16]' : 'bg-[#fbf7ec]'
           }`}
         >
           {messages.map((m) => (
@@ -353,10 +353,10 @@ export const NpcChatModal: React.FC<NpcChatModalProps> = ({
               <div
                 className={`max-w-[88%] rounded-lg px-3 py-2 text-xs font-medium leading-relaxed border-2 ${
                   m.sender === 'PLAYER'
-                    ? 'bg-[#2a2442] border-[#181425] text-[#f8f4e8]'
+                    ? 'bg-[#2c6e49] border-[#1d211f] text-[#fbf7ec]'
                     : m.sender === 'PRIMAL_AI'
-                    ? 'bg-[#2d0d22] border-rose-500 text-amber-100'
-                    : 'bg-white border-[#181425] text-[#181425] shadow-sm'
+                    ? 'bg-[#3d221c] border-[#d49a2a] text-[#f5efe0]'
+                    : 'bg-white border-[#1d211f] text-[#1d211f] shadow-sm'
                 }`}
               >
                 <div>{m.text}</div>
@@ -364,22 +364,22 @@ export const NpcChatModal: React.FC<NpcChatModalProps> = ({
             </div>
           ))}
           {thinking && (
-            <div className="text-xs font-bold text-amber-700 animate-pulse flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" /> {npc.name} is thinking...
+            <div className="text-xs font-bold text-[#9c4221] animate-pulse">
+              {npc.name} is thinking...
             </div>
           )}
         </div>
 
         {/* Contextual RPG Action Buttons (Heal / Shop / Vault / Trade) */}
         {npc.allowedActions.some((a) => a !== 'GIVE_HINT') && (
-          <div className="px-3 py-1.5 bg-[#ede4c8] border-t border-[#181425]/25 flex flex-wrap gap-1.5">
+          <div className="px-3 py-1.5 bg-[#ede4c8] border-t border-[#1d211f]/25 flex flex-wrap gap-1.5">
             {npc.allowedActions
               .filter((a) => a !== 'GIVE_HINT')
               .map((act) => (
                 <button
                   key={act}
                   onClick={() => onExecuteAction(npc.id, act)}
-                  className="text-[10px] font-black px-2.5 py-1 rounded-md bg-amber-400 hover:bg-amber-300 border-2 border-[#181425] text-[#181425]"
+                  className="text-[10px] font-black px-2.5 py-1 rounded-md bg-amber-400 hover:bg-amber-300 border-2 border-[#1d211f] text-[#1d211f]"
                 >
                   ▸ {act.replace(/_/g, ' ')}
                 </button>
@@ -391,8 +391,8 @@ export const NpcChatModal: React.FC<NpcChatModalProps> = ({
         <div
           className={`px-3 pt-2 pb-1 flex flex-wrap gap-1 border-t ${
             npc.role === 'PRIMAL_TERMINAL'
-              ? 'bg-[#200a19] border-rose-500/30'
-              : 'bg-[#f2ebd4] border-[#181425]/20'
+              ? 'bg-[#3d221c] border-rose-500/30'
+              : 'bg-[#f2ebd4] border-[#1d211f]/20'
           }`}
         >
           {quickChips.map((chip) => (
@@ -400,7 +400,7 @@ export const NpcChatModal: React.FC<NpcChatModalProps> = ({
               key={chip}
               onClick={() => sendMessage(chip)}
               disabled={thinking}
-              className="text-[10px] font-bold px-2 py-1 rounded-full bg-white hover:bg-amber-100 border border-[#181425]/40 text-[#181425]"
+              className="text-[10px] font-bold px-2 py-1 rounded-full bg-white hover:bg-amber-100 border border-[#1d211f]/40 text-[#1d211f]"
             >
               {chip}
             </button>
@@ -409,7 +409,7 @@ export const NpcChatModal: React.FC<NpcChatModalProps> = ({
 
         {/* Mic Status Notice */}
         {micStatus && (
-          <div className="px-3 py-1 bg-amber-200 text-[#181425] text-[10px] font-bold flex items-center justify-between">
+          <div className="px-3 py-1 bg-amber-200 text-[#1d211f] text-[10px] font-bold flex items-center justify-between">
             <span>🎙️ {micStatus}</span>
             <button type="button" onClick={() => setMicStatus(null)} className="ml-2 font-black">
               ✕
@@ -424,17 +424,17 @@ export const NpcChatModal: React.FC<NpcChatModalProps> = ({
             void sendMessage(input);
           }}
           className={`p-2 flex gap-1.5 items-center ${
-            npc.role === 'PRIMAL_TERMINAL' ? 'bg-[#1a0814]' : 'bg-[#ede4c8]'
+            npc.role === 'PRIMAL_TERMINAL' ? 'bg-[#261613]' : 'bg-[#eae0c8]'
           }`}
         >
           <button
             type="button"
             onClick={toggleVoiceMic}
             aria-label="Speak to NPC"
-            className={`p-2 rounded-lg border-2 border-[#181425] ${
+            className={`p-2 rounded-lg border-2 border-[#1d211f] ${
               listening
                 ? 'bg-rose-600 text-white animate-pulse'
-                : 'bg-white text-[#181425] hover:bg-amber-100'
+                : 'bg-white text-[#1d211f] hover:bg-amber-100'
             }`}
           >
             {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -446,13 +446,13 @@ export const NpcChatModal: React.FC<NpcChatModalProps> = ({
             onChange={(e) => setInput(e.target.value)}
             placeholder={`Talk to ${npc.name.split(' ')[0]}...`}
             aria-label="Free-form NPC chat message"
-            className="flex-1 bg-white border-2 border-[#181425] rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#181425] placeholder:text-stone-500 focus:outline-none"
+            className="flex-1 bg-white border-2 border-[#1d211f] rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#1d211f] placeholder:text-stone-500 focus:outline-none"
           />
           <button
             type="submit"
             disabled={thinking || !input.trim()}
             aria-label="Send message"
-            className="px-3 py-1.5 rounded-lg bg-[#181425] hover:bg-[#2a2442] disabled:opacity-40 text-amber-300 font-black text-xs flex items-center gap-1"
+            className="px-3 py-1.5 rounded-lg bg-[#232826] hover:bg-[#313835] disabled:opacity-40 text-[#d49a2a] font-black text-xs flex items-center gap-1"
           >
             <Send className="w-3.5 h-3.5" />
           </button>

@@ -205,7 +205,7 @@ fn sanitize_human_macos_voice(requested: &str) -> &'static str {
 }
 
 /// Applies clean, warm broadcast-announcer mastering (gentle saturation + subtle
-/// arena PA slapback at high primal stages) — ZERO harsh metallic ring-modulation,
+/// arena PA slapback at high primal stages): ZERO harsh metallic ring-modulation,
 /// so the DCC-style System AI always sounds like a real, expressive, unhinged human host.
 pub fn apply_primal_broadcast_warmth_wav(wav: &mut Vec<u8>, primal_stage: u8) {
     if primal_stage < 4 || wav.len() <= 48 {

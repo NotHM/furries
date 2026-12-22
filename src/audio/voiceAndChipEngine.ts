@@ -7,7 +7,7 @@ import { chiptuneMusic } from './chiptuneMusic';
  *
  * Upgraded from `dungeoncrawler` & `bard-quest`:
  *  - ZERO robotic 1990s Eloquence/novelty voices (explicitly blacklisted!)
- *  - Tier 1: Kokoro-82M Neural Human TTS (`kokoro-js` ONNX WebGPU/WASM — 100% local in WebView!)
+ *  - Tier 1: Kokoro-82M Neural Human TTS (`kokoro-js` ONNX WebGPU/WASM, 100% local in WebView)
  *  - Tier 2: Tauri Rust Studio Voice (optional Gemini 3.8 Expressive Human TTS when `GEMINI_API_KEY`
  *            is set, or verified natural human macOS/OS voices with warm broadcast mastering + 150MB LRU cache)
  *  - Tier 3: Filtered Natural Human Browser/OS Speech (only natural/neural/human voices, sentence-chunked)
@@ -47,7 +47,7 @@ export interface VoiceCastProfile {
   /** Optional Gemini expressive studio voice name */
   geminiVoiceName: string;
   preferFemale: boolean;
-  /** Subtle, natural human pitch range (0.94..1.08) — never robotic cartoon pitching */
+  /** Subtle, natural human pitch range (0.94..1.08), never robotic cartoon pitching */
   pitch: number;
   rateMult: number;
   synthBaseHz: number;

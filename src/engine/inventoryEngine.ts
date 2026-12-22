@@ -234,7 +234,7 @@ export function useBagItemOnParty(
         },
       },
       ok: true,
-      message: `✨ ${item.name} is resonating with ${target.nickname || sp.name}!`,
+      message: `${item.name} is resonating with ${target.nickname || sp.name}!`,
     };
   }
 
@@ -300,4 +300,37 @@ export function useBagItemOnParty(
   }
 
   return { state, ok: false, message: `Cannot use ${item.name} right here.` };
+}
+
+export function equipHeldItem(
+  state: GameState,
+  itemId: string,
+  partyIndex = 0
+): { state: GameState; ok: boolean; message: string } {
+  const item = ITEM_BY_ID[itemId];
+  if (!item) return { state, ok: false, message: 'Unknown relic.' };
+  const target = state.party[partyIndex];
+  if (!target) return { state, ok: false, message: 'Select a party Furry first.' };
+  const rm = removeItemFromContainer(state.bag, itemId, 1);
+  if (!rm.ok) return { state, ok: false, message: rm.reason ?? 'Item not in bag.' };
+
+  let nextBag = rm.slots;
+  const previousHeld = target.heldItemId;
+  if (previousHeld) {
+    const refunded = addItemToContainer(nextBag, GAME_LIMITS.MAX_BAG_SLOTS, previousHeld, 1);
+    if (!refunded.ok) {
+      return { state, ok: false, message: 'Bag full (20/20 slots), cannot swap held Relic!' };
+    }
+    nextBag = refunded.slots;
+  }
+
+  const nextParty = state.party.map((c, idx) =>
+    idx === partyIndex ? { ...c, heldItemId: itemId } : c
+  );
+  const targetName = target.nickname || SPECIES_BY_ID[target.speciesId]?.name || 'Furry';
+  return {
+    state: { ...state, bag: nextBag, party: nextParty },
+    ok: true,
+    message: `${targetName} equipped ${item.name}${previousHeld ? ` (returned ${ITEM_BY_ID[previousHeld]?.name ?? previousHeld})` : ''}!`,
+  };
 }

@@ -21,15 +21,26 @@ import { DUNGEON_ZONES, HUB_SETTLEMENTS, ROUTE_ZONES, SF_ZONES_DB, ZONE_BY_ID } 
 import { FURRY_CLASS_TYPES, SPECIES_DB } from '../data/species';
 import { ELEMENTAL_TYPES, getTypeEffectiveness } from '../data/typesMatrix';
 import {
+  acceptPostSparRecruit,
+  answerVibeBanter,
   attemptCapturePod,
-  estimateCaptureChancePct,
+  estimateVibeGainPct,
   executeBattleMove,
   executePalBondSurge,
+  openVibeBanter,
+  performTrainerHeckle,
+  performVibeAction,
   startTrainerBattle,
   startWildBattle,
   startXTeamAmbushBattle,
   useBattleItem,
 } from './battleEngine';
+import {
+  acceptQuest,
+  advanceQuestsOnBattleFinish,
+  claimQuestReward,
+  generateBayQuests,
+} from './questGenerator';
 import {
   addCreatureToPartyOrVault,
   confirmPendingEvolution,
@@ -38,7 +49,7 @@ import {
   getTotalStoredCreatures,
   triggerLinkSyncEvolution,
 } from './creatureFactory';
-import { addItemToBag, depositBagItemToPc, useBagItemOnParty } from './inventoryEngine';
+import { addItemToBag, depositBagItemToPc, equipHeldItem, useBagItemOnParty } from './inventoryEngine';
 import { parseCodeAudioFromSvg } from './qwenSvgRuntime';
 import {
   adoptStarterFurry,
@@ -236,55 +247,109 @@ describe('2. Hardware / UI Storage Limits & Gameplay Engine Invariants', () => {
     }
   });
 
-  test('Wild capture routes caught Furry and Battle Engine runs deterministically', () => {
+  test('Wild Vibe Check recruitment, trainer roast, Rival counter-starter, and duplicate Key Item guard', () => {
     let state = { ...createInitialGameState(), phase: 'playing' as const };
     state = startWildBattle(state, 25, 5);
-    state = attemptCapturePod(state, 'capture_pod', () => 0.01);
-    expect(state.battle?.finished).toBe('CAUGHT');
-    expect(state.party.length).toBe(2);
-    expect(state.caughtSpecies).toContain(25);
-    // Wild capture + in-battle healing + Bond Surge + X-Team Ambush + fair Route 1 level curve!
+    const afterBoop = performVibeAction(state, 'BOOP', () => 0.5);
+    expect((afterBoop.battle?.vibeMeter ?? 0)).toBeGreaterThan(0);
+
+    // Banter 3-choice prompt
+    const banterOpened = openVibeBanter(afterBoop);
+    expect(banterOpened.battle?.activeBanter).not.toBeNull();
+    const banterAnswered = answerVibeBanter(banterOpened, 0, () => 0.5);
+    expect(banterAnswered.battle?.activeBanter).toBeNull();
+
+    // Instant recruit via Rent-Controlled SF Lease (master_pod)
+    state = addItemToBag(state, 'master_pod', 1).state;
+    const leased = attemptCapturePod(state, 'master_pod', () => 0.99);
+    expect(leased.battle?.finished).toBe('CAUGHT');
+    expect(leased.party.length).toBe(2);
+    expect(leased.caughtSpecies).toContain(25);
+
+    // Fair Route 1 level curve
     const route1Trainers = TRAINERS_DB.filter((t) => t.zoneId === 'route_01' && t.tier === 'STANDARD');
     expect(route1Trainers.length).toBeGreaterThan(0);
     for (const tr of route1Trainers) {
-      expect(tr.team[0].level).toBeLessThanOrEqual(7); // Never Lv.15 on Route 1!
+      expect(tr.team[0].level).toBeLessThanOrEqual(7);
     }
 
+    // X-Team ambush + Trainer Roast (heckle)
     let xState = { ...createInitialGameState(), phase: 'playing' as const, zoneId: 'route_01' };
     xState = startXTeamAmbushBattle(xState);
     expect(xState.battle?.isXTeamAmbush).toBe(true);
     expect(xState.battle?.trainerClass).toBe('THE X-TEAM');
+    const roasted = performTrainerHeckle(xState, () => 0.5);
+    expect(roasted.battle?.heckledTrainer).toBe(true);
 
-    // Test Pal Bond Surge & In-Battle Item Healing
-    xState = {
-      ...xState,
+    // Post-spar recruit acceptance
+    let psState = { ...createInitialGameState(), phase: 'playing' as const };
+    psState = startWildBattle(psState, 16, 4);
+    psState = {
+      ...psState,
+      battle: { ...psState.battle!, finished: 'WIN', pendingPostSparRecruit: true },
+    };
+    const recruited = acceptPostSparRecruit(psState);
+    expect(recruited.battle?.pendingPostSparRecruit).toBe(false);
+    expect(recruited.caughtSpecies).toContain(16);
+
+    // Rival Vex dynamic counter-starter sync
+    const pWithSprout = {
+      ...createInitialGameState(),
+      phase: 'playing' as const,
+      storyFlags: ['STARTER_CHOSEN', 'STARTER_1'],
+    };
+    const rival1 = startTrainerBattle(pWithSprout, 'story_rival_1');
+    expect(rival1.battle?.enemyTeam[0].speciesId).toBe(4);
+    const pWithCinder = {
+      ...createInitialGameState(),
+      phase: 'playing' as const,
+      storyFlags: ['STARTER_CHOSEN', 'STARTER_4'],
+    };
+    const rival2 = startTrainerBattle(pWithCinder, 'story_rival_1');
+    expect(rival2.battle?.enemyTeam[0].speciesId).toBe(7);
+
+    // Duplicate Key Item guard
+    const dupCheck = executeValidatedNpcAction(createInitialGameState(), 'npc_prof_lupin', 'GIVE_KEY_ITEM');
+    expect(dupCheck.ok).toBe(false);
+
+    // Held Relic equip + in-battle healing + Bond Surge + Vibe gain preview
+    let hState = {
+      ...addItemToBag(xState, 'relic_brawn_wrap', 1).state,
       party: [{ ...xState.party[0], currentHp: 8 }],
       battle: { ...xState.battle!, bondGauge: 100 },
     };
-    const healedInBattle = useBattleItem(xState, 'mission_burrito', 0, () => 0.99);
+    const equipped = equipHeldItem(hState, 'relic_brawn_wrap', 0);
+    expect(equipped.ok).toBe(true);
+    expect(equipped.state.party[0].heldItemId).toBe('relic_brawn_wrap');
+
+    const healedInBattle = useBattleItem(equipped.state, 'mission_burrito', 0, () => 0.99);
     expect(healedInBattle.party[0].currentHp).toBeGreaterThan(8);
-    const surged = executePalBondSurge(xState, () => 0.5);
+    const surged = executePalBondSurge(equipped.state, () => 0.5);
     expect(surged.battle?.bondGauge).toBe(0);
-    expect(estimateCaptureChancePct(createCreatureInstance(16, 4), 'capture_pod')).toBeGreaterThan(20);
+    expect(estimateVibeGainPct(createCreatureInstance(16, 4), 'capture_pod')).toBeGreaterThan(5);
   });
 
-  test('Enterable Building Interiors, Mobile Tap-to-Walk Pathfinding & Palworld Den Camp', () => {
-    // Walk right into FurryCare Cabin door at (5,4) in Pacifica Cove -> enters real interior!
-    let state = { ...createInitialGameState(), phase: 'playing' as const, zoneId: 'pacifica_cove', playerX: 5, playerY: 5 };
+  test('Enterable Building Interiors, Mobile Tap-to-Walk Pathfinding & Den Workbench', () => {
+    const pacifica = ZONE_BY_ID['pacifica_cove'];
+    const healBld = pacifica.buildings.find((b) => b.kind === 'HEAL')!;
+    let state = {
+      ...createInitialGameState(),
+      phase: 'playing' as const,
+      zoneId: 'pacifica_cove',
+      playerX: healBld.doorX,
+      playerY: healBld.doorY + 1,
+    };
     const entered = movePlayerOnMap(state, 0, -1, () => 0.99);
     expect(entered.state.activeInterior).not.toBeNull();
     expect(entered.state.activeInterior?.kind).toBe('HEAL');
 
-    // Step down onto red EXIT mat -> exits smoothly back to Pacifica Cove!
     const exited = exitInterior(entered.state);
     expect(exited.activeInterior).toBeNull();
     expect(exited.zoneId).toBe('pacifica_cove');
 
-    // Mobile BFS tap-to-walk computes a valid route across Pacifica Cove
-    const pathSteps = computeTapWalkPath(exited, 9, 7);
+    const pathSteps = computeTapWalkPath(exited, pacifica.spawnX, pacifica.spawnY);
     expect(pathSteps.length).toBeGreaterThan(0);
 
-    // Palworld-style Den Camp assigns starter Pal and collects loot!
     const p = exited.party[0];
     const assigned = assignPalToCamp(exited, p.speciesId, p.uid, 'Cinderpup', 'CRAFT_PODS');
     expect(assigned.ok).toBe(true);
@@ -293,27 +358,68 @@ describe('2. Hardware / UI Storage Limits & Gameplay Engine Invariants', () => {
     expect(collected.state.palCamp.readyLoot.length).toBe(0);
   });
 
-  test('Overworld movement enforces HM gates and one-way ledges', () => {
-    let state = { ...createInitialGameState(), phase: 'playing' as const, zoneId: 'route_01', playerX: 13, playerY: 3 };
-    // Moving south onto LEDGE_DOWN at (13,4) jumps to y=5
+  test('Large scrolling hubs (>=28x20), dynamic ledges, NPC talk, and 100% BFS door reachability', () => {
+    const r1 = ZONE_BY_ID['route_01'];
+    let ledgeX = -1;
+    let ledgeY = -1;
+    for (let y = 1; y < r1.height - 1; y++) {
+      for (let x = 1; x < r1.width - 1; x++) {
+        if (r1.tiles[y][x] === 'LEDGE_DOWN') {
+          ledgeX = x;
+          ledgeY = y;
+          break;
+        }
+      }
+      if (ledgeX >= 0) break;
+    }
+    expect(ledgeX).toBeGreaterThanOrEqual(0);
+    const state = { ...createInitialGameState(), phase: 'playing' as const, zoneId: 'route_01', playerX: ledgeX, playerY: ledgeY - 1 };
     const jump = movePlayerOnMap(state, 0, 1, () => 0.99);
-    expect(jump.state.playerY).toBe(5);
-    // Moving north back up onto LEDGE_DOWN at (13,4) is blocked
+    expect(jump.state.playerY).toBe(ledgeY + 1);
     const blocked = movePlayerOnMap(jump.state, 0, -1, () => 0.99);
-    expect(blocked.state.playerY).toBe(5);
+    expect(blocked.state.playerY).toBe(ledgeY + 1);
 
-    // Walking directly into Prof. Lupin in Pacifica Cove immediately opens NPC chat
-    const lupinState = { ...createInitialGameState(), phase: 'playing' as const, zoneId: 'pacifica_cove', playerX: 13, playerY: 6 };
+    const lupin = NPCS_DB.find((n) => n.id === 'npc_prof_lupin')!;
+    const lupinState = { ...createInitialGameState(), phase: 'playing' as const, zoneId: 'pacifica_cove', playerX: lupin.x, playerY: lupin.y + 1 };
     const talk = movePlayerOnMap(lupinState, 0, -1, () => 0.99);
     expect(talk.state.activeNpcId).toBe('npc_prof_lupin');
 
-    // Verify EVERY building door in ALL 11 SF Bay Hubs is 100% reachable via tap-to-walk BFS from plaza (9,7)!
+    // Every hub is >= 28x20 and EVERY building door is BFS-reachable from spawnX,spawnY
     for (const z of HUB_SETTLEMENTS) {
-      const hubState = { ...createInitialGameState(), phase: 'playing' as const, zoneId: z.id, playerX: 9, playerY: 7 };
+      expect(z.width).toBeGreaterThanOrEqual(28);
+      expect(z.height).toBeGreaterThanOrEqual(20);
+      const hubState = { ...createInitialGameState(), phase: 'playing' as const, zoneId: z.id, playerX: z.spawnX, playerY: z.spawnY };
       for (const b of z.buildings) {
         const doorPath = computeTapWalkPath(hubState, b.doorX, b.doorY);
         expect(doorPath.length).toBeGreaterThan(0);
       }
+    }
+  });
+
+  test('Generative Quest Engine builds grounded quests, tracks progress, and grants rewards', () => {
+    const init = { ...createInitialGameState(), phase: 'playing' as const };
+    const pool = generateBayQuests(init, 4);
+    expect(pool.length).toBeGreaterThanOrEqual(2);
+    const withPool = { ...init, availableQuests: pool };
+    const q0 = pool[0];
+    const accepted = acceptQuest(withPool, q0.id);
+    expect(accepted.ok).toBe(true);
+    expect(accepted.state.activeQuests?.length).toBe(1);
+
+    if (q0.kind !== 'WARM_DELIVERY') {
+      let prog = accepted.state;
+      for (let i = 0; i < q0.requiredCount; i++) {
+        prog = advanceQuestsOnBattleFinish(prog, {
+          zoneId: q0.targetZoneId,
+          enemySpeciesId: q0.targetSpeciesId,
+          won: true,
+          recruited: true,
+        });
+      }
+      expect(prog.activeQuests?.[0]?.status).toBe('READY_TO_CLAIM');
+      const claimed = claimQuestReward(prog, q0.id);
+      expect(claimed.ok).toBe(true);
+      expect(claimed.state.completedQuestCount).toBe(1);
     }
   });
 });
@@ -342,11 +448,12 @@ describe('3. Pure Multi-Angle Qwen-SVG Assets, Local AI ActionGuard, GPS Sync & 
       expect(parsedCry!.freqs.length).toBe(3);
     }
 
-    // Verify ALL capture items are Bond Collars (ZERO Pokéball split-sphere SVGs!)
+    // Verify ALL 6 recruitment perks are ZERO-ball, ZERO-collar SF perks!
     const captureItems = ITEMS_DB.filter((i) => i.category === 'CAPTURE');
     expect(captureItems.length).toBe(6);
     for (const ci of captureItems) {
-      expect(ci.name.toLowerCase()).toContain('collar');
+      expect(ci.name.toLowerCase()).not.toContain('collar');
+      expect(ci.name.toLowerCase()).not.toContain('ball');
       const itemSvg = fs.readFileSync(path.resolve(process.cwd(), `public/assets/svg/items/${ci.id}.svg`), 'utf8');
       expect(itemSvg).not.toContain('A24,24');
     }
@@ -414,7 +521,9 @@ describe('3. Pure Multi-Angle Qwen-SVG Assets, Local AI ActionGuard, GPS Sync & 
     expect(fresh.activeInterior?.kind).toBe('LAB');
 
     // Leaving town onto Route 1 before picking a starter is blocked by Prof. Lupin!
-    const outsideEarly = { ...exitInterior(fresh), playerX: 9, playerY: 1 };
+    const pacifica = ZONE_BY_ID['pacifica_cove'];
+    const northPortal = pacifica.portals.find((p) => p.targetZoneId === 'route_01')!;
+    const outsideEarly = { ...exitInterior(fresh), playerX: northPortal.x, playerY: northPortal.y + 1 };
     const blockedNorth = movePlayerOnMap(outsideEarly, 0, -1, () => 0.99);
     expect(blockedNorth.state.zoneId).toBe('pacifica_cove');
     expect(blockedNorth.state.toast).toContain('Bio-Lab');
@@ -475,5 +584,26 @@ describe('3. Pure Multi-Angle Qwen-SVG Assets, Local AI ActionGuard, GPS Sync & 
     expect(confirmPendingEvolution(linkRes.state).state.party[0].speciesId).toBe(65);
     expect(getEvolutionChain(1).map((e) => e.speciesId)).toEqual([1, 2, 3]);
     expect(getEvolutionChain(133).map((e) => e.speciesId)).toEqual([133, 134, 135, 136]);
+  });
+
+  test('Anti-Slop Guardrail: zero Sparkles, stars, em dashes, or dark-purple slop in src/ and index.html', () => {
+    const checkFiles: string[] = [path.resolve(process.cwd(), 'index.html')];
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (/\.(ts|tsx|css|html)$/.test(entry.name) && !entry.name.endsWith('.test.ts') && !entry.name.endsWith('studioAgents.ts')) {
+          checkFiles.push(full);
+        }
+      }
+    };
+    walk(path.resolve(process.cwd(), 'src'));
+    const banned = /Sparkles|✨|—|bg-slate-950|bg-slate-900|#141222|#181425|#0b1020/;
+    const hits: string[] = [];
+    for (const f of checkFiles) {
+      const txt = fs.readFileSync(f, 'utf8');
+      if (banned.test(txt)) hits.push(path.relative(process.cwd(), f));
+    }
+    expect(hits).toEqual([]);
   });
 });

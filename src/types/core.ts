@@ -174,6 +174,116 @@ export interface MoveDef {
   description: string;
 }
 
+export type VibeArchetype =
+  | 'FOODIE'
+  | 'DRAMA_QUEEN'
+  | 'TECH_GREMLIN'
+  | 'COZY_SOFTIE'
+  | 'SCRAPPY_BRAWLER'
+  | 'DIVA_APEX';
+
+export type VibeMood = 'GUARDED' | 'CURIOUS' | 'HYPED' | 'VIBED' | 'ANNOYED';
+
+export interface VibeBanterOption {
+  label: string;
+  vibeDelta: number;
+  flusterEnemy?: boolean;
+  responseLine: string;
+}
+
+export interface VibeBanterPrompt {
+  id: string;
+  archetype: VibeArchetype;
+  prompt: string;
+  options: [VibeBanterOption, VibeBanterOption, VibeBanterOption];
+}
+
+export type BattleModifierId =
+  | 'FOG_BANK'
+  | 'VOLT_GRID'
+  | 'VIBE_SURGE'
+  | 'DOUBLE_EXP'
+  | 'CROSS_SKU_RIFT';
+
+export type QuestKind =
+  | 'VIBE_STUDY'
+  | 'XTEAM_INTERCEPT'
+  | 'WARM_DELIVERY'
+  | 'TYPE_TRIAL'
+  | 'ALPHA_HUNT'
+  | 'DUNGEON_SWEEP';
+
+export interface QuestStep {
+  label: string;
+  done: boolean;
+}
+
+export interface GeneratedQuest {
+  id: string;
+  kind: QuestKind;
+  title: string;
+  briefing: string;
+  giverNpcId: string;
+  giverNpcName: string;
+  targetZoneId: string;
+  targetZoneName: string;
+  targetSpeciesId?: number;
+  targetSpeciesName?: string;
+  targetType?: ElementalType;
+  targetNpcId?: string;
+  targetFloor?: number;
+  requiredCount: number;
+  progress: number;
+  stepLimit?: number;
+  stepsRemaining?: number;
+  battleModifier?: BattleModifierId;
+  rewardCredits: number;
+  rewardItemId: string;
+  rewardItemName: string;
+  status: 'AVAILABLE' | 'ACTIVE' | 'READY_TO_CLAIM' | 'COMPLETED';
+  coopBoosted?: boolean;
+  steps?: QuestStep[];
+}
+
+export type BuildingArchStyle =
+  | 'VICTORIAN'
+  | 'FERRY_CLOCK'
+  | 'REDWOOD_LODGE'
+  | 'GLASS_TOWER'
+  | 'STONE_FORTRESS'
+  | 'HOUSEBOAT'
+  | 'DOJO'
+  | 'BODEGA'
+  | 'CLINIC'
+  | 'GYM_ARENA'
+  | 'LAB_DOME'
+  | 'COLISEUM';
+
+export type ZonePropKind =
+  | 'LAMP'
+  | 'BENCH'
+  | 'CABLE_CAR'
+  | 'FLOWERBED'
+  | 'PIER_PILING'
+  | 'STEAM_VENT'
+  | 'REDWOOD_STUMP'
+  | 'BILLBOARD'
+  | 'FOUNTAIN'
+  | 'TIDE_ROCK'
+  | 'TORII_ARCH'
+  | 'CRANE'
+  | 'LIGHTHOUSE'
+  | 'SUTRO_TOWER'
+  | 'CAMPANILE';
+
+export interface ZoneProp {
+  id: string;
+  kind: ZonePropKind;
+  x: number;
+  y: number;
+  label?: string;
+}
+
 export interface ItemDef {
   id: string;
   index: number; // 1..140
@@ -185,6 +295,13 @@ export interface ItemDef {
   revive?: boolean;
   curesStatus?: StatusCondition | 'ALL';
   captureMultiplier?: number;
+  vibeBoost?: number;
+  vibeFavoriteArchetypes?: VibeArchetype[];
+  instantRecruit?: boolean;
+  heldPowerTypes?: ElementalType[];
+  heldPowerMult?: number;
+  heldCreditMult?: number;
+  heldExpShare?: boolean;
   repelSteps?: number;
   statBoost?: 'atk' | 'def' | 'spAtk' | 'spDef' | 'spd';
   teachesMoveId?: string;
@@ -282,6 +399,7 @@ export interface ZoneBuilding {
   id: string;
   name: string;
   kind: 'HEAL' | 'MART' | 'GYM' | 'LAB' | 'HOME' | 'SPECIAL' | 'GAUNTLET';
+  archStyle?: BuildingArchStyle;
   x: number;
   y: number;
   width: number;
@@ -301,6 +419,8 @@ export interface ZoneDef {
   bayCoords: { x: number; y: number }; // 0..100 normalized SF Bay map coordinates
   width: number;
   height: number;
+  spawnX: number;
+  spawnY: number;
   floors: number;
   isDark?: boolean;
   gymBadgeIndex?: number; // 1..8
@@ -310,6 +430,7 @@ export interface ZoneDef {
   buildings: ZoneBuilding[];
   portals: ZonePortal[];
   warpPads: WarpPadLink[];
+  props: ZoneProp[];
   puzzles: Array<'BOULDER_SWITCH' | 'WARP_PADS' | 'SWITCH_DOORS' | 'DARK_MAZE' | 'ONE_WAY_LEDGES' | 'CUT_VINES' | 'SURF_CURRENTS'>;
   encounters: WildEncounterEntry[];
   ambientLore: string;
@@ -403,12 +524,21 @@ export interface BattleState {
   activePlayerIdx: number;
   playerStages: Record<'atk' | 'def' | 'spAtk' | 'spDef' | 'spd', number>;
   enemyStages: Record<'atk' | 'def' | 'spAtk' | 'spDef' | 'spd', number>;
-  bondGauge: number; // 0..100 Palworld-style Partner Bond Surge meter
+  bondGauge: number; // 0..100 Partner Bond Surge meter
+  vibeMeter: number; // 0..100 Zero-Ball Vibe Check recruitment meter
+  vibeArchetype?: VibeArchetype;
+  vibeMood?: VibeMood;
+  activeBanter?: VibeBanterPrompt | null;
+  enemyQuip?: string | null;
+  pendingPostSparRecruit?: boolean;
+  heckledTrainer?: boolean;
+  activeModifier?: BattleModifierId | null;
+  questId?: string;
   turn: number;
   log: string[];
   lastBeats?: BattleBeat[];
   playerAnim: 'idle' | 'attack' | 'hit' | 'faint';
-  enemyAnim: 'idle' | 'attack' | 'hit' | 'faint' | 'capture';
+  enemyAnim: 'idle' | 'attack' | 'hit' | 'faint' | 'vibed';
   canRun: boolean;
   gauntletStep?: number; // 1..5
   finished?: 'WIN' | 'LOSE' | 'CAUGHT' | 'RAN';
@@ -535,6 +665,11 @@ export interface GameState {
   gauntletLocked: boolean;
   gauntletProgress: number; // 0..5
   lastHealZoneId: string;
+  visitedZones: string[];
+  freeRoamMapJump?: boolean;
+  activeQuests: GeneratedQuest[];
+  availableQuests: GeneratedQuest[];
+  completedQuestCount: number;
   activeInterior: ActiveInteriorState | null;
   palCamp: PalCampState;
   xTeamDefeats: number;

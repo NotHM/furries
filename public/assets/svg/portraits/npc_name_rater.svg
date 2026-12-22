@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-qwen-svg="1.0" data-portrait-id="npc_name_rater" data-angle="front" data-wireframe="false" data-state="idle">
   <defs>
-    <linearGradient id="fur-main-923" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#e35151"/><stop offset="100%" stop-color="#dc2626"/>
+    <linearGradient id="fur-main-918" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#898d7d"/><stop offset="100%" stop-color="#6b705c"/>
     </linearGradient>
     <style>
   svg[data-qwen-svg] .angle-view { display: none; }
@@ -13,7 +13,7 @@
 
   svg[data-qwen-svg] .layer-wireframe { display: none; pointer-events: none; }
   svg[data-qwen-svg][data-wireframe="true"] .layer-wireframe { display: inline; }
-  svg[data-qwen-svg][data-wireframe="true"] .skin-layer { opacity: 0.26; }
+  svg[data-qwen-svg][data-wireframe="true"] .skin-layer { opacity: 0.28; }
 
   svg[data-qwen-svg][data-state="walk"] .limb-leg-l { transform-origin: 54px 96px; animation: qwenStepL 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .limb-leg-r { transform-origin: 74px 96px; animation: qwenStepR 0.42s ease-in-out infinite; }
@@ -21,63 +21,47 @@
   svg[data-qwen-svg][data-state="walk"] .limb-arm-r { transform-origin: 82px 70px; animation: qwenStepL 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .rig-torso  { animation: qwenWalkBob 0.42s ease-in-out infinite; }
 
-  svg[data-qwen-svg][data-state="attack"] .rig-root   { animation: qwenLunge 0.34s steps(4) 1; }
-  svg[data-qwen-svg][data-state="attack"] .limb-arm-r { transform-origin: 82px 70px; animation: qwenSwipe 0.34s ease-out 1; }
-  svg[data-qwen-svg][data-state="hit"]    .rig-root   { animation: qwenHit 0.28s steps(3) 2; }
-  svg[data-qwen-svg][data-state="faint"]  .rig-root   { animation: qwenFaint 0.55s steps(6) forwards; }
-  svg[data-qwen-svg][data-state="capture"] .rig-root  { animation: qwenCapture 0.48s ease-in forwards; }
+  svg[data-qwen-svg][data-state="attack"] .rig-root { animation: qwenLunge 0.34s steps(4) 1; }
+  svg[data-qwen-svg][data-state="hit"]    .rig-root { animation: qwenHit 0.28s steps(3) 2; }
+  svg[data-qwen-svg][data-state="faint"]  .rig-root { animation: qwenFaint 0.55s steps(6) forwards; }
+  svg[data-qwen-svg][data-state="vibed"]  .rig-root { animation: qwenVibed 0.55s ease-in-out infinite; }
+  svg[data-qwen-svg][data-state="capture"] .rig-root { animation: qwenVibed 0.55s ease-in-out infinite; }
 
-  @keyframes qwenStepL   { 0%,100%{transform:rotate(-13deg)} 50%{transform:rotate(13deg)} }
-  @keyframes qwenStepR   { 0%,100%{transform:rotate(13deg)} 50%{transform:rotate(-13deg)} }
+  @keyframes qwenStepL   { 0%,100%{transform:rotate(-12deg)} 50%{transform:rotate(12deg)} }
+  @keyframes qwenStepR   { 0%,100%{transform:rotate(12deg)} 50%{transform:rotate(-12deg)} }
   @keyframes qwenWalkBob { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-2.5px)} }
-  @keyframes qwenLunge   { 0%,100%{transform:translate(0,0)} 50%{transform:translate(11px,-5px)} }
-  @keyframes qwenSwipe   { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(-38deg)} }
-  @keyframes qwenHit     { 0%,100%{opacity:1;transform:translate(0,0)} 50%{opacity:0.25;transform:translate(-6px,0)} }
-  @keyframes qwenFaint   { to{opacity:0;transform:translate(0,36px)} }
-  @keyframes qwenCapture { to{opacity:0;transform:translate(0,-14px)} }
+  @keyframes qwenLunge   { 0%,100%{transform:translate(0,0)} 50%{transform:translate(10px,-4px)} }
+  @keyframes qwenHit     { 0%,100%{opacity:1;transform:translate(0,0)} 50%{opacity:0.3;transform:translate(-5px,0)} }
+  @keyframes qwenFaint   { to{opacity:0;transform:translate(0,32px)} }
+  @keyframes qwenVibed   { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-6px)} }
 </style>
   </defs>
   <g class="rig-root">
-    <rect width="128" height="128" rx="14" fill="#181425" stroke="#38bdf8" stroke-width="4"/>
-    <g class="skin-layer">
-      <path d="M24,124 C26,90 42,80 64,80 C86,80 102,90 104,124 Z" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
-      <path d="M48,80 L64,102 L80,80 Z" fill="#38bdf8" opacity="0.85"/>
-      <g id="part-head" transform="translate(-6 12) scale(1.12)">
-    <g id="part-ears">
-      
-      <path d="M55,30 Q44,12 34,17" fill="none" stroke="#38bdf8" stroke-width="2.8" stroke-linecap="round"/>
-      <circle cx="34" cy="17" r="3.4" fill="#dc2626" stroke="#181425" stroke-width="1.8"/>
-      <path d="M73,30 Q84,12 94,17" fill="none" stroke="#38bdf8" stroke-width="2.8" stroke-linecap="round"/>
-      <circle cx="94" cy="17" r="3.4" fill="#dc2626" stroke="#181425" stroke-width="1.8"/>
-      <animateTransform attributeName="transform" type="rotate" values="0 64 32; -2.8 64 32; 2.8 64 32; 0 64 32" dur="2.4s" repeatCount="indefinite"/>
-    </g>
-    
-      <path d="M46,43 C46,31 54,28 64,28 C74,28 82,31 82,43 C80,54 71,58 64,58 C57,58 48,54 46,43 Z" fill="url(#fur-main-923)" stroke="#181425" stroke-width="2.3"/>
-    <g id="part-eyes">
-    
-        <ellipse cx="55" cy="41" rx="5.300000000000001" ry="5.4" fill="#38bdf8" stroke="#181425" stroke-width="2"/>
-        <ellipse cx="53.8" cy="39.2" rx="2" ry="2.4" fill="#ffffff" opacity="0.85"/>
-        <circle cx="56.4" cy="42.8" r="1.1" fill="#ffffff" opacity="0.65"/>
-    
-        <ellipse cx="73" cy="41" rx="5.300000000000001" ry="5.4" fill="#38bdf8" stroke="#181425" stroke-width="2"/>
-        <ellipse cx="71.8" cy="39.2" rx="2" ry="2.4" fill="#ffffff" opacity="0.85"/>
-        <circle cx="74.4" cy="42.8" r="1.1" fill="#ffffff" opacity="0.65"/>
-    <animate attributeName="opacity" values="1;1;0.08;1" keyTimes="0;0.92;0.96;1" dur="3.6s" repeatCount="indefinite"/>
-  </g>
-    <g id="part-mouth"><path d="M58,52 Q64,56 70,52" fill="none" stroke="#181425" stroke-width="1.9" stroke-linecap="round"/></g>
-  </g>
-    </g>
-    <g class="layer-wireframe" stroke="#22d3ee" stroke-width="1.6" fill="none">
-    <line x1="64" y1="42" x2="64" y2="66"/><line x1="64" y1="66" x2="64" y2="94"/>
-    <line x1="48" y1="68" x2="80" y2="68"/><line x1="48" y1="68" x2="38" y2="88"/><line x1="80" y1="68" x2="90" y2="88"/>
-    <line x1="54" y1="94" x2="74" y2="94"/><line x1="54" y1="94" x2="52" y2="111"/><line x1="74" y1="94" x2="76" y2="111"/>
-    <line x1="64" y1="90" x2="26" y2="64"/>
-    
-    <g fill="#facc15" stroke="#020617" stroke-width="1">
-      <circle cx="64" cy="42" r="2.8"/><circle cx="64" cy="66" r="2.8"/><circle cx="64" cy="94" r="2.8"/>
-      <circle cx="52" cy="111" r="2.4"/><circle cx="76" cy="111" r="2.4"/>
-    </g>
-  </g>
-    <text x="64" y="121" text-anchor="middle" font-family="monospace" font-weight="900" font-size="8" fill="#38bdf8" stroke="#020617" stroke-width="2" paint-order="stroke">BAY NAME RATER</text>
+    <rect width="128" height="128" rx="14" fill="#f5efe0" stroke="#c94a29" stroke-width="4"/>
+    <g transform="translate(0 8) scale(0.95)"><g class="skin-layer" transform="translate(64 64) scale(1) translate(-64 -64)"><g >
+        <g id="part-wings"><path d="M48,66 C20,38 8,54 16,78 C28,74 36,80 48,78 Z" fill="#c94a29" stroke="#1d211f" stroke-width="2.3"/><path d="M80,66 C108,38 120,54 112,78 C100,74 92,80 80,78 Z" fill="#c94a29" stroke="#1d211f" stroke-width="2.3"/><animateTransform attributeName="transform" type="rotate" values="-3 64 70; 3 64 70; -3 64 70" dur="1.5s" repeatCount="indefinite"/></g>
+        <g id="part-tail"><path d="M82,92 C104,90 112,68 98,54" fill="none" stroke="#6b705c" stroke-width="9" stroke-linecap="round"/><path d="M98,58 C92,46 98,34 104,44 C108,38 114,50 106,58 Z" fill="#c94a29" stroke="#1d211f" stroke-width="1.8"/><circle cx="102" cy="52" r="4" fill="#d49a2a"/><animateTransform attributeName="transform" type="rotate" values="-5 82 90; 6 82 90; -5 82 90" dur="1.2s" repeatCount="indefinite"/></g>
+        <g class="rig-torso">
+          <g class="limb-leg-l"><path d="M48,88 C42,98 44,108 54,109 L60,109 L58,88 Z" fill="#6b705c" stroke="#1d211f" stroke-width="2.2"/></g>
+          <g class="limb-leg-r"><path d="M70,88 L68,109 L76,109 C84,108 86,98 80,88 Z" fill="#4d5142" stroke="#1d211f" stroke-width="2.2"/></g>
+          <path d="M46,58 C38,76 42,98 64,99 C86,98 90,76 82,58 Z" fill="url(#fur-main-918)" stroke="#1d211f" stroke-width="2.4"/>
+          <ellipse cx="64" cy="82" rx="13" ry="14" fill="#fbf7ec"/>
+          <g class="limb-arm-l"><path d="M48,66 L34,76" stroke="#6b705c" stroke-width="7.5" stroke-linecap="round"/><circle cx="34" cy="76" r="3.8" fill="#fbf7ec" stroke="#1d211f" stroke-width="1.6"/></g>
+          <g class="limb-arm-r"><path d="M80,66 L94,76" stroke="#6b705c" stroke-width="7.5" stroke-linecap="round"/><circle cx="94" cy="76" r="3.8" fill="#fbf7ec" stroke="#1d211f" stroke-width="1.6"/></g>
+          <g id="part-head">
+            <polygon points="48,36 38,14 58,30" fill="#6b705c" stroke="#1d211f" stroke-width="2.2"/>
+            <polygon points="80,36 90,14 70,30" fill="#6b705c" stroke="#1d211f" stroke-width="2.2"/>
+            <ellipse cx="64" cy="46" rx="19" ry="17" fill="url(#fur-main-918)" stroke="#1d211f" stroke-width="2.4"/>
+            
+            <g id="part-mouth"><path d="M55,55 Q64,61 73,55" fill="none" stroke="#1d211f" stroke-width="2.2" stroke-linecap="round"/><polygon points="58,56 60,60 62,56" fill="#fff"/></g>
+            <g id="part-eyes"><ellipse cx="54" cy="48" rx="4.6" ry="5.2" fill="#fbf7ec" stroke="#1d211f" stroke-width="1.9"/><ellipse cx="54" cy="48.5" rx="3" ry="3.6" fill="#c94a29"/><circle cx="54" cy="48.8" r="1.7" fill="#1d211f"/><circle cx="52.7" cy="46.4" r="1.4" fill="#fff"/><ellipse cx="74" cy="48" rx="4.6" ry="5.2" fill="#fbf7ec" stroke="#1d211f" stroke-width="1.9"/><ellipse cx="74" cy="48.5" rx="3" ry="3.6" fill="#c94a29"/><circle cx="74" cy="48.8" r="1.7" fill="#1d211f"/><circle cx="72.7" cy="46.4" r="1.4" fill="#fff"/></g>
+          </g>
+        </g>
+      </g></g><g class="layer-wireframe" stroke="#1d6f8a" stroke-width="1.6" fill="none">
+    <line x1="64" y1="40" x2="64" y2="66"/><line x1="64" y1="66" x2="64" y2="92"/>
+    <line x1="46" y1="68" x2="82" y2="68"/><line x1="52" y1="92" x2="52" y2="110"/><line x1="76" y1="92" x2="76" y2="110"/>
+    <g fill="#d49a2a" stroke="#1d211f" stroke-width="1"><circle cx="64" cy="40" r="2.8"/><circle cx="64" cy="66" r="2.8"/><circle cx="64" cy="92" r="2.8"/></g>
+  </g></g>
+    <text x="64" y="119" text-anchor="middle" font-family="monospace" font-weight="900" font-size="7.5" fill="#1d211f">BAY NAME RATER</text>
   </g>
 </svg>

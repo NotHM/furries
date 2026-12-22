@@ -12,7 +12,7 @@ import type { BleMeshMessage, BleMeshPeer, GameState, SkuEdition } from '../type
  *  2. Native iOS CoreBluetooth (`window.webkit.messageHandlers.furriesBle`)
  *  3. Tauri Rust Multicast/Broadcast LAN UDP Mesh (`invoke("mesh_*")`)
  *  4. Browser Cross-Tab / Emulator BroadcastChannel Mesh (`furries_ble_mesh_v1`)
- *     — so even opening two browser tabs/windows lets you live-test multi-hop mesh chat
+ *     so even opening two browser tabs/windows lets you live-test multi-hop mesh chat
  *       AND co-generate real multi-device Local-AI Mesh Quests!
  */
 
@@ -537,7 +537,7 @@ class BleMeshAndProximityService {
       hops: 1,
       encrypted: false,
       verified: true,
-      text: `BLE Mesh linked near ${zone?.sfLandmark ?? zoneName}! Running ${otherSku} — turn on Physical Sync to co-generate a live Mesh Quest!`,
+      text: `BLE Mesh linked near ${zone?.sfLandmark ?? zoneName}! Running ${otherSku}. Turn on Physical Sync to co-generate a live Mesh Quest!`,
       timestampMs: Date.now(),
     };
     if (!this.seenPacketIds.has(introMsg.packetId)) {
@@ -680,7 +680,7 @@ class BleMeshAndProximityService {
     await this.sendMeshMessage(
       state,
       'PUBLIC_BAY_MESH',
-      `⚡ MESH QUEST COMMITTED [${consensusHash.slice(0, 8)}]: "${quest.title}" — Boss ${quest.bossSpeciesName} Lv.${quest.bossLevel} -> Top-Tier Exclusive: ${quest.exclusiveRewardName}!`
+      `MESH QUEST COMMITTED [${consensusHash.slice(0, 8)}]: "${quest.title}" (Boss ${quest.bossSpeciesName} Lv.${quest.bossLevel} -> ${quest.exclusiveRewardName})`
     );
     this.emit();
     return { ok: true, quest, event: quest };

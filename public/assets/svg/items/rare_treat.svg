@@ -1,7 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-qwen-svg="1.0" data-item-id="rare_treat">
-  <rect width="64" height="64" rx="10" fill="#181425" stroke="#475569" stroke-width="2"/>
-  
-      <path d="M16,32 L8,22 L12,42 Z M48,32 L56,22 L52,42 Z" fill="#f43f5e" stroke="#0f172a" stroke-width="2.4"/>
-      <ellipse cx="32" cy="32" rx="16" ry="13" fill="#fde047" stroke="#0f172a" stroke-width="2.8"/>
-      <polygon points="32,23 34.5,29 41,29.5 36,33.5 37.5,40 32,36.5 26.5,40 28,33.5 23,29.5 29.5,29" fill="#f97316"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="#f5efe0" stroke="#9c8f73" stroke-width="2.5"/>
+  <circle cx="32" cy="32" r="22" fill="#c68b59" stroke="#1d211f" stroke-width="2.6"/>
+      <circle cx="24" cy="24" r="3.5" fill="#3d2c2e"/><circle cx="39" cy="28" r="3.5" fill="#3d2c2e"/><circle cx="28" cy="40" r="3.5" fill="#3d2c2e"/><circle cx="42" cy="42" r="2.8" fill="#3d2c2e"/>
 </svg>

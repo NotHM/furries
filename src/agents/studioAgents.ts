@@ -265,7 +265,18 @@ export function runAllEightStudioAgents(): {
     } else {
       findings.push('NpcChatModal still has hardcoded npc_prof_lupin portrait fallback.');
     }
-    agents.push(scoreAgent('ui-hygiene-agent', 'Brand Hygiene & Mobile-First UX Agent', 'Zero-Trademark Check, Mobile Touch UX & Authentic RPG UI Auditor', checks, findings));
+    const slopPattern = /Sparkles|✨|—|bg-slate-950|#141222|#181425|#0b1020/;
+    const slopHits: string[] = [];
+    for (const f of codeFiles) {
+      if (f.endsWith('studioAgents.ts') || f.endsWith('.test.ts')) continue;
+      if (slopPattern.test(fs.readFileSync(f, 'utf8'))) slopHits.push(path.basename(f));
+    }
+    if (slopHits.length === 0) {
+      checks.push('Anti-slop daylight audit verified: zero Sparkles, stars, em dashes, or dark-purple slop.');
+    } else {
+      findings.push(`Anti-slop audit hit: ${slopHits.join(', ')}`);
+    }
+    agents.push(scoreAgent('ui-hygiene-agent', 'Brand Hygiene & Mobile-First UX Agent', 'Zero-Trademark Check, Anti-Slop Daylight Palette & Authentic RPG UI Auditor', checks, findings));
   }
 
   const overallScore = Math.round(agents.reduce((s, a) => s + a.score, 0) / agents.length);

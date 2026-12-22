@@ -4,7 +4,7 @@ import { runAllEightStudioAgents } from './studioAgents';
 
 const res = runAllEightStudioAgents();
 const lines: string[] = [
-  '# Furries (8-Bit SF Bay Area RPG) — 8-Agent Studio Review Report',
+  '# Furries (8-Bit SF Bay Area RPG): 8-Agent Studio Review Report',
   '',
   `- **Generated At**: ${new Date().toISOString()}`,
   `- **Overall Studio Score**: **${res.overallScore}/100**`,
@@ -22,7 +22,7 @@ const lines: string[] = [
 ];
 
 for (const a of res.agents) {
-  lines.push(`## ${a.name} (${a.status} — ${a.score}/100)`);
+  lines.push(`## ${a.name} (${a.status} ${a.score}/100)`);
   lines.push(`*${a.role}*`, '');
   for (const c of a.checksPassed) lines.push(`- [x] ${c}`);
   if (a.findings.length > 0) {

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { RotateCw, Sparkles, X } from 'lucide-react';
+import { RotateCw, X } from 'lucide-react';
 import { audioEngine } from '../audio/voiceAndChipEngine';
 import { ITEM_BY_ID } from '../data/items';
 import { SPECIES_BY_ID } from '../data/species';
@@ -56,10 +56,10 @@ export const EvolutionModal: React.FC<EvolutionModalProps> = ({
 
   const triggerLabel =
     pending?.trigger === 'CATALYST'
-      ? `${ITEM_BY_ID[pending.catalystItemId ?? '']?.name ?? 'Evolution Catalyst'} Surge!`
+      ? `${ITEM_BY_ID[pending.catalystItemId ?? '']?.name ?? 'Evolution Catalyst'} Surge`
       : pending?.trigger === 'TRADE'
-      ? 'BLE Mesh Link Resonance!'
-      : `Level ${lvl} Milestone Reached!`;
+      ? 'BLE Mesh Link Resonance'
+      : `Level ${lvl} Milestone Reached`;
 
   const handleEvolveClick = () => {
     if (!pending) return;
@@ -85,19 +85,17 @@ export const EvolutionModal: React.FC<EvolutionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0d0a18]/92 flex items-center justify-center p-3">
-      <div className="w-full max-w-[420px] rpg-parchment rounded-2xl p-4 space-y-3 shadow-2xl">
-        {/* Banner */}
+    <div className="fixed inset-0 z-50 bg-[#1d211f]/85 flex items-center justify-center p-3">
+      <div className="w-full max-w-[420px] rpg-parchment rounded-2xl p-4 space-y-3 shadow-xl">
         <div className="flex items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#181425] text-amber-300 text-[10px] font-black tracking-wide">
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            {stage === 'MORPHING' ? triggerLabel : 'EVOLUTION COMPLETE!'}
+          <div className="inline-block px-2.5 py-0.5 rounded bg-[#232826] text-[#d49a2a] text-[10px] font-black tracking-wide">
+            {stage === 'MORPHING' ? triggerLabel : 'EVOLUTION COMPLETE'}
           </div>
           {stage === 'MORPHING' && pending?.trigger === 'LEVEL' && (
             <button
               type="button"
               onClick={onCancelEvolve}
-              className="p-1 rounded bg-stone-300 hover:bg-stone-400 text-[#181425]"
+              className="p-1 rounded bg-[#eae0c8] hover:bg-[#ddd0b0] border border-[#1d211f] text-[#1d211f]"
               aria-label="Cancel evolution"
             >
               <X className="w-4 h-4" />
@@ -105,22 +103,16 @@ export const EvolutionModal: React.FC<EvolutionModalProps> = ({
           )}
         </div>
 
-        {/* Dramatic Starburst SVG Transformation Stage */}
-        <div className="relative rounded-xl bg-gradient-to-b from-[#1e1b4b] via-[#312e81] to-[#181425] border-2 border-[#181425] p-4 flex flex-col items-center justify-center overflow-hidden min-h-[210px]">
-          <div
-            className={`absolute w-44 h-44 rounded-full blur-xl pointer-events-none ${
-              stage === 'MORPHING' ? 'bg-amber-300/35 animate-ping' : 'bg-emerald-400/25'
-            }`}
-          />
-
+        {/* Sunlit Warm Transformation Stage */}
+        <div className="relative rounded-xl bg-[#f5efe0] border-2 border-[#1d211f] p-4 flex flex-col items-center justify-center overflow-hidden min-h-[210px]">
           {stage === 'MORPHING' ? (
             <div className="relative flex items-center justify-center gap-3">
-              <div className="w-28 h-28 flex items-center justify-center animate-pulse">
-                <QwenSvgView speciesId={fromSp.id} angle="front" wireframe={wireframe} className="w-full h-full drop-shadow-[0_0_16px_rgba(253,224,71,0.9)]" />
+              <div className="w-28 h-28 flex items-center justify-center">
+                <QwenSvgView speciesId={fromSp.id} angle="front" wireframe={wireframe} className="w-full h-full" />
               </div>
-              <div className="text-2xl font-black text-amber-300 animate-bounce">▸</div>
-              <div className="w-28 h-28 flex items-center justify-center opacity-85">
-                <QwenSvgView speciesId={toSp.id} angle="front" wireframe={wireframe} className="w-full h-full brightness-150 drop-shadow-[0_0_18px_rgba(56,189,248,0.9)]" />
+              <div className="text-2xl font-black text-[#c94a29]">&gt;</div>
+              <div className="w-28 h-28 flex items-center justify-center">
+                <QwenSvgView speciesId={toSp.id} angle="front" wireframe={wireframe} className="w-full h-full" />
               </div>
             </div>
           ) : (
@@ -131,12 +123,12 @@ export const EvolutionModal: React.FC<EvolutionModalProps> = ({
                   angle={angle}
                   wireframe={wireframe}
                   playCryOnClick
-                  className="w-full h-full drop-shadow-[0_6px_14px_rgba(253,224,71,0.55)]"
+                  className="w-full h-full"
                 />
                 <button
                   type="button"
                   onClick={() => setAngle((a) => ANGLES[(ANGLES.indexOf(a) + 1) % ANGLES.length])}
-                  className="absolute bottom-1 right-1 p-1.5 rounded-full bg-[#181425]/85 text-amber-300 border border-amber-300/50"
+                  className="absolute bottom-1 right-1 p-1.5 rounded-full bg-[#232826] text-[#d49a2a] border border-[#1d211f]"
                   aria-label="Rotate evolved Furry"
                 >
                   <RotateCw className="w-3.5 h-3.5" />
@@ -151,35 +143,34 @@ export const EvolutionModal: React.FC<EvolutionModalProps> = ({
                 {t}
               </span>
             ))}
-            <span className="text-[9px] px-2 py-0.5 rounded font-black bg-[#181425] text-amber-200 border border-amber-300/40">
-              {toSp.furryType.replace('_', ' ')} • {toSp.bodyForm}
+            <span className="text-[9px] px-2 py-0.5 rounded font-black bg-[#232826] text-[#f5efe0]">
+              {toSp.furryType.replace('_', ' ')} · {toSp.bodyForm}
             </span>
           </div>
         </div>
 
-        {/* Narrative & Stat Delta Card */}
         {stage === 'MORPHING' ? (
           <div className="space-y-2.5">
             <div className="text-center">
-              <h2 className="text-base font-black text-[#181425]">
-                What?! {partyMon?.nickname || fromSp.name} is evolving!
+              <h2 className="text-base font-black text-[#1d211f]">
+                Whoa! {partyMon?.nickname || fromSp.name} is evolving!
               </h2>
-              <p className="text-xs font-bold text-stone-700 mt-0.5">
-                {fromSp.name} is transforming into <span className="text-emerald-800 font-black">{toSp.name}</span> ({toSp.title})!
+              <p className="text-xs font-bold text-[#545047] mt-0.5">
+                {fromSp.name} is transforming into <span className="text-[#2c6e49] font-black">{toSp.name}</span> ({toSp.title})!
               </p>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={handleEvolveClick}
-                className="py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 border-2 border-[#181425] text-[#181425] font-black text-xs shadow flex items-center justify-center gap-1"
+                className="py-2.5 rounded-xl bg-[#d49a2a] hover:bg-[#bf8922] border-2 border-[#1d211f] text-[#1d211f] font-black text-xs shadow"
               >
-                <Sparkles className="w-4 h-4" /> EVOLVE NOW!
+                EVOLVE NOW
               </button>
               <button
                 type="button"
                 onClick={onCancelEvolve}
-                className="py-2.5 rounded-xl bg-[#ede4c8] hover:bg-[#e3d7b3] border-2 border-stone-500 text-stone-800 font-black text-xs"
+                className="py-2.5 rounded-xl bg-[#eae0c8] hover:bg-[#dfd2b3] border-2 border-[#1d211f] text-[#1d211f] font-black text-xs"
               >
                 KEEP AS {fromSp.name.toUpperCase()}
               </button>
@@ -188,18 +179,17 @@ export const EvolutionModal: React.FC<EvolutionModalProps> = ({
         ) : (
           <div className="space-y-2.5">
             <div className="text-center">
-              <h2 className="text-base font-black text-[#181425]">
-                🎉 {resultInfo?.fromName} evolved into {toSp.name}!
+              <h2 className="text-base font-black text-[#1d211f]">
+                {resultInfo?.fromName} evolved into {toSp.name}!
               </h2>
-              <p className="text-[11px] font-bold text-stone-700 mt-0.5">{toSp.lore}</p>
+              <p className="text-[11px] font-bold text-[#545047] mt-0.5">{toSp.lore}</p>
               {resultInfo?.learnedMoveName && (
-                <div className="mt-1 inline-block px-2 py-0.5 rounded bg-emerald-700 text-white text-[10px] font-black">
+                <div className="mt-1 inline-block px-2 py-0.5 rounded bg-[#2c6e49] text-[#fbf7ec] text-[10px] font-black">
                   Learned Move: {resultInfo.learnedMoveName}!
                 </div>
               )}
             </div>
 
-            {/* Stat Upgrade Grid */}
             <div className="grid grid-cols-3 gap-1.5 text-[10px] font-black">
               {(
                 [
@@ -213,11 +203,11 @@ export const EvolutionModal: React.FC<EvolutionModalProps> = ({
               ).map(([label, oldVal, newVal]) => {
                 const diff = newVal - oldVal;
                 return (
-                  <div key={label} className="px-2 py-1 rounded bg-[#ede4c8] border border-stone-400 flex justify-between">
-                    <span className="text-stone-700">{label}</span>
-                    <span className="text-[#181425]">
+                  <div key={label} className="px-2 py-1 rounded bg-[#eae0c8] border border-[#1d211f] flex justify-between">
+                    <span className="text-[#545047]">{label}</span>
+                    <span className="text-[#1d211f]">
                       {newVal}{' '}
-                      <span className={diff >= 0 ? 'text-emerald-700' : 'text-rose-700'}>
+                      <span className={diff >= 0 ? 'text-[#2c6e49]' : 'text-[#9c4221]'}>
                         ({diff >= 0 ? `+${diff}` : diff})
                       </span>
                     </span>
@@ -229,9 +219,9 @@ export const EvolutionModal: React.FC<EvolutionModalProps> = ({
             <button
               type="button"
               onClick={() => setResultInfo(null)}
-              className="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 border-2 border-[#181425] text-[#181425] font-black text-xs shadow"
+              className="w-full py-2.5 rounded-xl bg-[#d49a2a] hover:bg-[#bf8922] border-2 border-[#1d211f] text-[#1d211f] font-black text-xs shadow"
             >
-              AWESOME! CONTINUE ▸
+              AWESOME! CONTINUE
             </button>
           </div>
         )}

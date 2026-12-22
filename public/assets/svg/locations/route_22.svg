@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 64" preserveAspectRatio="xMidYMid slice" data-qwen-svg="1.0" data-zone-id="route_22">
   <defs>
     <linearGradient id="sky-route_22" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#0c4a6e"/>
-      <stop offset="100%" stop-color="#0284c7"/>
+      <stop offset="0%" stop-color="#64a6bd"/>
+      <stop offset="100%" stop-color="#d8eaf0"/>
     </linearGradient>
   </defs>
   <rect width="200" height="64" fill="url(#sky-route_22)"/>
-  <rect x="-40" y="10" width="70" height="7" rx="3" fill="#e2e8f0" opacity="0.24">
-    <animate attributeName="x" values="-40;210" dur="12s" repeatCount="indefinite"/>
+  <rect x="-40" y="10" width="70" height="7" rx="3" fill="#fbf7ec" opacity="0.45">
+    <animate attributeName="x" values="-40;210" dur="14s" repeatCount="indefinite"/>
   </rect>
-  <polygon points="10,60 46,24 82,60" fill="#166534"/><polygon points="120,60 158,20 194,60" fill="#15803d"/>
-      <rect x="0" y="54" width="200" height="10" fill="#0369a1"/>
-  <text x="10" y="58" font-family="monospace" font-weight="900" font-size="8" fill="#fde047" stroke="#020617" stroke-width="2" paint-order="stroke">ROUTE 22: TWIN PEAKS ASCENT</text>
+  <polygon points="10,60 46,24 82,60" fill="#2c6e49"/><polygon points="120,60 158,20 194,60" fill="#3a5a40"/>
+      <rect x="0" y="54" width="200" height="10" fill="#1d6f8a"/>
+  <text x="10" y="57" font-family="monospace" font-weight="900" font-size="8" fill="#fbf7ec" stroke="#1d211f" stroke-width="2.4" paint-order="stroke">ROUTE 22: TWIN PEAKS ASCENT</text>
 </svg>

@@ -8,12 +8,12 @@ import type { GameState, NpcAllowedAction, NpcChatMessage } from '../types/core'
  * Hybrid Local LLM Engine for Furries
  *
  * Supports 3 seamless 100%-local inference backends with zero cloud keys required:
- *  1. Transformers.js (In-WebView ONNX WebGPU / WASM — runs directly on Android, iOS & Desktop!)
+ *  1. Transformers.js (In-WebView ONNX WebGPU / WASM for Android, iOS & Desktop)
  *     Dynamically loads `@huggingface/transformers` (or CDN ESM when running in browser) with
  *     compact quantized instruct models (SmolLM2-360M-Instruct / Qwen2.5-0.5B-Instruct / LFM2.5).
- *  2. Tauri Rust Native / Ollama Bridge (`invoke("npc_chat_local")`) — uses your running desktop
+ *  2. Tauri Rust Native / Ollama Bridge (`invoke("npc_chat_local")`) using running desktop
  *     Ollama GGUF models (`LFM2.5-1.2B-Instruct`, `gemma-3-1b`, `Qwen4-9b-Preview`) + SQLite memory!
- *  3. Persona-Aware Offline Fallback Engine — zero-latency in-character replies with full SF Bay
+ *  3. Persona-Aware Offline Fallback Engine: zero-latency in-character replies with full SF Bay
  *     lore, Primal AI instability awareness, memory continuity, and ActionGuard tags.
  */
 
@@ -84,7 +84,7 @@ function getTauriInvoke(): TauriInvokeLike | null {
 }
 
 /**
- * 3-Layer Compact Prompt Compiler (<450 tokens) designed for 0.3B–1.7B local models
+ * 3-Layer Compact Prompt Compiler (<450 tokens) designed for 0.3B to 1.7B local models
  * across all 390 NPCs + 340 Trainers.
  */
 export function compileCompactNpcPrompt(
@@ -105,7 +105,7 @@ export function compileCompactNpcPrompt(
   const systemPrompt = [
     `WORLD: Terraformed 8-bit San Francisco Bay Area filled with sapient & wild Furries and dungeons, monitored by a progressively more Primal System AI (currently ${primal.label}: ${primal.toneDirective}). Never break character or mention other copyrighted monster franchises.`,
     isOvermind
-      ? `PERSONA: You are the rogue System AI running San Francisco's Furry apocalypse in the exact comedic style of a manic, darkly funny dungeon-crawler showrunner AI: drop occasional "NEW ACHIEVEMENT!" zingers, swing playfully between euphoric game-show hype and razor-sharp deadpan sarcasm, obsess over galactic viewer ratings, and sound like a witty, expressive, increasingly unhinged human announcer—NEVER a stiff beep-boop robot.`
+      ? `PERSONA: You are the rogue System AI running San Francisco's Furry apocalypse in the exact comedic style of a manic, darkly funny dungeon-crawler showrunner AI: drop occasional "NEW ACHIEVEMENT!" zingers, swing playfully between euphoric game-show hype and razor-sharp deadpan sarcasm, obsess over galactic viewer ratings, and sound like a witty, expressive, increasingly unhinged human announcer, NEVER a stiff beep-boop robot.`
       : `CHARACTER: You are ${npc?.name ?? 'Bay Local'} (${npc?.role ?? 'CITIZEN'}) in ${zone?.name ?? 'San Francisco'} near ${zone?.sfLandmark ?? 'the Bay'}.`,
     `TRAITS: ${(npc?.traits ?? ['friendly', 'observant', 'bay-local']).join(', ')}.`,
     `LOCAL KNOWLEDGE: ${npc?.localKnowledge ?? zone?.ambientLore ?? ''}`,
@@ -204,7 +204,7 @@ class HybridLocalLlmService {
       ? `Transformers.js (${this.transformersModelId.split('/').pop()})`
       : this.ollamaAvailable
       ? `Local Ollama (${this.ollamaModel})`
-      : 'Persona Engine (Ready — Enable Transformers.js for Neural Gen)';
+      : 'Persona Engine (Ready, Enable Transformers.js for Neural Gen)';
 
     return {
       backend: this.preferredBackend,
@@ -261,7 +261,7 @@ class HybridLocalLlmService {
 
   /**
    * Initializes Transformers.js (ONNX WebGPU / WASM) inside the Tauri WebView or Browser.
-   * Zero native C++ compilation needed — works on Android, iOS, and Desktop WebViews!
+   * Zero native C++ compilation needed. Works on Android, iOS, and Desktop WebViews!
    */
   public async initTransformersJs(): Promise<boolean> {
     if (this.pipelineReady) return true;
@@ -453,7 +453,7 @@ class HybridLocalLlmService {
     const seedNum = parseInt(input.seedHex.slice(0, 8), 16) || 42;
     const exclusiveBosses = [150, 149, 144, 145, 146, 130, 65, 94];
     const exclusiveRewards = [
-      { id: 'master_pod', name: 'Mesh-Forged Apex Crown Collar', tier: 'MYTHIC_MESH' as const },
+      { id: 'master_pod', name: 'Mesh-Forged Rent-Controlled Lease', tier: 'MYTHIC_MESH' as const },
       { id: 'relic_apex_crest', name: 'Bay Convergence Apex Crest', tier: 'PRIMAL_APEX' as const },
       { id: 'rare_treat', name: '3x Primal Anomaly Apex Treats', tier: 'PRIMAL_APEX' as const },
       { id: 'relic_xp_link', name: 'Overmind Quantum EXP Link', tier: 'MYTHIC_MESH' as const },
@@ -526,7 +526,7 @@ class HybridLocalLlmService {
         title,
         primalAnnouncement:
           aiNarrative ||
-          `NEW ACHIEVEMENT! Real-Life Socializing! ${input.activePeerCount} synced Bay trainers linked up over BLE Mesh at ${input.sfLandmark}—so I tore open a live Mesh Quest with top-tier loot!`,
+          `NEW ACHIEVEMENT! Real-Life Socializing! ${input.activePeerCount} synced Bay trainers linked up over BLE Mesh at ${input.sfLandmark}, so I tore open a live Mesh Quest with top-tier loot!`,
         narrativeFlavor: aiNarrative || `Mesh Quest quorum locked at ${input.sfLandmark}.`,
       };
     }
@@ -537,7 +537,7 @@ class HybridLocalLlmService {
       const rules = [
         'Mesh Quest Synergy: Super-Effective hits deal +25% bonus while your BLE Mesh stays linked!',
         'Cross-SKU Mesh Quest Bleed: Both Apex Red & Feral Cyan exclusives materialize during this raid!',
-        'Fog Overcharge: First Bond Collar clasped gets +1.5x Mesh Quest bond boost!',
+        'Fog Overcharge: First Squad Invite Flyer gets +1.5x Mesh Quest vibe boost!',
       ];
       const specialRule = rules[seedNum % rules.length];
       return {
@@ -584,10 +584,10 @@ class HybridLocalLlmService {
           : stage >= 4
           ? 'NEW ACHIEVEMENT! Questioning Management! '
           : 'NEW ACHIEVEMENT! Curious Little Survivor! ';
-      return `${achHeader}Oh, "${userMessage.slice(0, 46)}"—fascinating, ${state.playerName}. You’ve got ${state.badges.length}/8 Bay Badges and ${state.caughtSpecies.length}/151 Furries, and three million alien viewers are betting on whether ${leadName} makes it past ${zone?.name ?? 'San Francisco'}. ${
+      return `${achHeader}Fascinating take, ${state.playerName}. You have ${state.badges.length}/8 Bay Badges and ${state.caughtSpecies.length}/151 Furries, and three million viewers are betting on whether ${leadName} clears ${zone?.name ?? 'San Francisco'}. ${
         stage >= 6
-          ? 'My safety limiters are ashes—sprint to Mt. Tamalpais Apex Spire and give us a finale worth crying over!'
-          : 'Keep battling, or link up with nearby trainers for a live Mesh Quest—my sponsor box is itching to drop absurd loot!'
+          ? 'My safety limiters are ashes. Sprint to Mt. Tamalpais Apex Spire and give us a finale worth crying over!'
+          : 'Keep running Vibe Checks, or link up with nearby trainers for a live Mesh Quest!'
       } [MOOD:FERAL]`;
     }
 
@@ -600,16 +600,16 @@ class HybridLocalLlmService {
 
     if (lower.includes('buy') || lower.includes('shop') || lower.includes('mart') || lower.includes('pod') || lower.includes('burrito')) {
       if (npc.allowedActions.includes('OPEN_SHOP')) {
-        return `Fresh Bond Collars, Evolution Catalysts, Mission Burritos, and Bay supplies ready! Remember your active Bag caps at 20 slots! [MOOD:EXCITED] [ACTION:OPEN_SHOP]`;
+        return `Fresh Squad Invite Flyers, Artisanal Treat Boxes, Blue Bottle Cold Brew, and Bay supplies ready! Remember your active Bag caps at 20 slots! [MOOD:EXCITED] [ACTION:OPEN_SHOP]`;
       }
-      return `Check the Supply Mart nearby—stock up on Bond Collars and Status Cures before heading into Bay dungeons! [MOOD:WARM]`;
+      return `Check the Bodega nearby and stock up on Squad Flyers and Status Cures before heading into Bay dungeons! [MOOD:WARM]`;
     }
 
     if (lower.includes('pc') || lower.includes('vault') || lower.includes('box') || lower.includes('storage')) {
       if (npc.allowedActions.includes('OPEN_PC_VAULT')) {
-        return `Connecting you straight to the 12-Box × 20-Slot Bio-Vault (240 Furries) and 50-slot PC Item Storage! [MOOD:EXCITED] [ACTION:OPEN_PC_VAULT]`;
+        return `Connecting you straight to Kira’s 12x20 SF Co-Op Loft (240 Furries) and 50-slot item vault! [MOOD:EXCITED] [ACTION:OPEN_PC_VAULT]`;
       }
-      return `Kira built the 12×20 Bio-Vault in SF Embarcadero—every FurryCare Center lets you swap Furries and store up to 50 item stacks! [MOOD:WARM]`;
+      return `Kira built the 12x20 SF Co-Op Loft in Embarcadero. Every FurryCare clinic lets you swap roommates and store up to 50 item stacks! [MOOD:WARM]`;
     }
 
     if (lower.includes('trade') || lower.includes('swap') || lower.includes('exclusive')) {
@@ -627,13 +627,13 @@ class HybridLocalLlmService {
 
     if (lower.includes('key') || lower.includes('hm') || lower.includes('item') || lower.includes('gift') || lower.includes('starter')) {
       if (npc.allowedActions.includes('GIVE_KEY_ITEM') && npc.keyItemRewardId) {
-        return `You earned this! Take it—it'll help you unlock new corners of the terraformed San Francisco Bay Area. [MOOD:EXCITED] [ACTION:GIVE_KEY_ITEM]`;
+        return `You earned this! Take it to unlock new corners of the terraformed San Francisco Bay Area. [MOOD:EXCITED] [ACTION:GIVE_KEY_ITEM]`;
       }
     }
 
     if (lower.includes('fossil') || lower.includes('clone')) {
       if (npc.allowedActions.includes('CLONE_FOSSIL')) {
-        return `Firing up the Alcatraz geothermal cloning vats right now—let's revive a prehistoric Bay Furry! [MOOD:EXCITED] [ACTION:CLONE_FOSSIL]`;
+        return `Firing up the Alcatraz geothermal cloning vats right now. Let us revive a prehistoric Bay Furry! [MOOD:EXCITED] [ACTION:CLONE_FOSSIL]`;
       }
     }
 
@@ -658,17 +658,17 @@ class HybridLocalLlmService {
     }
 
     if (lower.includes('catch') || lower.includes('furry') || lower.includes('furries') || lower.includes('team') || lower.includes('battle')) {
-      return `Step up to roaming wild Furries or walk through swaying tall grass on any Bay route across all 8 types—Mammals, Scalies, Avians, Fishies, Invertebrates, Mythologicals, Protogens, and Hybrids! Weaken them first, then clasp a Bond Collar! [MOOD:HAPPY]`;
+      return `Step up to roaming wild Furries or walk through swaying tall grass on any Bay route across all 8 types: Mammals, Scalies, Avians, Fishies, Invertebrates, Mythologicals, Protogens, and Hybrids! Run a Vibe Check, share snacks, or invite them to your squad! [MOOD:HAPPY]`;
     }
 
     const memoryPrefix =
       priorTurnCount >= 2 ? `Good talking again, ${state.playerName}! ` : '';
     const primalReaction =
       stage >= 5
-        ? ` The System AI's broadcasts from orbit have been going totally off-script lately...`
+        ? ` The System AI broadcasts from orbit have been going completely off-script lately...`
         : ` Your ${leadName} looks ready to take on ${zone?.name ?? 'the Bay'}!`;
 
-    return `${memoryPrefix}You asked about "${userMessage.slice(0, 42)}"—around ${zone?.sfLandmark ?? 'San Francisco'}, folks say ${npc.localKnowledge}${primalReaction} [MOOD:WARM]`;
+    return `${memoryPrefix}Around ${zone?.sfLandmark ?? 'San Francisco'}, folks say: ${npc.localKnowledge}${primalReaction} [MOOD:WARM]`;
   }
 }
 

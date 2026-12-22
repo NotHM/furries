@@ -1,11 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { DoorOpen, Sparkles } from 'lucide-react';
+import { DoorOpen, Radio } from 'lucide-react';
 import { getNpcsInZone, getTrainersInZone } from '../data/entities';
 import { buildInteriorLayout, type InteriorLayout, type InteriorTile } from '../data/interiors';
 import { ZONE_BY_ID } from '../data/sfWorld';
 import type { QwenSvgAngle } from '../engine/qwenSvgRuntime';
 import { getRoamingWildFurriesInZone, type RoamingWildFurry } from '../engine/worldEngine';
-import type { Direction, GameState, TileKind } from '../types/core';
+import type { Direction, GameState } from '../types/core';
+import {
+  OVERWORLD_TILE_PX,
+  renderBuildingFacade,
+  renderOverworldTileArt,
+  renderZoneProp,
+} from './overworldTileArt';
 import { QwenSvgView } from './QwenSvgView';
 
 interface SfBayOverworldCanvasProps {
@@ -21,22 +27,14 @@ interface SfBayOverworldCanvasProps {
   onExitInterior: () => void;
 }
 
-const TILE_PX = 24;
+const TILE_PX = OVERWORLD_TILE_PX;
+const INK = '#1d211f';
 
 function dirToAngle(dir: Direction): QwenSvgAngle {
   if (dir === 'UP') return 'back';
   if (dir === 'LEFT') return 'left';
   if (dir === 'RIGHT') return 'right';
   return 'front';
-}
-
-function getZoneGrassPalette(zoneId: string, biome: string): [string, string, string] {
-  if (zoneId === 'pacifica_cove' || biome === 'COAST') return ['#2f855a', '#276749', '#68d391'];
-  if (zoneId === 'berkeley_canopy' || biome === 'FOREST') return ['#1e6b3a', '#16522c', '#4ade80'];
-  if (zoneId === 'oakland_merritt') return ['#3b7a57', '#2f6848', '#86efac'];
-  if (zoneId === 'sf_twinpeaks') return ['#4b7a3f', '#3d6633', '#a3e635'];
-  if (zoneId === 'sanjose_basin') return ['#62833c', '#516d30', '#bef264'];
-  return ['#2d7a46', '#25693b', '#4ade80'];
 }
 
 function renderInteriorTile(
@@ -58,27 +56,27 @@ function renderInteriorTile(
         y={py}
         width={TILE_PX}
         height={TILE_PX}
-        fill="#0b0914"
-        stroke={tile === 'WALL' ? '#f97316' : tile === 'RUG_EXIT' ? '#f43f5e' : '#334155'}
+        fill="#232826"
+        stroke={tile === 'WALL' ? '#c94a29' : tile === 'RUG_EXIT' ? '#d49a2a' : '#5a635e'}
         strokeWidth="0.9"
       />
     );
   }
 
   const floorColors: Record<InteriorLayout['floorTheme'], [string, string, string]> = {
-    CLINIC: ['#e6f7f1', '#d2efe5', '#0f766e'],
-    MART: ['#efe2c8', '#e5d4b2', '#92400e'],
-    LAB: ['#e2e8f0', '#d5dee9', '#334155'],
-    DEN: ['#f3e5c7', '#ead6ae', '#78350f'],
-    GYM_CRAG: ['#d6d3d1', '#c7c2be', '#57534e'],
-    GYM_TIDE: ['#bae6fd', '#93c5fd', '#0369a1'],
-    GYM_VOLT: ['#1e293b', '#172033', '#eab308'],
-    GYM_FLORA: ['#dcfce7', '#bbf7d0', '#166534'],
-    GYM_TOXIN: ['#2e1065', '#230b4f', '#a855f7'],
-    GYM_MIND: ['#312e81', '#252269', '#ec4899'],
-    GYM_EMBER: ['#451a03', '#361302', '#f97316'],
-    GYM_APEX: ['#1f1930', '#181326', '#f43f5e'],
-    SPECIAL: ['#e9e4d9', '#ddd6c6', '#475569'],
+    CLINIC: ['#f3f8f4', '#e4efe7', '#2c6e49'],
+    MART: ['#f5efe0', '#eae0c8', '#9c4221'],
+    LAB: ['#efeade', '#e2dcd0', '#1d6f8a'],
+    DEN: ['#f5ebd6', '#eadbc0', '#8c5e3a'],
+    GYM_CRAG: ['#dcd5c7', '#cfc7b7', '#5c554c'],
+    GYM_TIDE: ['#e0eff4', '#cfe5ec', '#1d6f8a'],
+    GYM_VOLT: ['#f5eed3', '#ebe1be', '#b57b14'],
+    GYM_FLORA: ['#e6f2e4', '#d5e8d2', '#2c6e49'],
+    GYM_TOXIN: ['#e7e1dc', '#d9d0c9', '#5a4e4f'],
+    GYM_MIND: ['#ede6de', '#e2d8cd', '#8c3b4a'],
+    GYM_EMBER: ['#f2dfd0', '#e8ceb9', '#c94a29'],
+    GYM_APEX: ['#eae0c8', '#dfd2b3', '#8c3b4a'],
+    SPECIAL: ['#f5efe0', '#e9e1cc', '#4b524e'],
   };
   const [f1, f2, wallTop] = floorColors[theme];
   const baseFloor = (x + y) % 2 === 0 ? f1 : f2;
@@ -87,16 +85,16 @@ function renderInteriorTile(
     case 'WALL':
       return (
         <g key={key}>
-          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill={y === 0 ? '#181425' : wallTop} />
-          {y === 1 && <rect x={px} y={py + 18} width={TILE_PX} height="6" fill="#181425" opacity="0.3" />}
+          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill={y === 0 ? '#232826' : wallTop} />
+          {y === 1 && <rect x={px} y={py + 24} width={TILE_PX} height="8" fill={INK} opacity="0.24" />}
         </g>
       );
     case 'RUG_EXIT':
       return (
         <g key={key}>
           <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill={baseFloor} />
-          <rect x={px + 2} y={py + 3} width={TILE_PX - 4} height={TILE_PX - 6} rx="2" fill="#dc2626" stroke="#fde047" strokeWidth="1.5" />
-          <text x={px + 12} y={py + 15} textAnchor="middle" fill="#fff" fontFamily="monospace" fontWeight="900" fontSize="6.5">
+          <rect x={px + 2} y={py + 4} width={TILE_PX - 4} height={TILE_PX - 8} rx="3" fill="#c94a29" stroke="#d49a2a" strokeWidth="1.8" />
+          <text x={px + 16} y={py + 19} textAnchor="middle" fill="#fbf7ec" fontFamily="monospace" fontWeight="900" fontSize="8">
             EXIT
           </text>
         </g>
@@ -105,31 +103,28 @@ function renderInteriorTile(
       return (
         <g key={key}>
           <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill={baseFloor} />
-          <rect x={px} y={py + 2} width={TILE_PX} height={TILE_PX - 4} rx="2" fill="#f8f3e3" stroke="#181425" strokeWidth="1.6" />
-          <rect x={px + 1} y={py + 3} width={TILE_PX - 2} height="5" fill="#d97706" opacity="0.65" />
+          <rect x={px} y={py + 3} width={TILE_PX} height={TILE_PX - 6} rx="2" fill="#fbf7ec" stroke={INK} strokeWidth="1.8" />
+          <rect x={px + 1} y={py + 4} width={TILE_PX - 2} height="6" fill="#d49a2a" opacity="0.7" />
         </g>
       );
     case 'HEAL_MACHINE':
       return (
         <g key={key}>
           <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill={baseFloor} />
-          <rect x={px + 2} y={py + 2} width={TILE_PX - 4} height={TILE_PX - 4} rx="3" fill="#fff" stroke="#181425" strokeWidth="1.6" />
-          <circle cx={px + 8} cy={py + 9} r="2.5" fill="#f43f5e" />
-          <circle cx={px + 16} cy={py + 9} r="2.5" fill="#f43f5e" />
-          <circle cx={px + 8} cy={py + 16} r="2.5" fill="#38bdf8" />
-          <circle cx={px + 16} cy={py + 16} r="2.5" fill="#38bdf8" />
+          <rect x={px + 3} y={py + 3} width={TILE_PX - 6} height={TILE_PX - 6} rx="4" fill="#fbf7ec" stroke={INK} strokeWidth="1.8" />
+          <path d={`M${px + 16},${py + 9} L${px + 16},${py + 23} M${px + 9},${py + 16} L${px + 23},${py + 16}`} stroke="#c94a29" strokeWidth="4" strokeLinecap="round" />
         </g>
       );
     case 'PC_TERMINAL':
       return (
         <g key={key}>
           <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill={baseFloor} />
-          <rect x={px + 3} y={py + 2} width={TILE_PX - 6} height={TILE_PX - 4} rx="2" fill="#1e293b" stroke="#181425" strokeWidth="1.6" />
-          <rect x={px + 5} y={py + 4} width={TILE_PX - 10} height="10" rx="1" fill="#38bdf8">
-            <animate attributeName="opacity" values="0.7;1;0.7" dur="2s" repeatCount="indefinite" />
+          <rect x={px + 4} y={py + 3} width={TILE_PX - 8} height={TILE_PX - 6} rx="3" fill="#232826" stroke={INK} strokeWidth="1.8" />
+          <rect x={px + 7} y={py + 6} width={TILE_PX - 14} height="12" rx="1" fill="#1d6f8a">
+            <animate attributeName="opacity" values="0.75;1;0.75" dur="2.1s" repeatCount="indefinite" />
           </rect>
-          <text x={px + 12} y={py + 20} textAnchor="middle" fill="#fde047" fontFamily="monospace" fontWeight="900" fontSize="6">
-            PC
+          <text x={px + 16} y={py + 25} textAnchor="middle" fill="#d49a2a" fontFamily="monospace" fontWeight="900" fontSize="6.5">
+            LOFT
           </text>
         </g>
       );
@@ -137,335 +132,73 @@ function renderInteriorTile(
       return (
         <g key={key}>
           <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill={baseFloor} />
-          <rect x={px + 1} y={py + 2} width={TILE_PX - 2} height={TILE_PX - 4} rx="2" fill="#92400e" stroke="#181425" strokeWidth="1.4" />
-          <rect x={px + 4} y={py + 5} width="5" height="5" rx="1" fill="#ef4444" />
-          <rect x={px + 11} y={py + 5} width="5" height="5" rx="1" fill="#38bdf8" />
-          <rect x={px + 6} y={py + 13} width="5" height="5" rx="1" fill="#22c55e" />
-          <rect x={px + 14} y={py + 13} width="5" height="5" rx="1" fill="#facc15" />
+          <rect x={px + 2} y={py + 3} width={TILE_PX - 4} height={TILE_PX - 6} rx="2" fill="#8c5e3a" stroke={INK} strokeWidth="1.6" />
+          <rect x={px + 5} y={py + 7} width="6" height="6" rx="1" fill="#c94a29" />
+          <rect x={px + 14} y={py + 7} width="6" height="6" rx="1" fill="#1d6f8a" />
+          <rect x={px + 7} y={py + 17} width="6" height="6" rx="1" fill="#2c6e49" />
+          <rect x={px + 18} y={py + 17} width="6" height="6" rx="1" fill="#d49a2a" />
         </g>
       );
     case 'BED':
       return (
         <g key={key}>
           <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill={baseFloor} />
-          <rect x={px + 1} y={py + 2} width={TILE_PX - 2} height={TILE_PX - 4} rx="3" fill="#f43f5e" stroke="#181425" strokeWidth="1.6" />
-          <rect x={px + 3} y={py + 4} width={TILE_PX - 6} height="7" rx="2" fill="#fff" />
+          <rect x={px + 2} y={py + 2} width={TILE_PX - 4} height={TILE_PX - 4} rx="4" fill="#c94a29" stroke={INK} strokeWidth="1.8" />
+          <rect x={px + 4} y={py + 5} width={TILE_PX - 8} height="9" rx="2" fill="#fbf7ec" />
         </g>
       );
     case 'SHORKIE_COUCH':
       return (
         <g key={key}>
           <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill={baseFloor} />
-          <rect x={px + 1} y={py + 3} width={TILE_PX - 2} height={TILE_PX - 6} rx="4" fill="#60a5fa" stroke="#181425" strokeWidth="1.5" />
-          {/* Subtle blue-pink-white comfort shark plush pillow! */}
-          <rect x={px + 4} y={py + 6} width={TILE_PX - 8} height="3.5" rx="1" fill="#f9a8d4" />
-          <rect x={px + 5} y={py + 10} width={TILE_PX - 10} height="4" rx="1" fill="#ffffff" />
+          <rect x={px + 2} y={py + 4} width={TILE_PX - 4} height={TILE_PX - 8} rx="5" fill="#1d6f8a" stroke={INK} strokeWidth="1.6" />
+          <rect x={px + 6} y={py + 8} width={TILE_PX - 12} height="5" rx="2" fill="#e5b3c4" />
+          <rect x={px + 7} y={py + 14} width={TILE_PX - 14} height="5" rx="2" fill="#fbf7ec" />
         </g>
       );
     case 'CAMP_BENCH':
       return (
         <g key={key}>
           <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill={baseFloor} />
-          <rect x={px + 1} y={py + 2} width={TILE_PX - 2} height={TILE_PX - 4} rx="2" fill="#b45309" stroke="#181425" strokeWidth="1.6" />
-          <circle cx={px + 8} cy={py + 12} r="4" fill="#ef4444" stroke="#fff" strokeWidth="1" />
-          <rect x={px + 14} y={py + 7} width="6" height="10" rx="1" fill="#fde047" />
+          <rect x={px + 2} y={py + 4} width={TILE_PX - 4} height={TILE_PX - 8} rx="3" fill="#9c6639" stroke={INK} strokeWidth="1.8" />
+          <rect x={px + 6} y={py + 9} width="9" height="12" rx="1" fill="#fbf7ec" stroke={INK} strokeWidth="1.2" />
+          <rect x={px + 18} y={py + 10} width="8" height="11" rx="1" fill="#d49a2a" />
         </g>
       );
     case 'STARTER_TABLE': {
-      // Velvet-cushioned Starter Bond Collar Display Desk (ZERO red/white Pokéball spheres!)
-      const cushionCol = x <= 4 ? '#15803d' : x >= 6 ? '#0284c7' : '#dc2626';
+      // Cozy botanical rug cushions behind the 3 living starters (zero spheres, zero collars!)
+      const cushionCol = x <= 6 ? '#2c6e49' : x >= 10 ? '#1d6f8a' : '#c94a29';
       return (
         <g key={key}>
           <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill={baseFloor} />
-          <rect x={px} y={py + 3} width={TILE_PX} height={TILE_PX - 6} rx="2" fill="#92400e" stroke="#181425" strokeWidth="1.5" />
-          <rect x={px + 3} y={py + 6} width={TILE_PX - 6} height={TILE_PX - 12} rx="2" fill={cushionCol} stroke="#fde047" strokeWidth="1.2" />
+          <ellipse cx={px + 16} cy={py + 18} rx="13" ry="9" fill={cushionCol} stroke="#d49a2a" strokeWidth="2" />
         </g>
       );
     }
     case 'GYM_STAGE':
       return (
         <g key={key}>
-          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill="#fde047" stroke="#92400e" strokeWidth="1.2" />
-          <rect x={px + 4} y={py + 4} width={TILE_PX - 8} height={TILE_PX - 8} fill="#fef08a" opacity="0.7" />
+          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill="#e8be5e" stroke="#9c4221" strokeWidth="1.4" />
+          <rect x={px + 5} y={py + 5} width={TILE_PX - 10} height={TILE_PX - 10} fill="#f5e1a4" opacity="0.7" />
         </g>
       );
     case 'GYM_ACCENT':
       return (
         <g key={key}>
           <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill={baseFloor} />
-          <circle cx={px + 12} cy={py + 12} r="8" fill={wallTop} stroke="#fde047" strokeWidth="2" />
+          <circle cx={px + 16} cy={py + 16} r="10" fill={wallTop} stroke="#d49a2a" strokeWidth="2.2" />
         </g>
       );
     case 'PLANT':
       return (
         <g key={key}>
           <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill={baseFloor} />
-          <rect x={px + 7} y={py + 14} width="10" height="8" rx="1" fill="#b45309" stroke="#181425" strokeWidth="1.2" />
-          <circle cx={px + 12} cy={py + 10} r="7" fill="#22c55e" stroke="#14532d" strokeWidth="1.4" />
+          <rect x={px + 10} y={py + 19} width="12" height="10" rx="2" fill="#9c4221" stroke={INK} strokeWidth="1.4" />
+          <circle cx={px + 16} cy={py + 13} r="9" fill="#2c6e49" stroke={INK} strokeWidth="1.6" />
         </g>
       );
     default:
       return <rect key={key} x={px} y={py} width={TILE_PX} height={TILE_PX} fill={baseFloor} />;
-  }
-}
-
-function renderOverworldTile(
-  tile: TileKind,
-  x: number,
-  y: number,
-  zoneId: string,
-  biome: string,
-  switchActive: boolean,
-  wireframe: boolean
-): React.ReactNode {
-  const px = x * TILE_PX;
-  const py = y * TILE_PX;
-  const key = `${x}-${y}`;
-
-  if (wireframe) {
-    const strokeCol =
-      tile === 'TALL_GRASS'
-        ? '#22c55e'
-        : tile === 'WATER'
-        ? '#38bdf8'
-        : tile === 'BUILDING' || tile === 'WALL' || tile === 'TREE'
-        ? '#f97316'
-        : tile.startsWith('DOOR_') || tile === 'GAUNTLET_GATE'
-        ? '#facc15'
-        : '#334155';
-    return (
-      <g key={key}>
-        <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill="#060b16" stroke={strokeCol} strokeWidth="0.8" />
-        {(tile === 'BUILDING' || tile === 'WALL' || tile === 'BOULDER') && (
-          <line x1={px} y1={py} x2={px + TILE_PX} y2={py + TILE_PX} stroke={strokeCol} strokeWidth="0.6" opacity="0.65" />
-        )}
-      </g>
-    );
-  }
-
-  const [gLight, gDark, gHighlight] = getZoneGrassPalette(zoneId, biome);
-
-  // Iconic SF Castro Rainbow Crosswalk stripe in SF Twin Peaks plaza!
-  if (zoneId === 'sf_twinpeaks' && tile === 'PATH' && y === 6 && x >= 8 && x <= 11) {
-    const colors = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a855f7'];
-    return (
-      <g key={key}>
-        <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill="#334155" />
-        {colors.map((c, idx) => (
-          <rect key={c} x={px} y={py + idx * 4} width={TILE_PX} height="3.5" fill={c} opacity="0.9" />
-        ))}
-      </g>
-    );
-  }
-
-  switch (tile) {
-    case 'GRASS':
-      return (
-        <g key={key}>
-          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill={(x + y) % 2 === 0 ? gLight : gDark} />
-          {(x * 7 + y * 3) % 5 === 0 && (
-            <path d={`M${px + 5},${py + 16} l2,-4 l2,4 M${px + 15},${py + 10} l2,-3 l2,3`} stroke={gHighlight} strokeWidth="1.2" fill="none" opacity="0.55" />
-          )}
-        </g>
-      );
-    case 'TALL_GRASS':
-      return (
-        <g key={key}>
-          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill="#14532d" />
-          <path
-            d={`M${px + 4},${py + 21} Q${px + 6},${py + 8} ${px + 3},${py + 4} M${px + 10},${py + 21} Q${px + 13},${py + 6} ${px + 11},${py + 3} M${px + 16},${py + 21} Q${px + 19},${py + 8} ${px + 20},${py + 5}`}
-            stroke="#4ade80"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            fill="none"
-          />
-          <path
-            d={`M${px + 7},${py + 21} L${px + 8},${py + 9} M${px + 14},${py + 21} L${px + 15},${py + 8}`}
-            stroke="#bbf7d0"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-          />
-        </g>
-      );
-    case 'PATH':
-      return (
-        <g key={key}>
-          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill={biome === 'CITY' ? '#cbd5e1' : '#e5d4b1'} />
-          <rect x={px + 3} y={py + 5} width="4" height="2.5" rx="1" fill={biome === 'CITY' ? '#94a3b8' : '#c9b389'} opacity="0.7" />
-          <rect x={px + 14} y={py + 15} width="5" height="2.5" rx="1" fill={biome === 'CITY' ? '#94a3b8' : '#c9b389'} opacity="0.6" />
-        </g>
-      );
-    case 'SAND':
-      return (
-        <g key={key}>
-          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill="#fde68a" />
-          <circle cx={px + 6} cy={py + 8} r="1.2" fill="#d97706" opacity="0.45" />
-          <circle cx={px + 17} cy={py + 16} r="1.3" fill="#d97706" opacity="0.45" />
-        </g>
-      );
-    case 'WATER':
-      return (
-        <g key={key}>
-          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill="#0284c7" />
-          <path d={`M${px + 2},${py + 8} Q${px + 7},${py + 5} ${px + 12},${py + 8} T${px + 22},${py + 8}`} stroke="#bae6fd" strokeWidth="1.6" fill="none" opacity="0.75">
-            <animateTransform attributeName="transform" type="translate" values="-2 0; 2 0; -2 0" dur="2.1s" repeatCount="indefinite" />
-          </path>
-          <path d={`M${px + 4},${py + 17} Q${px + 10},${py + 14} ${px + 16},${py + 17}`} stroke="#e0f2fe" strokeWidth="1.2" fill="none" opacity="0.55" />
-        </g>
-      );
-    case 'BRIDGE':
-      return (
-        <g key={key}>
-          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill="#b45309" />
-          <rect x={px} y={py} width={TILE_PX} height="4" fill="#ea580c" />
-          <rect x={px} y={py + TILE_PX - 4} width={TILE_PX} height="4" fill="#ea580c" />
-          <line x1={px + 6} y1={py + 4} x2={px + 6} y2={py + TILE_PX - 4} stroke="#78350f" strokeWidth="1.5" />
-          <line x1={px + 18} y1={py + 4} x2={px + 18} y2={py + TILE_PX - 4} stroke="#78350f" strokeWidth="1.5" />
-        </g>
-      );
-    case 'TREE':
-      return (
-        <g key={key}>
-          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill={gDark} />
-          <rect x={px + 10} y={py + 16} width="4" height="7" fill="#78350f" />
-          <polygon points={`${px + 12},${py + 2} ${px + 22},${py + 13} ${px + 2},${py + 13}`} fill="#16a34a" stroke="#052e16" strokeWidth="1.2" />
-          <polygon points={`${px + 12},${py + 7} ${px + 21},${py + 18} ${px + 3},${py + 18}`} fill="#15803d" stroke="#052e16" strokeWidth="1.2" />
-        </g>
-      );
-    case 'WALL':
-      return (
-        <g key={key}>
-          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill="#57534e" stroke="#292524" strokeWidth="1" />
-          <line x1={px} y1={py + 12} x2={px + TILE_PX} y2={py + 12} stroke="#292524" strokeWidth="1.2" />
-          <line x1={px + 12} y1={py} x2={px + 12} y2={py + 12} stroke="#292524" strokeWidth="1.2" />
-        </g>
-      );
-    case 'BUILDING':
-      return (
-        <g key={key}>
-          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill="#f8f3e3" stroke="#181425" strokeWidth="1" />
-          <rect x={px} y={py} width={TILE_PX} height="8" fill={zoneId === 'pacifica_cove' ? '#0284c7' : zoneId === 'oakland_merritt' ? '#d97706' : '#dc2626'} />
-          <rect x={px + 4} y={py + 11} width="6" height="7" rx="1" fill="#38bdf8" stroke="#181425" strokeWidth="0.9" />
-          <rect x={px + 14} y={py + 11} width="6" height="7" rx="1" fill="#fde047" stroke="#181425" strokeWidth="0.9" />
-        </g>
-      );
-    case 'DOOR_HEAL':
-    case 'DOOR_MART':
-    case 'DOOR_GYM':
-    case 'DOOR_LAB':
-    case 'DOOR_SPECIAL':
-    case 'GAUNTLET_GATE': {
-      const accent =
-        tile === 'DOOR_HEAL'
-          ? '#f43f5e'
-          : tile === 'DOOR_MART'
-          ? '#0284c7'
-          : tile === 'DOOR_GYM'
-          ? '#d97706'
-          : tile === 'GAUNTLET_GATE'
-          ? '#be123c'
-          : '#7c3aed';
-      const label =
-        tile === 'DOOR_HEAL'
-          ? 'CARE'
-          : tile === 'DOOR_MART'
-          ? 'MART'
-          : tile === 'DOOR_GYM'
-          ? 'GYM'
-          : tile === 'GAUNTLET_GATE'
-          ? 'APEX'
-          : tile === 'DOOR_LAB'
-          ? 'LAB'
-          : 'OPEN';
-      return (
-        <g key={key}>
-          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill="#f8f3e3" />
-          <rect x={px + 2} y={py + 2} width={TILE_PX - 4} height={TILE_PX - 2} rx="3" fill="#181425" stroke={accent} strokeWidth="2" />
-          <text x={px + 12} y={py + 16} textAnchor="middle" fill="#fde047" fontFamily="monospace" fontWeight="900" fontSize="6.5">
-            {label}
-          </text>
-        </g>
-      );
-    }
-    case 'WARP_PAD':
-      return (
-        <g key={key}>
-          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill="#1e1b4b" />
-          <circle cx={px + 12} cy={py + 12} r="8" fill="none" stroke="#38bdf8" strokeWidth="2" strokeDasharray="4 2">
-            <animateTransform attributeName="transform" type="rotate" from={`0 ${px + 12} ${py + 12}`} to={`360 ${px + 12} ${py + 12}`} dur="3s" repeatCount="indefinite" />
-          </circle>
-          <circle cx={px + 12} cy={py + 12} r="3.5" fill="#f472b6" />
-        </g>
-      );
-    case 'WARP_EXIT':
-      return (
-        <g key={key}>
-          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill="#e5d4b1" />
-          <rect x={px + 4} y={py + 4} width={TILE_PX - 8} height={TILE_PX - 8} rx="3" fill="#f59e0b" opacity="0.85">
-            <animate attributeName="opacity" values="0.5;1;0.5" dur="1.4s" repeatCount="indefinite" />
-          </rect>
-        </g>
-      );
-    case 'BOULDER':
-      return (
-        <g key={key}>
-          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill="#57534e" />
-          <polygon points={`${px + 6},${py + 4} ${px + 18},${py + 4} ${px + 21},${py + 14} ${px + 16},${py + 21} ${px + 6},${py + 20} ${px + 3},${py + 11}`} fill="#a8a29e" stroke="#1c1917" strokeWidth="1.6" />
-        </g>
-      );
-    case 'CUT_VINE':
-      return (
-        <g key={key}>
-          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill={gDark} />
-          <path d={`M${px + 3},${py + 20} C${px + 8},${py + 4} ${px + 16},${py + 20} ${px + 21},${py + 4}`} stroke="#a3e635" strokeWidth="3" fill="none" strokeLinecap="round" />
-          <circle cx={px + 9} cy={py + 10} r="2.2" fill="#f472b6" />
-        </g>
-      );
-    case 'SWITCH_PLATE':
-      return (
-        <g key={key}>
-          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill="#334155" />
-          <rect x={px + 4} y={py + 4} width={TILE_PX - 8} height={TILE_PX - 8} rx="3" fill={switchActive ? '#22c55e' : '#eab308'} stroke="#0f172a" strokeWidth="1.5" />
-        </g>
-      );
-    case 'SWITCH_DOOR':
-      return (
-        <g key={key}>
-          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill="#7f1d1d" />
-          <line x1={px + 3} y1={py + 3} x2={px + 21} y2={py + 21} stroke="#f87171" strokeWidth="2.4" />
-          <line x1={px + 21} y1={py + 3} x2={px + 3} y2={py + 21} stroke="#f87171" strokeWidth="2.4" />
-        </g>
-      );
-    case 'LEDGE_DOWN':
-      return (
-        <g key={key}>
-          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill={gLight} />
-          <rect x={px} y={py + 16} width={TILE_PX} height="8" fill="#78350f" />
-          <polygon points={`${px + 12},${py + 15} ${px + 7},${py + 9} ${px + 17},${py + 9}`} fill="#fde047" />
-        </g>
-      );
-    case 'STAIRS_UP':
-    case 'STAIRS_DOWN':
-      return (
-        <g key={key}>
-          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill="#1e293b" />
-          <rect x={px + 3} y={py + 4} width="18" height="4" fill="#38bdf8" />
-          <rect x={px + 5} y={py + 10} width="14" height="4" fill="#0284c7" />
-          <rect x={px + 7} y={py + 16} width="10" height="4" fill="#0369a1" />
-        </g>
-      );
-    case 'FLOOR_CAVE':
-      return <rect key={key} x={px} y={py} width={TILE_PX} height={TILE_PX} fill={(x + y) % 2 === 0 ? '#57534e' : '#4b4743'} />;
-    case 'DARK_FLOOR':
-      return <rect key={key} x={px} y={py} width={TILE_PX} height={TILE_PX} fill="#1c1917" />;
-    case 'FLOOR_TECH':
-    default:
-      return (
-        <g key={key}>
-          <rect x={px} y={py} width={TILE_PX} height={TILE_PX} fill="#1e293b" stroke="#334155" strokeWidth="0.7" />
-          <circle cx={px + 12} cy={py + 12} r="1.4" fill="#38bdf8" opacity="0.45" />
-        </g>
-      );
   }
 }
 
@@ -484,10 +217,19 @@ export const SfBayOverworldCanvas: React.FC<SfBayOverworldCanvasProps> = ({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const [isWalking, setIsWalking] = useState(false);
+  const [isWide, setIsWide] = useState(
+    typeof window !== 'undefined' ? window.innerWidth >= 900 : true
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsWide(window.innerWidth >= 900);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     setIsWalking(true);
-    const t = window.setTimeout(() => setIsWalking(false), 280);
+    const t = window.setTimeout(() => setIsWalking(false), 260);
     return () => window.clearTimeout(t);
   }, [state.stepsTaken, state.activeInterior?.playerX, state.activeInterior?.playerY]);
 
@@ -510,21 +252,47 @@ export const SfBayOverworldCanvas: React.FC<SfBayOverworldCanvasProps> = ({
 
   if (!zone) return null;
 
-  const gridW = interiorLayout ? interiorLayout.width : 20;
-  const gridH = interiorLayout ? interiorLayout.height : 14;
-  const viewW = gridW * TILE_PX;
-  const viewH = gridH * TILE_PX;
+  const fullW = interiorLayout ? interiorLayout.width : zone.width;
+  const fullH = interiorLayout ? interiorLayout.height : zone.height;
+  const playerX = interior ? interior.playerX : state.playerX;
+  const playerY = interior ? interior.playerY : state.playerY;
+  const playerAngle = dirToAngle(interior ? interior.facing : state.facing);
+
+  // Smooth clamped scrolling camera window!
+  const viewCols = interiorLayout ? interiorLayout.width : Math.min(fullW, isWide ? 22 : 15);
+  const viewRows = interiorLayout ? interiorLayout.height : Math.min(fullH, isWide ? 14 : 10);
+  const camX = interiorLayout
+    ? 0
+    : Math.max(0, Math.min(fullW - viewCols, playerX - Math.floor(viewCols / 2)));
+  const camY = interiorLayout
+    ? 0
+    : Math.max(0, Math.min(fullH - viewRows, playerY - Math.floor(viewRows / 2)));
+
+  const viewW = viewCols * TILE_PX;
+  const viewH = viewRows * TILE_PX;
+
+  const activeQuestNpcIds = new Set(
+    (state.activeQuests ?? [])
+      .filter((q) => q.status === 'ACTIVE' || q.status === 'READY_TO_CLAIM')
+      .map((q) => (q.status === 'READY_TO_CLAIM' ? q.giverNpcId : q.targetNpcId))
+      .filter(Boolean) as string[]
+  );
 
   const handleClickMap = (e: React.MouseEvent<HTMLDivElement>) => {
     const el = containerRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    const tx = Math.max(0, Math.min(gridW - 1, Math.floor(((e.clientX - rect.left) / rect.width) * gridW)));
-    const ty = Math.max(0, Math.min(gridH - 1, Math.floor(((e.clientY - rect.top) / rect.height) * gridH)));
+    const tx = Math.max(
+      0,
+      Math.min(fullW - 1, camX + Math.floor(((e.clientX - rect.left) / rect.width) * viewCols))
+    );
+    const ty = Math.max(
+      0,
+      Math.min(fullH - 1, camY + Math.floor(((e.clientY - rect.top) / rect.height) * viewRows))
+    );
     onTapTile(tx, ty);
   };
 
-  // Mobile swipe / thumb-drag steering anywhere on the viewport!
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     const t = e.touches[0];
     if (t) touchStartRef.current = { x: t.clientX, y: t.clientY };
@@ -543,119 +311,118 @@ export const SfBayOverworldCanvas: React.FC<SfBayOverworldCanvasProps> = ({
     }
   };
 
-  const playerX = interior ? interior.playerX : state.playerX;
-  const playerY = interior ? interior.playerY : state.playerY;
-  const playerAngle = dirToAngle(interior ? interior.facing : state.facing);
+  const inView = (x: number, y: number) =>
+    x >= camX - 1 && x <= camX + viewCols && y >= camY - 1 && y <= camY + viewRows;
 
   return (
-    <div className="space-y-1.5">
-      {/* Compact Illustrated Location / Interior Header Banner */}
+    <div className="space-y-2">
       {interior && interiorLayout ? (
-        <div className="rpg-parchment rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
+        <div className="rpg-parchment rounded-lg px-3 py-1.5 flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <div className="text-xs font-black truncate">{interior.buildingName}</div>
-            <div className="text-[10px] font-bold text-stone-700 truncate">{interiorLayout.subtitle}</div>
+            <div className="text-xs font-black text-[#1d211f] truncate">{interior.buildingName}</div>
+            <div className="text-[11px] font-semibold text-[#545047] truncate">{interiorLayout.subtitle}</div>
           </div>
           <button
             type="button"
             onClick={onExitInterior}
-            className="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white font-black text-[10px] border-2 border-[#181425] flex items-center gap-1 shrink-0"
+            className="px-2.5 py-1 rounded bg-[#c94a29] hover:bg-[#b53f21] text-[#fbf7ec] font-black text-[10px] border-2 border-[#1d211f] flex items-center gap-1 shrink-0"
           >
             <DoorOpen className="w-3.5 h-3.5" /> EXIT
           </button>
         </div>
       ) : (
-        <div className="relative rounded-lg overflow-hidden gb-bezel h-10">
+        <div className="relative rounded-lg overflow-hidden gb-bezel h-12">
           <QwenSvgView locationId={zone.id} className="w-full h-full" />
-          <div className="absolute right-1.5 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded bg-[#181425]/85 border border-amber-300/60 text-[9px] font-bold text-amber-200 pointer-events-none">
-            Tap anywhere to walk • Tap doors to enter
+          <div className="absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-0.5 rounded bg-[#232826]/90 border border-[#d49a2a] text-[10px] font-bold text-[#f5efe0] pointer-events-none">
+            {zone.width}x{zone.height} map · Tap to walk
           </div>
         </div>
       )}
 
-      {/* Full-Bleed Pure SVG Interactive World / Interior Viewport */}
       <div
         ref={containerRef}
         onClick={handleClickMap}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         role="img"
-        aria-label={interior ? `${interior.buildingName} Interior` : 'San Francisco Bay Area 8-bit Overworld'}
+        aria-label={interior ? `${interior.buildingName} Interior` : 'San Francisco Bay Area Overworld'}
         className={`relative w-full ${
-          interior ? 'aspect-[12/10]' : 'aspect-[20/14]'
-        } rounded-lg gb-bezel overflow-hidden cursor-pointer select-none`}
+          interior ? 'aspect-[18/14]' : isWide ? 'aspect-[22/14]' : 'aspect-[15/10]'
+        } rounded-lg gb-bezel overflow-hidden cursor-pointer select-none bg-[#232826]`}
       >
-        {/* Base Pure SVG Tilemap */}
-        <svg viewBox={`0 0 ${viewW} ${viewH}`} className="w-full h-full block">
+        <svg viewBox={`${camX * TILE_PX} ${camY * TILE_PX} ${viewW} ${viewH}`} className="w-full h-full block">
           {interiorLayout
             ? interiorLayout.tiles.map((row, y) =>
                 row.map((tile, x) =>
                   renderInteriorTile(tile, x, y, interiorLayout.floorTheme, wireframe)
                 )
               )
-            : zone.tiles.map((row, y) =>
-                row.map((rawTile, x) => {
+            : zone.tiles.map((row, y) => {
+                if (y < camY - 1 || y > camY + viewRows) return null;
+                return row.map((rawTile, x) => {
+                  if (x < camX - 1 || x > camX + viewCols) return null;
                   let tile = rawTile;
                   const key = `${zone.id}:${x}:${y}`;
                   if (tile === 'CUT_VINE' && state.cutVines.includes(key)) tile = 'PATH';
                   if (tile === 'BOULDER' && state.pushedBoulders[key]) tile = 'FLOOR_CAVE';
                   if (tile === 'SWITCH_DOOR' && state.switchStates[zone.id]) tile = 'PATH';
-                  return renderOverworldTile(
+                  return renderOverworldTileArt(
                     tile,
                     x,
                     y,
+                    zone.tiles,
                     zone.id,
                     zone.biome,
                     Boolean(state.switchStates[zone.id]),
                     wireframe
                   );
-                })
-              )}
+                });
+              })}
 
-          {/* Dynamically pushed boulders */}
+          {/* Pushed boulders */}
           {!interiorLayout &&
             Object.entries(state.pushedBoulders).map(([bKey, pos]) => {
-              if (!bKey.startsWith(`${zone.id}:`)) return null;
-              return renderOverworldTile('BOULDER', pos.x, pos.y, zone.id, zone.biome, false, wireframe);
-            })}
-
-          {/* Crisp Classic Cartridge Building Signboards */}
-          {!interiorLayout &&
-            zone.buildings.map((b) => {
-              const bx = b.x * TILE_PX;
-              const by = b.y * TILE_PX;
-              const bw = b.width * TILE_PX;
-              return (
-                <g key={`${b.name}-${b.x}-${b.y}`}>
-                  <rect x={bx + 2} y={by + 1} width={bw - 4} height="12" rx="2" fill="#f8f3e3" stroke="#181425" strokeWidth="1.2" />
-                  <text x={bx + bw / 2} y={by + 9.5} textAnchor="middle" fill="#181425" fontFamily="monospace" fontWeight="900" fontSize="6.8">
-                    {b.name.slice(0, 15)}
-                  </text>
-                </g>
+              if (!bKey.startsWith(`${zone.id}:`) || !inView(pos.x, pos.y)) return null;
+              return renderOverworldTileArt(
+                'BOULDER',
+                pos.x,
+                pos.y,
+                zone.tiles,
+                zone.id,
+                zone.biome,
+                false,
+                wireframe
               );
             })}
 
-          {/* Tap-to-Walk Destination Ripple */}
+          {/* SF Bay Landmarks & Props */}
+          {!interiorLayout &&
+            (zone.props ?? []).map((p) => (inView(p.x, p.y) ? renderZoneProp(p, wireframe) : null))}
+
+          {/* Whole-Building Architectural Facades with Non-Truncated Signage */}
+          {!interiorLayout && zone.buildings.map((b) => renderBuildingFacade(b, wireframe))}
+
+          {/* Tap-to-Walk Ripple */}
           {tapTarget && (
             <circle
-              cx={tapTarget.x * TILE_PX + 12}
-              cy={tapTarget.y * TILE_PX + 12}
-              r="8"
+              cx={tapTarget.x * TILE_PX + 16}
+              cy={tapTarget.y * TILE_PX + 16}
+              r="10"
               fill="none"
-              stroke="#fde047"
-              strokeWidth="2.2"
+              stroke="#d49a2a"
+              strokeWidth="2.6"
             >
-              <animate attributeName="r" values="5;10;5" dur="0.7s" repeatCount="indefinite" />
+              <animate attributeName="r" values="6;14;6" dur="0.7s" repeatCount="indefinite" />
             </circle>
           )}
 
-          {/* Active Mesh Quest Rift Portal */}
+          {/* Active Mesh Quest Portal */}
           {!interiorLayout && hasActiveConvergenceEvent && (
             <g>
-              <circle cx={10 * TILE_PX} cy={6.5 * TILE_PX} r="18" fill="none" stroke="#f43f5e" strokeWidth="3">
-                <animate attributeName="r" values="12;22;12" dur="1.3s" repeatCount="indefinite" />
+              <circle cx={Math.floor(zone.width / 2) * TILE_PX} cy={Math.floor(zone.height / 2) * TILE_PX} r="22" fill="none" stroke="#c94a29" strokeWidth="3.5">
+                <animate attributeName="r" values="14;28;14" dur="1.3s" repeatCount="indefinite" />
               </circle>
-              <circle cx={10 * TILE_PX} cy={6.5 * TILE_PX} r="10" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" strokeWidth="2" />
+              <circle cx={Math.floor(zone.width / 2) * TILE_PX} cy={Math.floor(zone.height / 2) * TILE_PX} r="13" fill="rgba(29,111,138,0.28)" stroke="#d49a2a" strokeWidth="2.2" />
             </g>
           )}
 
@@ -665,24 +432,24 @@ export const SfBayOverworldCanvas: React.FC<SfBayOverworldCanvasProps> = ({
               <defs>
                 <radialGradient
                   id="dark-tunnel-mask"
-                  cx={(playerX * TILE_PX + 12) / viewW}
-                  cy={(playerY * TILE_PX + 12) / viewH}
-                  r="0.22"
+                  cx={(playerX * TILE_PX + 16 - camX * TILE_PX) / viewW}
+                  cy={(playerY * TILE_PX + 16 - camY * TILE_PX) / viewH}
+                  r="0.25"
                 >
-                  <stop offset="0%" stopColor="#020617" stopOpacity="0" />
-                  <stop offset="100%" stopColor="#020617" stopOpacity="0.95" />
+                  <stop offset="0%" stopColor="#232826" stopOpacity="0" />
+                  <stop offset="100%" stopColor="#232826" stopOpacity="0.94" />
                 </radialGradient>
               </defs>
-              <rect width={viewW} height={viewH} fill="url(#dark-tunnel-mask)" />
+              <rect x={camX * TILE_PX} y={camY * TILE_PX} width={viewW} height={viewH} fill="url(#dark-tunnel-mask)" />
             </>
           )}
         </svg>
 
-        {/* Entity Layer: 100% Pure Articulated 4-Angle SVG Actors */}
+        {/* Entity Overlay aligned with Camera Offset */}
         <div className="absolute inset-0 pointer-events-none">
           {interiorLayout
             ? interiorLayout.actors.map((act) => {
-                if (act.role === 'STARTER_COLLAR') {
+                if (act.role === 'STARTER_PAL') {
                   const starterSpId = act.id.includes('sprout') ? 1 : act.id.includes('splash') ? 7 : 4;
                   const alreadyPickedThis = state.storyFlags.includes(`STARTER_${starterSpId}`);
                   const needsChoice = !state.starterChosen || state.party.length === 0;
@@ -694,28 +461,31 @@ export const SfBayOverworldCanvas: React.FC<SfBayOverworldCanvasProps> = ({
                         onInteractInteriorActor(act.id);
                       }}
                       style={{
-                        left: `${(act.x / gridW) * 100}%`,
-                        top: `${(act.y / gridH) * 100}%`,
-                        width: `${(1 / gridW) * 100}%`,
-                        height: `${(1 / gridH) * 100}%`,
+                        left: `${((act.x - camX) / viewCols) * 100}%`,
+                        top: `${((act.y - camY) / viewRows) * 100}%`,
+                        width: `${(1 / viewCols) * 100}%`,
+                        height: `${(1 / viewRows) * 100}%`,
                       }}
-                      className="absolute pointer-events-auto cursor-pointer flex items-center justify-center"
-                      title={`Inspect ${act.name}`}
+                      className="absolute pointer-events-auto cursor-pointer flex items-center justify-center z-10"
+                      title={`Say hi to ${act.name}`}
                     >
-                      {needsChoice && act.x === 5 && (
-                        <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-amber-300 border-2 border-[#181425] rounded-full px-2 py-0.5 text-[7.5px] font-black text-[#181425] shadow-md animate-bounce z-10">
-                          TAP A STARTER COLLAR!
+                      {needsChoice && starterSpId === 4 && (
+                        <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#d49a2a] border-2 border-[#1d211f] rounded-full px-2 py-0.5 text-[8px] font-black text-[#1d211f] shadow">
+                          TAP A STARTER PAL
                         </div>
                       )}
                       {!alreadyPickedThis ? (
-                        <div className={`w-[105%] h-[105%] flex items-center justify-center ${needsChoice ? 'animate-pulse' : 'opacity-80'}`}>
-                          <QwenSvgView
-                            itemId={starterSpId === 1 ? 'primal_net' : starterSpId === 7 ? 'great_pod' : 'capture_pod'}
-                            className="w-full h-full drop-shadow-[0_2px_4px_rgba(250,204,21,0.85)]"
-                          />
-                        </div>
+                        <QwenSvgView
+                          speciesId={starterSpId}
+                          angle="front"
+                          wireframe={wireframe}
+                          animState={needsChoice ? 'walk' : 'idle'}
+                          className="w-[155%] h-[155%] drop-shadow-[0_2px_4px_rgba(29,33,31,0.55)]"
+                        />
                       ) : (
-                        <div className="text-[7px] font-black text-amber-200 bg-[#181425]/80 px-1 rounded">YOURS</div>
+                        <div className="text-[7px] font-black text-[#fbf7ec] bg-[#2c6e49] px-1.5 py-0.5 rounded border border-[#1d211f]">
+                          JOINED
+                        </div>
                       )}
                     </div>
                   );
@@ -729,24 +499,24 @@ export const SfBayOverworldCanvas: React.FC<SfBayOverworldCanvasProps> = ({
                       onInteractInteriorActor(act.id);
                     }}
                     style={{
-                      left: `${(act.x / gridW) * 100}%`,
-                      top: `${(act.y / gridH) * 100}%`,
-                      width: `${(1 / gridW) * 100}%`,
-                      height: `${(1 / gridH) * 100}%`,
+                      left: `${((act.x - camX) / viewCols) * 100}%`,
+                      top: `${((act.y - camY) / viewRows) * 100}%`,
+                      width: `${(1 / viewCols) * 100}%`,
+                      height: `${(1 / viewRows) * 100}%`,
                     }}
                     className="absolute pointer-events-auto cursor-pointer flex items-center justify-center"
                   >
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#f8f3e3] border border-[#181425] rounded px-1 text-[7.5px] font-black text-[#181425] leading-tight shadow">
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#fbf7ec] border border-[#1d211f] rounded px-1 text-[7.5px] font-black text-[#1d211f] leading-tight shadow">
                       {act.name.split(' ')[0]}
                     </div>
                     {act.role === 'SHORKIE_PLUSH' ? (
-                      <QwenSvgView speciesId={130} angle="front" wireframe={wireframe} className="w-[120%] h-[120%]" />
+                      <QwenSvgView speciesId={130} angle="front" wireframe={wireframe} className="w-[130%] h-[130%]" />
                     ) : (
                       <QwenSvgView
                         actorId={act.spriteSheetId}
                         angle={dirToAngle(act.facing)}
                         wireframe={wireframe}
-                        className="w-[125%] h-[125%]"
+                        className="w-[130%] h-[130%]"
                       />
                     )}
                   </div>
@@ -754,109 +524,124 @@ export const SfBayOverworldCanvas: React.FC<SfBayOverworldCanvasProps> = ({
               })
             : (
               <>
-                {/* VISIBLE ROAMING WILD FURRIES (Guaranteed catchable wild encounters!) */}
-                {roamingWilds.map((wild) => (
-                  <div
-                    key={wild.id}
-                    onClick={(ev) => {
-                      ev.stopPropagation();
-                      if (onEncounterWild) onEncounterWild(wild);
-                      else onTapTile(wild.x, wild.y);
-                    }}
-                    style={{
-                      left: `${(wild.x / gridW) * 100}%`,
-                      top: `${(wild.y / gridH) * 100}%`,
-                      width: `${(1 / gridW) * 100}%`,
-                      height: `${(1 / gridH) * 100}%`,
-                    }}
-                    className="absolute pointer-events-auto cursor-pointer flex items-center justify-center z-10"
-                    title={`Tap to encounter Wild Furry (Lv.${wild.level})`}
-                  >
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-emerald-600 border border-white rounded px-1 text-[6.5px] font-black text-white leading-tight shadow">
-                      WILD Lv{wild.level}
-                    </div>
-                    <QwenSvgView
-                      speciesId={wild.speciesId}
-                      angle="front"
-                      wireframe={wireframe}
-                      animState="walk"
-                      className="w-[140%] h-[140%] drop-shadow-[0_2px_3px_rgba(0,0,0,0.7)]"
-                    />
-                  </div>
-                ))}
-
-                {npcs.map((npc) => (
-                  <div
-                    key={npc.id}
-                    onClick={(ev) => {
-                      ev.stopPropagation();
-                      onSelectNpc(npc.id);
-                    }}
-                    style={{
-                      left: `${(npc.x / gridW) * 100}%`,
-                      top: `${(npc.y / gridH) * 100}%`,
-                      width: `${(1 / gridW) * 100}%`,
-                      height: `${(1 / gridH) * 100}%`,
-                    }}
-                    className="absolute pointer-events-auto cursor-pointer flex items-center justify-center"
-                    title={`Talk to ${npc.name}`}
-                  >
-                    {(npc.isUnique || npc.role !== 'CITIZEN') && (
-                      <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#f8f3e3] border border-[#181425] rounded px-1 text-[6.8px] font-black text-[#181425] leading-tight">
-                        {npc.name.split(' ')[0]}
-                      </div>
-                    )}
-                    <QwenSvgView
-                      actorId={npc.spriteSheetId}
-                      angle={dirToAngle(npc.facing)}
-                      wireframe={wireframe}
-                      animState="idle"
-                      className="w-[125%] h-[125%]"
-                    />
-                  </div>
-                ))}
-
-                {trainers.map((tr) => {
-                  const defeated = state.defeatedTrainers.includes(tr.id);
-                  return (
+                {roamingWilds
+                  .filter((w) => inView(w.x, w.y))
+                  .map((wild) => (
                     <div
-                      key={tr.id}
-                      style={{
-                        left: `${(tr.x / gridW) * 100}%`,
-                        top: `${(tr.y / gridH) * 100}%`,
-                        width: `${(1 / gridW) * 100}%`,
-                        height: `${(1 / gridH) * 100}%`,
+                      key={wild.id}
+                      onClick={(ev) => {
+                        ev.stopPropagation();
+                        if (onEncounterWild) onEncounterWild(wild);
+                        else onTapTile(wild.x, wild.y);
                       }}
-                      className="absolute flex items-center justify-center"
+                      style={{
+                        left: `${((wild.x - camX) / viewCols) * 100}%`,
+                        top: `${((wild.y - camY) / viewRows) * 100}%`,
+                        width: `${(1 / viewCols) * 100}%`,
+                        height: `${(1 / viewRows) * 100}%`,
+                      }}
+                      className="absolute pointer-events-auto cursor-pointer flex items-center justify-center z-10"
+                      title={`Vibe-check Wild Furry (Lv.${wild.level})`}
                     >
-                      {!defeated && (
-                        <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap px-1 rounded bg-rose-600 border border-white text-[6px] font-black text-white flex items-center justify-center shadow">
-                          ⚔️ DUEL
-                        </span>
-                      )}
+                      <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#2c6e49] border border-[#fbf7ec] rounded px-1 text-[7px] font-black text-[#fbf7ec] leading-tight shadow">
+                        Lv.{wild.level}
+                      </div>
                       <QwenSvgView
-                        actorId={tr.spriteSheetId}
-                        angle={dirToAngle(tr.facing)}
+                        speciesId={wild.speciesId}
+                        angle="front"
                         wireframe={wireframe}
-                        animState="idle"
-                        className="w-[125%] h-[125%]"
+                        animState="walk"
+                        className="w-[145%] h-[145%] drop-shadow-[0_2px_3px_rgba(29,33,31,0.5)]"
                       />
                     </div>
-                  );
-                })}
+                  ))}
+
+                {npcs
+                  .filter((n) => inView(n.x, n.y))
+                  .map((npc) => {
+                    const hasQuest = activeQuestNpcIds.has(npc.id);
+                    return (
+                      <div
+                        key={npc.id}
+                        onClick={(ev) => {
+                          ev.stopPropagation();
+                          onSelectNpc(npc.id);
+                        }}
+                        style={{
+                          left: `${((npc.x - camX) / viewCols) * 100}%`,
+                          top: `${((npc.y - camY) / viewRows) * 100}%`,
+                          width: `${(1 / viewCols) * 100}%`,
+                          height: `${(1 / viewRows) * 100}%`,
+                        }}
+                        className="absolute pointer-events-auto cursor-pointer flex items-center justify-center"
+                        title={`Talk to ${npc.name}`}
+                      >
+                        {(npc.isUnique || npc.role !== 'CITIZEN' || hasQuest) && (
+                          <div
+                            className={`absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap border border-[#1d211f] rounded px-1 text-[7px] font-black leading-tight ${
+                              hasQuest
+                                ? 'bg-[#d49a2a] text-[#1d211f]'
+                                : 'bg-[#fbf7ec] text-[#1d211f]'
+                            }`}
+                          >
+                            {hasQuest ? '! ' : ''}
+                            {npc.name.split(' ')[0]}
+                          </div>
+                        )}
+                        <QwenSvgView
+                          actorId={npc.spriteSheetId}
+                          angle={dirToAngle(npc.facing)}
+                          wireframe={wireframe}
+                          animState="idle"
+                          className="w-[130%] h-[130%]"
+                        />
+                      </div>
+                    );
+                  })}
+
+                {trainers
+                  .filter((tr) => inView(tr.x, tr.y))
+                  .map((tr) => {
+                    const defeated = state.defeatedTrainers.includes(tr.id);
+                    return (
+                      <div
+                        key={tr.id}
+                        style={{
+                          left: `${((tr.x - camX) / viewCols) * 100}%`,
+                          top: `${((tr.y - camY) / viewRows) * 100}%`,
+                          width: `${(1 / viewCols) * 100}%`,
+                          height: `${(1 / viewRows) * 100}%`,
+                        }}
+                        className="absolute flex items-center justify-center"
+                      >
+                        {!defeated && (
+                          <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-1 rounded bg-[#c94a29] border border-[#fbf7ec] text-[6.8px] font-black text-[#fbf7ec] shadow">
+                            SPAR
+                          </span>
+                        )}
+                        <QwenSvgView
+                          actorId={tr.spriteSheetId}
+                          angle={dirToAngle(tr.facing)}
+                          wireframe={wireframe}
+                          animState="idle"
+                          className="w-[130%] h-[130%]"
+                        />
+                      </div>
+                    );
+                  })}
               </>
             )}
 
-          {/* Player Articulated 4-Angle SVG Actor */}
+          {/* Player Actor */}
           <div
             style={{
-              left: `${(playerX / gridW) * 100}%`,
-              top: `${(playerY / gridH) * 100}%`,
-              width: `${(1 / gridW) * 100}%`,
-              height: `${(1 / gridH) * 100}%`,
+              left: `${((playerX - camX) / viewCols) * 100}%`,
+              top: `${((playerY - camY) / viewRows) * 100}%`,
+              width: `${(1 / viewCols) * 100}%`,
+              height: `${(1 / viewRows) * 100}%`,
             }}
-            className={`absolute flex items-center justify-center transition-all duration-110 ${
-              state.usingBike && !interior ? 'ring-2 ring-amber-400 rounded-md' : ''
+            className={`absolute flex items-center justify-center transition-all duration-100 ${
+              state.usingBike && !interior ? 'ring-2 ring-[#d49a2a] rounded-md' : ''
             }`}
           >
             <QwenSvgView
@@ -864,15 +649,15 @@ export const SfBayOverworldCanvas: React.FC<SfBayOverworldCanvasProps> = ({
               angle={playerAngle}
               wireframe={wireframe}
               animState={isWalking ? 'walk' : 'idle'}
-              className="w-[132%] h-[132%] drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]"
+              className="w-[138%] h-[138%] drop-shadow-[0_2px_4px_rgba(29,33,31,0.65)]"
             />
           </div>
         </div>
 
         {/* Live Mesh Quest Corner Badge */}
         {!interior && hasActiveConvergenceEvent && (
-          <div className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded bg-rose-600 border-2 border-amber-300 text-[9px] font-black text-white flex items-center gap-1 pointer-events-none shadow">
-            <Sparkles className="w-3 h-3" /> MESH QUEST
+          <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-[#c94a29] border-2 border-[#d49a2a] text-[9.5px] font-black text-[#fbf7ec] flex items-center gap-1 pointer-events-none shadow">
+            <Radio className="w-3 h-3" /> MESH QUEST
           </div>
         )}
       </div>

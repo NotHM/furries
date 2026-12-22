@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
+:root {
+  --bay-charcoal: #232826;
+  --bay-ink: #1d211f;
+  --bay-cream: #f5efe0;
+  --bay-sand: #eae0c8;
+  --bay-linen: #fbf7ec;
+  --bay-orange: #c94a29;
+  --bay-pine: #2c6e49;
+  --bay-marine: #1d6f8a;
+  --bay-brass: #d49a2a;
+  --bay-clay: #9c4221;
+}
+
 @layer base {
   html,
   body,
@@ -8,8 +21,8 @@
     height: 100%;
     margin: 0;
     padding: 0;
-    background: #141222;
-    color: #f8f4e8;
+    background: var(--bay-charcoal);
+    color: var(--bay-cream);
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
@@ -22,40 +35,40 @@
   image-rendering: crisp-edges;
 }
 
-/* Authentic 8-Bit / 16-Bit Handheld Cartridge Parchment Dialogue Box */
+/* Sunlit Parchment Cartridge Dialogue Box */
 .rpg-parchment {
-  background: #f8f3e3;
-  color: #181425;
-  border: 3px solid #181425;
+  background: var(--bay-linen);
+  color: var(--bay-ink);
+  border: 3px solid var(--bay-ink);
   box-shadow:
-    inset 0 0 0 2px #d9b46c,
-    0 3px 0 0 rgba(12, 10, 20, 0.55);
+    inset 0 0 0 2px var(--bay-brass),
+    0 3px 0 0 rgba(29, 33, 31, 0.42);
 }
 
-/* Crisp Cartridge Bezel (No Generic Neon Glow Slop) */
+/* Tactile Warm-Charcoal Frame Bezel */
 .gb-bezel {
-  background: #1e1b2e;
-  border: 3px solid #12101d;
+  background: #2c3330;
+  border: 3px solid var(--bay-ink);
   box-shadow:
-    inset 0 0 0 2px #363150,
-    0 4px 0 0 #090810;
+    inset 0 0 0 2px #4a524e,
+    0 4px 0 0 #141716;
 }
 
-/* Backwards-compatible semantic frames refined to warm retro cartridge palette */
+/* Warm Utility Frames */
 .retro-frame {
-  background: #1c192b;
-  border: 3px solid #d9b46c;
+  background: #2c3330;
+  border: 3px solid var(--bay-brass);
   box-shadow:
-    inset 0 0 0 2px #12101d,
-    0 4px 0 0 #090810;
+    inset 0 0 0 2px var(--bay-ink),
+    0 4px 0 0 #141716;
 }
 
 .retro-frame-primal {
-  background: #23111c;
-  border: 3px solid #f43f5e;
+  background: #3d221c;
+  border: 3px solid var(--bay-orange);
   box-shadow:
-    inset 0 0 0 2px #140810,
-    0 4px 0 0 #090810;
+    inset 0 0 0 2px var(--bay-ink),
+    0 4px 0 0 #141716;
 }
 
 .crt-overlay {
@@ -63,7 +76,7 @@
     to bottom,
     rgba(0, 0, 0, 0) 0px,
     rgba(0, 0, 0, 0) 2px,
-    rgba(0, 0, 0, 0.14) 3px
+    rgba(0, 0, 0, 0.1) 3px
   );
   pointer-events: none;
 }
@@ -91,23 +104,39 @@
   animation: dmgPop 0.95s ease-out forwards;
 }
 
-@keyframes podThrowArc {
-  0% { transform: translate(-110px, 75px) scale(0.65) rotate(0deg); opacity: 1; }
-  45% { transform: translate(-25px, -42px) scale(1.05) rotate(240deg); opacity: 1; }
-  70% { transform: translate(0px, 0px) scale(1) rotate(360deg); opacity: 1; }
-  80% { transform: translate(-6px, 0px) rotate(-18deg); opacity: 1; }
-  90% { transform: translate(6px, 0px) rotate(18deg); opacity: 1; }
-  100% { transform: translate(0px, 0px) rotate(0deg); opacity: 1; }
+@keyframes vibeBounceAnim {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  40% { transform: translateY(-9px) scale(1.06); }
+  75% { transform: translateY(-2px) scale(0.98); }
 }
 
-.pod-throw-anim {
-  animation: podThrowArc 0.85s ease-in-out 1;
+.vibe-bounce-anim {
+  animation: vibeBounceAnim 0.52s ease-in-out 1;
+}
+
+@keyframes vibeHeartBurst {
+  0% { opacity: 0; transform: translateY(8px) scale(0.6); }
+  30% { opacity: 1; transform: translateY(-6px) scale(1.15); }
+  100% { opacity: 0; transform: translateY(-28px) scale(1); }
+}
+
+.vibe-heart-burst {
+  animation: vibeHeartBurst 0.9s ease-out forwards;
+}
+
+@keyframes quipPopIn {
+  0% { opacity: 0; transform: translateY(4px) scale(0.95); }
+  100% { opacity: 1; transform: translateY(0px) scale(1); }
+}
+
+.quip-pop {
+  animation: quipPopIn 0.2s ease-out 1;
 }
 
 @keyframes primal-glitch {
   0%, 92%, 100% { transform: translate(0, 0); filter: none; }
-  94% { transform: translate(-2px, 1px); filter: hue-rotate(25deg) saturate(1.4); }
-  96% { transform: translate(2px, -1px); filter: contrast(1.25); }
+  94% { transform: translate(-2px, 1px); filter: contrast(1.15); }
+  96% { transform: translate(2px, -1px); filter: saturate(1.3); }
   98% { transform: translate(-1px, 0); filter: none; }
 }
 

@@ -1,9 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-qwen-svg="1.0" data-portrait-id="primal_overmind" data-angle="front" data-wireframe="false" data-state="idle">
-  <defs>
-    <linearGradient id="overmind-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#4c0519"/>
-    </linearGradient>
-    <style>
+  <defs><style>
   svg[data-qwen-svg] .angle-view { display: none; }
   svg[data-qwen-svg]:not([data-angle]) .angle-front,
   svg[data-qwen-svg][data-angle="front"] .angle-front,
@@ -13,7 +9,7 @@
 
   svg[data-qwen-svg] .layer-wireframe { display: none; pointer-events: none; }
   svg[data-qwen-svg][data-wireframe="true"] .layer-wireframe { display: inline; }
-  svg[data-qwen-svg][data-wireframe="true"] .skin-layer { opacity: 0.26; }
+  svg[data-qwen-svg][data-wireframe="true"] .skin-layer { opacity: 0.28; }
 
   svg[data-qwen-svg][data-state="walk"] .limb-leg-l { transform-origin: 54px 96px; animation: qwenStepL 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .limb-leg-r { transform-origin: 74px 96px; animation: qwenStepR 0.42s ease-in-out infinite; }
@@ -21,51 +17,30 @@
   svg[data-qwen-svg][data-state="walk"] .limb-arm-r { transform-origin: 82px 70px; animation: qwenStepL 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .rig-torso  { animation: qwenWalkBob 0.42s ease-in-out infinite; }
 
-  svg[data-qwen-svg][data-state="attack"] .rig-root   { animation: qwenLunge 0.34s steps(4) 1; }
-  svg[data-qwen-svg][data-state="attack"] .limb-arm-r { transform-origin: 82px 70px; animation: qwenSwipe 0.34s ease-out 1; }
-  svg[data-qwen-svg][data-state="hit"]    .rig-root   { animation: qwenHit 0.28s steps(3) 2; }
-  svg[data-qwen-svg][data-state="faint"]  .rig-root   { animation: qwenFaint 0.55s steps(6) forwards; }
-  svg[data-qwen-svg][data-state="capture"] .rig-root  { animation: qwenCapture 0.48s ease-in forwards; }
+  svg[data-qwen-svg][data-state="attack"] .rig-root { animation: qwenLunge 0.34s steps(4) 1; }
+  svg[data-qwen-svg][data-state="hit"]    .rig-root { animation: qwenHit 0.28s steps(3) 2; }
+  svg[data-qwen-svg][data-state="faint"]  .rig-root { animation: qwenFaint 0.55s steps(6) forwards; }
+  svg[data-qwen-svg][data-state="vibed"]  .rig-root { animation: qwenVibed 0.55s ease-in-out infinite; }
+  svg[data-qwen-svg][data-state="capture"] .rig-root { animation: qwenVibed 0.55s ease-in-out infinite; }
 
-  @keyframes qwenStepL   { 0%,100%{transform:rotate(-13deg)} 50%{transform:rotate(13deg)} }
-  @keyframes qwenStepR   { 0%,100%{transform:rotate(13deg)} 50%{transform:rotate(-13deg)} }
+  @keyframes qwenStepL   { 0%,100%{transform:rotate(-12deg)} 50%{transform:rotate(12deg)} }
+  @keyframes qwenStepR   { 0%,100%{transform:rotate(12deg)} 50%{transform:rotate(-12deg)} }
   @keyframes qwenWalkBob { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-2.5px)} }
-  @keyframes qwenLunge   { 0%,100%{transform:translate(0,0)} 50%{transform:translate(11px,-5px)} }
-  @keyframes qwenSwipe   { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(-38deg)} }
-  @keyframes qwenHit     { 0%,100%{opacity:1;transform:translate(0,0)} 50%{opacity:0.25;transform:translate(-6px,0)} }
-  @keyframes qwenFaint   { to{opacity:0;transform:translate(0,36px)} }
-  @keyframes qwenCapture { to{opacity:0;transform:translate(0,-14px)} }
-</style>
-  </defs>
+  @keyframes qwenLunge   { 0%,100%{transform:translate(0,0)} 50%{transform:translate(10px,-4px)} }
+  @keyframes qwenHit     { 0%,100%{opacity:1;transform:translate(0,0)} 50%{opacity:0.3;transform:translate(-5px,0)} }
+  @keyframes qwenFaint   { to{opacity:0;transform:translate(0,32px)} }
+  @keyframes qwenVibed   { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-6px)} }
+</style></defs>
   <g class="rig-root">
-    <rect width="128" height="128" rx="14" fill="url(#overmind-bg)" stroke="#f43f5e" stroke-width="4"/>
+    <rect width="128" height="128" rx="14" fill="#232826" stroke="#c94a29" stroke-width="4"/>
     <g class="skin-layer">
-      <g id="part-ears">
-        <path d="M32,48 L16,12 L52,32 Z" fill="#f43f5e" stroke="#fde047" stroke-width="2.4"/>
-        <path d="M96,48 L112,12 L76,32 Z" fill="#f43f5e" stroke="#fde047" stroke-width="2.4"/>
-        <animateTransform attributeName="transform" type="rotate" values="-4 64 42; 4 64 42; -4 64 42" dur="1.1s" repeatCount="indefinite"/>
-      </g>
+      <rect x="24" y="24" width="80" height="68" rx="12" fill="#1d6f8a" stroke="#d49a2a" stroke-width="3"/>
       <g id="part-head">
-        <path d="M26,64 C26,34 46,24 64,24 C82,24 102,34 102,64 C102,90 82,102 64,102 C46,102 26,90 26,64 Z" fill="#090d16" stroke="#38bdf8" stroke-width="3"/>
-        <g id="part-eyes">
-          <ellipse cx="64" cy="58" rx="22" ry="16" fill="#f43f5e"/>
-          <rect x="61" y="44" width="6" height="28" fill="#fde047">
-            <animate attributeName="width" values="6;14;4;6" dur="1.8s" repeatCount="indefinite"/>
-          </rect>
-        </g>
-        <g id="part-mouth">
-          <path d="M44,82 L54,88 L64,82 L74,88 L84,82" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/>
-        </g>
+        <ellipse cx="64" cy="54" rx="22" ry="15" fill="#c94a29"/>
+        <rect x="61" y="42" width="6" height="24" fill="#fbf7ec"/>
+        <g id="part-mouth"><path d="M42,80 L54,84 L64,78 L74,84 L86,80" fill="none" stroke="#fbf7ec" stroke-width="3" stroke-linecap="round"/></g>
       </g>
     </g>
-    <g class="layer-wireframe" stroke="#22d3ee" stroke-width="1.6" fill="none">
-      <polygon points="64,18 104,58 64,104 24,58"/>
-      <line x1="20" y1="14" x2="64" y2="58"/><line x1="108" y1="14" x2="64" y2="58"/>
-      <circle cx="64" cy="58" r="26" stroke-dasharray="4 3"/>
-      <g fill="#fde047" stroke="#020617" stroke-width="1">
-        <circle cx="64" cy="18" r="3"/><circle cx="104" cy="58" r="3"/><circle cx="64" cy="104" r="3"/><circle cx="24" cy="58" r="3"/><circle cx="64" cy="58" r="4"/>
-      </g>
-    </g>
-    <text x="64" y="120" text-anchor="middle" font-family="monospace" font-weight="900" font-size="8.5" fill="#fde047">PRIMAL SYSTEM AI</text>
+    <text x="64" y="114" text-anchor="middle" font-family="monospace" font-weight="900" font-size="8.5" fill="#d49a2a">SYSTEM AI</text>
   </g>
 </svg>

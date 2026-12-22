@@ -21,7 +21,8 @@ import {
   partyHasHmAbility,
 } from './creatureFactory';
 import { addItemToBag } from './inventoryEngine';
-import { computePrimalAiState } from './primalAiDirector';
+import { computePrimalAiState, triggerSystemAiEvent } from './primalAiDirector';
+import { advanceQuestsOnMove, generateBayQuests } from './questGenerator';
 
 export interface RoamingWildFurry {
   id: string;
@@ -108,7 +109,8 @@ export function createInitialGameState(opts?: {
         caughtWith: 'capture_pod',
       });
 
-  return {
+  const initialZone = ZONE_BY_ID['pacifica_cove'];
+  const baseState: GameState = {
     phase: 'title',
     playerName,
     sku,
@@ -118,12 +120,14 @@ export function createInitialGameState(opts?: {
     repelStepsRemaining: 0,
     zoneId: 'pacifica_cove',
     floor: 1,
-    playerX: awaitingStarter ? 14 : 9,
-    playerY: awaitingStarter ? 5 : 7,
+    playerX: awaitingStarter ? initialZone.spawnX + 6 : initialZone.spawnX,
+    playerY: awaitingStarter ? initialZone.spawnY - 4 : initialZone.spawnY,
     facing: awaitingStarter ? 'UP' : 'DOWN',
     usingBike: false,
     isSurfing: false,
     flashLitZones: [],
+    visitedZones: ['pacifica_cove'],
+    freeRoamMapJump: false,
     badges: [],
     unlockedHms: [],
     obedienceCap: 10,
@@ -150,7 +154,9 @@ export function createInitialGameState(opts?: {
     cutVines: [],
     pushedBoulders: {},
     switchStates: {},
-    storyFlags: awaitingStarter ? ['TERRAFORM_DAY_1'] : ['TERRAFORM_DAY_1', 'STARTER_CHOSEN'],
+    storyFlags: awaitingStarter
+      ? ['TERRAFORM_DAY_1', 'CLAIMED_npc_prof_lupin_key_furridex']
+      : ['TERRAFORM_DAY_1', 'STARTER_CHOSEN', 'CLAIMED_npc_prof_lupin_key_furridex'],
     gauntletLocked: false,
     gauntletProgress: 0,
     lastHealZoneId: 'pacifica_cove',
@@ -160,10 +166,10 @@ export function createInitialGameState(opts?: {
           buildingName: "Prof. Lupin's Bio-Lab",
           kind: 'LAB',
           parentZoneId: 'pacifica_cove',
-          returnX: 14,
-          returnY: 5,
-          playerX: 5,
-          playerY: 6,
+          returnX: 21,
+          returnY: 7,
+          playerX: 8,
+          playerY: 11,
           facing: 'UP',
         }
       : null,
@@ -174,6 +180,9 @@ export function createInitialGameState(opts?: {
         { itemId: 'mission_burrito', quantity: 1 },
       ],
     },
+    activeQuests: [],
+    availableQuests: [],
+    completedQuestCount: 0,
     xTeamDefeats: 0,
     primalAi: computePrimalAiState(0),
     battle: null,
@@ -182,9 +191,10 @@ export function createInitialGameState(opts?: {
     activeNpcId: null,
     npcMemoryCount: {},
     toast: awaitingStarter
-      ? "Welcome to Prof. Lupin's Bio-Lab! Tap one of the 3 glowing Starter Bond Collars on the table to adopt your first Furry Pal!"
+      ? "Welcome to Prof. Lupin's Bio-Lab! Tap Sproutkit, Cinderpup, or Splashfin to invite your first squadmate!"
       : null,
   };
+  return { ...baseState, availableQuests: generateBayQuests(baseState, 4) };
 }
 
 /**
@@ -217,7 +227,7 @@ export function adoptStarterFurry(
   const seenSpecies = Array.from(new Set([...state.seenSpecies, speciesId]));
   const caughtSpecies = Array.from(new Set([...state.caughtSpecies, speciesId]));
   const storyFlags = Array.from(new Set([...state.storyFlags, 'STARTER_CHOSEN', `STARTER_${speciesId}`]));
-  const msg = `🎉 Adopted ${starter.nickname || sp.name} (${sp.types.join('/')}) with your first Bond Collar! Rival Vex grabbed ${rivalSp.name}—step outside to Pacifica Cove & Route 1!`;
+  const msg = `Recruited ${starter.nickname || sp.name} (${sp.types.join('/')}) with a fist-bump! Rival Vex teamed up with ${rivalSp.name}. Step outside to Pacifica Cove & Route 1!`;
 
   return {
     state: {
@@ -229,7 +239,7 @@ export function adoptStarterFurry(
       starterChosen: true,
       primalAi: computePrimalAiState(
         state.badges.length,
-        `NEW ACHIEVEMENT! FIRST FURSONA BONDED (${sp.name.toUpperCase()})! Remember: wild Furries roam Skyline Trail tall grass—weaken & clasp a Bond Collar!`,
+        `NEW ACHIEVEMENT! FIRST SQUADMATE (${sp.name.toUpperCase()})! Wild Furries roam Skyline Trail tall grass. Pass their Vibe Check to recruit them!`,
         state.primalAi.totalBroadcasts + 1
       ),
       toast: msg,
@@ -330,7 +340,7 @@ export function removePalFromCamp(state: GameState, creatureUid: string): GameSt
 export function collectPalCampLoot(state: GameState): { state: GameState; message: string } {
   const camp = state.palCamp ?? { workers: [], readyLoot: [] };
   if (camp.readyLoot.length === 0) {
-    return { state, message: 'No camp loot ready yet—walk around San Francisco while your Pals work!' };
+    return { state, message: 'No camp loot ready yet. Walk around San Francisco while your Pals work!' };
   }
   let next = state;
   const collectedNames: string[] = [];
@@ -349,7 +359,7 @@ export function collectPalCampLoot(state: GameState): { state: GameState; messag
     message:
       collectedNames.length > 0
         ? `Collected Pal Camp haul: ${collectedNames.join(', ')}!`
-        : 'Your 20-slot Bag is full—stash extras in PC Storage first!',
+        : 'Your 20-slot Bag is full. Stash extras in Kira’s Co-Op Loft first!',
   };
 }
 
@@ -367,14 +377,16 @@ export function fastTravelGlide(
   if (!target || (target.kind !== 'SMALL_TOWN' && target.kind !== 'MAJOR_CITY' && target.kind !== 'ENDGAME_HUB')) {
     return { state, ok: false, message: 'Can only Glide to SF Bay Area hub settlements.' };
   }
+  const visited = state.visitedZones ?? ['pacifica_cove'];
   return {
     state: {
       ...state,
       activeInterior: null,
       zoneId: target.id,
       floor: 1,
-      playerX: 9,
-      playerY: 7,
+      playerX: target.spawnX,
+      playerY: target.spawnY,
+      visitedZones: visited.includes(target.id) ? visited : [...visited, target.id],
       isSurfing: false,
       toast: `Glided over SF Bay to ${target.name}!`,
     },
@@ -410,7 +422,7 @@ export function interactInteriorActor(
   const actor = layout.actors.find((a) => a.id === actorId);
   if (!actor) return { state, sfx: 'step' };
 
-  if (actor.role === 'STARTER_COLLAR') {
+  if (actor.role === 'STARTER_PAL') {
     const focusId: 1 | 4 | 7 = actor.id.includes('sprout') ? 1 : actor.id.includes('splash') ? 7 : 4;
     if (!state.starterChosen || state.party.length === 0) {
       return { state, uiSignal: 'OPEN_STARTER_MODAL', starterFocusId: focusId, sfx: 'puzzle' };
@@ -418,9 +430,9 @@ export function interactInteriorActor(
     return {
       state: {
         ...state,
-        toast: `One of Prof. Lupin’s Starter Bond Collars! Your partner ${
+        toast: `Your partner ${
           state.party[0]?.nickname || SPECIES_BY_ID[state.party[0]?.speciesId ?? 4].name
-        } is already happily bonded with you!`,
+        } is already vibing in your squad!`,
       },
       sfx: 'step',
     };
@@ -472,7 +484,7 @@ export function interactInteriorActor(
     }
     if (state.defeatedTrainers.includes(actor.trainerId)) {
       return {
-        state: { ...state, toast: `${actor.name}: "You already conquered this Bay Arena—go crush Mt. Tam!"` },
+        state: { ...state, toast: `${actor.name}: "You already conquered this Bay Arena. Go crush Mt. Tam!"` },
         sfx: 'step',
       };
     }
@@ -507,7 +519,7 @@ export function movePlayerInsideInterior(
   const ny = interior.playerY + dy;
 
   // Stepping onto or past the bottom red EXIT doormat returns outside!
-  if (ny >= layout.height || (ny === layout.height - 1 && (nx === 5 || nx === 6))) {
+  if (ny >= layout.height || (ny === layout.height - 1 && (nx === 8 || nx === 9))) {
     return { state: exitInterior(state), sfx: 'portal' };
   }
   if (nx < 0 || nx >= layout.width || ny < 0) {
@@ -524,7 +536,7 @@ export function movePlayerInsideInterior(
   const tile = layout.tiles[ny][nx];
   // Stepping into the Starter Bond Collar Table inside Prof. Lupin's Lab opens the Starter Adoption Ceremony!
   if (tile === 'STARTER_TABLE') {
-    const focusId: 1 | 4 | 7 = nx <= 4 ? 1 : nx >= 6 ? 7 : 4;
+    const focusId: 1 | 4 | 7 = nx <= 7 ? 1 : nx >= 9 ? 7 : 4;
     if (!state.starterChosen || state.party.length === 0) {
       return {
         state: { ...state, activeInterior: { ...interior, facing } },
@@ -537,7 +549,7 @@ export function movePlayerInsideInterior(
       state: {
         ...state,
         activeInterior: { ...interior, facing },
-        toast: 'Prof. Lupin’s Starter Collar Display — your chosen partner is already by your side!',
+        toast: 'Cozy cushion rug where the starters hang out. Your chosen partner is already by your side!',
       },
       sfx: 'step',
     };
@@ -566,7 +578,7 @@ export function movePlayerInsideInterior(
         toast:
           tile === 'SHORKIE_COUCH'
             ? 'Hugged the Shorkie Plush! Instant euphoria & all Furry Pals restored to 100% HP!'
-            : 'Quick catnap on your bed — all Furry Pals healed to full HP & PP!',
+            : 'Quick catnap on your bed: all Furry Pals healed to full HP & PP!',
       },
       sfx: 'puzzle',
     };
@@ -617,7 +629,7 @@ export function movePlayerOnMap(
   if (portal) {
     if (state.gauntletLocked) {
       return {
-        state: { ...state, facing, toast: 'Endgame Gauntlet active—you cannot leave Mt. Tamalpais Apex Spire!' },
+        state: { ...state, facing, toast: 'Endgame Gauntlet active. You cannot leave Mt. Tamalpais Apex Spire!' },
         sfx: 'bump',
       };
     }
@@ -639,7 +651,7 @@ export function movePlayerOnMap(
           state: {
             ...state,
             facing: 'DOWN',
-            toast: "Prof. Lupin: Wait! Wild Furries roam Skyline Trail—step inside my Bio-Lab to adopt your Starter Furry Pal first!",
+            toast: "Prof. Lupin: Wait! Wild Furries roam Skyline Trail. Step inside my Bio-Lab to meet your Starter Furry Pal first!",
           },
           sfx: 'bump',
         };
@@ -648,6 +660,14 @@ export function movePlayerOnMap(
         nextZone.kind === 'SMALL_TOWN' || nextZone.kind === 'MAJOR_CITY' || nextZone.kind === 'ENDGAME_HUB'
           ? nextZone.id
           : state.lastHealZoneId;
+      const visited = state.visitedZones ?? ['pacifica_cove'];
+      const isNewHub =
+        (nextZone.kind === 'SMALL_TOWN' || nextZone.kind === 'MAJOR_CITY' || nextZone.kind === 'ENDGAME_HUB') &&
+        !visited.includes(nextZone.id);
+      const nextVisited = visited.includes(nextZone.id) ? visited : [...visited, nextZone.id];
+      const nextAi = isNewHub
+        ? triggerSystemAiEvent(state.primalAi, state.badges.length, 'NEW_HUB_ENTERED', { zoneName: nextZone.name })
+        : state.primalAi;
       return {
         state: {
           ...state,
@@ -657,8 +677,10 @@ export function movePlayerOnMap(
           playerY: portal.targetY,
           facing,
           isSurfing: false,
+          visitedZones: nextVisited,
           lastHealZoneId: nextHeal,
-          toast: `Entered ${nextZone.name} — ${nextZone.sfLandmark}`,
+          primalAi: nextAi,
+          toast: `Entered ${nextZone.name}: ${nextZone.sfLandmark}`,
         },
         sfx: 'portal',
       };
@@ -702,8 +724,8 @@ export function movePlayerOnMap(
           parentZoneId: zone.id,
           returnX: nx,
           returnY: Math.min(zone.height - 2, ny + 1),
-          playerX: 5,
-          playerY: 8,
+          playerX: 8,
+          playerY: 11,
           facing: 'UP',
         },
         toast: `Entered ${buildingName}!`,
@@ -717,7 +739,7 @@ export function movePlayerOnMap(
     if (dy === 1 && ny + 1 < zone.height - 1) {
       ny += 1;
     } else {
-      return { state: { ...state, facing, toast: 'One-way Bay bluff ledge—hop south only!' }, sfx: 'bump' };
+      return { state: { ...state, facing, toast: 'One-way Bay bluff ledge: hop south only!' }, sfx: 'bump' };
     }
   } else if (tile === 'LEDGE_RIGHT') {
     if (dx === 1 && nx + 1 < zone.width - 1) {
@@ -742,7 +764,12 @@ export function movePlayerOnMap(
       };
     }
     return {
-      state: { ...state, facing, toast: 'Thick alien vines block the path! Requires Badge 2 + HM01 Shred.' },
+      state: {
+        ...state,
+        facing,
+        primalAi: triggerSystemAiEvent(state.primalAi, state.badges.length, 'SHRUB_BLOCKED'),
+        toast: 'Thick alien vines block the path! Requires Badge 2 + HM01 Shred.',
+      },
       sfx: 'bump',
     };
   }
@@ -772,7 +799,7 @@ export function movePlayerOnMap(
           pushedBoulders: nextBoulders,
           switchStates: hitSwitch ? { ...state.switchStates, [state.zoneId]: true } : state.switchStates,
           toast: hitSwitch
-            ? 'CLUNK! Boulder locked the switch plate—Dungeon Laser Doors opened!'
+            ? 'CLUNK! Boulder locked the switch plate. Dungeon laser doors opened!'
             : 'Pushed boulder with HM04 Heave!',
         },
         sfx: 'puzzle',
@@ -840,20 +867,20 @@ export function movePlayerOnMap(
   if (tile === 'STAIRS_UP' && zone.floors > 1) {
     const nextFloor = Math.min(zone.floors, state.floor + 1);
     return {
-      state: { ...state, floor: nextFloor, facing, toast: `${zone.name} — Floor ${nextFloor}/${zone.floors}` },
+      state: { ...state, floor: nextFloor, facing, toast: `${zone.name} (Floor ${nextFloor}/${zone.floors})` },
       sfx: 'portal',
     };
   }
   if (tile === 'STAIRS_DOWN' && zone.floors > 1) {
     const nextFloor = Math.max(1, state.floor - 1);
     return {
-      state: { ...state, floor: nextFloor, facing, toast: `${zone.name} — Floor ${nextFloor}/${zone.floors}` },
+      state: { ...state, floor: nextFloor, facing, toast: `${zone.name} (Floor ${nextFloor}/${zone.floors})` },
       sfx: 'portal',
     };
   }
 
   // Apply movement + tick Pal Camp workers!
-  let nextState: GameState = {
+  let nextState: GameState = advanceQuestsOnMove({
     ...state,
     playerX: nx,
     playerY: ny,
@@ -863,13 +890,13 @@ export function movePlayerOnMap(
     repelStepsRemaining: Math.max(0, state.repelStepsRemaining - 1),
     palCamp: tickPalCampWorkers(state),
     toast: null,
-  };
+  });
 
   if (tile === 'SWITCH_PLATE') {
     nextState = {
       ...nextState,
       switchStates: { ...nextState.switchStates, [state.zoneId]: !nextState.switchStates[state.zoneId] },
-      toast: 'Stepped on floor switch—Dungeon laser doors toggled!',
+      toast: 'Stepped on floor switch: Dungeon laser doors toggled!',
     };
     return { state: nextState, sfx: 'puzzle' };
   }
@@ -941,7 +968,7 @@ export function movePlayerOnMap(
 /**
  * Mobile-First BFS Tap-to-Walk Pathfinder!
  * Computes a clean step-by-step `[dx, dy]` path to ANY tapped tile, door, or NPC
- * on both the Overworld (20×14) and Building Interiors (12×10) — zero clunky D-pad needed!
+ * on both the large scrolling Overworld and Building Interiors (18x14).
  */
 export function computeTapWalkPath(
   state: GameState,
@@ -953,10 +980,10 @@ export function computeTapWalkPath(
   const startY = isInterior ? state.activeInterior!.playerY : state.playerY;
   if (startX === targetX && startY === targetY) return [];
 
-  const W = isInterior ? 12 : 20;
-  const H = isInterior ? 10 : 14;
   const layout = isInterior ? buildInteriorLayout(state.activeInterior!) : null;
   const zone = !isInterior ? ZONE_BY_ID[state.zoneId] : null;
+  const W = layout ? layout.width : zone ? zone.width : 28;
+  const H = layout ? layout.height : zone ? zone.height : 20;
 
   const isPassable = (x: number, y: number, isGoal: boolean): boolean => {
     if (x < 0 || x >= W || y < 0 || y >= H) return false;
@@ -999,7 +1026,7 @@ export function computeTapWalkPath(
 
   while (queue.length > 0) {
     const cur = queue.shift()!;
-    if (cur.path.length > 26) continue;
+    if (cur.path.length > 72) continue;
     for (const [dx, dy] of dirs) {
       const nx = cur.x + dx;
       const ny = cur.y + dy;
@@ -1053,8 +1080,15 @@ export function executeValidatedNpcAction(
 
   if (action === 'GIVE_KEY_ITEM' && npc.keyItemRewardId) {
     const flag = `CLAIMED_${npc.id}_${npc.keyItemRewardId}`;
-    if (state.storyFlags.includes(flag)) {
-      return { state, ok: false, message: `Already received ${ITEM_BY_ID[npc.keyItemRewardId]?.name ?? 'item'}.` };
+    const alreadyOwned =
+      state.bag.some((s) => s.itemId === npc.keyItemRewardId) ||
+      state.pcItems.some((s) => s.itemId === npc.keyItemRewardId);
+    if (state.storyFlags.includes(flag) || alreadyOwned) {
+      return {
+        state,
+        ok: false,
+        message: `You already have ${ITEM_BY_ID[npc.keyItemRewardId]?.name ?? 'that item'}!`,
+      };
     }
     const added = addItemToBag(state, npc.keyItemRewardId, 1);
     if (!added.ok) return { state, ok: false, message: added.message };
@@ -1131,7 +1165,7 @@ export function executeValidatedNpcAction(
         state,
         ok: true,
         uiSignal: 'OPEN_STARTER_MODAL',
-        message: 'Prof. Lupin unveiled the 3 Starter Bond Collars!',
+        message: 'Prof. Lupin waved Sproutkit, Cinderpup & Splashfin over to say hello!',
       };
     }
     return {

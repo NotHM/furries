@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-qwen-svg="1.0" data-species-id="81" data-furry-type="Fandom_Created" data-body-form="Feral" data-evo-stage="1" data-angle="front" data-wireframe="false" data-state="idle">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-qwen-svg="1.0" data-species-id="81" data-silhouette="floating_cyber" data-furry-type="Fandom_Created" data-body-form="Feral" data-angle="front" data-wireframe="false" data-state="idle">
   <defs>
     <linearGradient id="fur-main-81" x1="0" y1="0" x2="0.2" y2="1">
-      <stop offset="0%" stop-color="#e8edf3"/>
+      <stop offset="0%" stop-color="#e9eef4"/>
       <stop offset="55%" stop-color="#e2e8f0"/>
       <stop offset="100%" stop-color="#bec3ca"/>
     </linearGradient>
@@ -15,7 +15,7 @@
 
   svg[data-qwen-svg] .layer-wireframe { display: none; pointer-events: none; }
   svg[data-qwen-svg][data-wireframe="true"] .layer-wireframe { display: inline; }
-  svg[data-qwen-svg][data-wireframe="true"] .skin-layer { opacity: 0.26; }
+  svg[data-qwen-svg][data-wireframe="true"] .skin-layer { opacity: 0.28; }
 
   svg[data-qwen-svg][data-state="walk"] .limb-leg-l { transform-origin: 54px 96px; animation: qwenStepL 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .limb-leg-r { transform-origin: 74px 96px; animation: qwenStepR 0.42s ease-in-out infinite; }
@@ -23,209 +23,89 @@
   svg[data-qwen-svg][data-state="walk"] .limb-arm-r { transform-origin: 82px 70px; animation: qwenStepL 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .rig-torso  { animation: qwenWalkBob 0.42s ease-in-out infinite; }
 
-  svg[data-qwen-svg][data-state="attack"] .rig-root   { animation: qwenLunge 0.34s steps(4) 1; }
-  svg[data-qwen-svg][data-state="attack"] .limb-arm-r { transform-origin: 82px 70px; animation: qwenSwipe 0.34s ease-out 1; }
-  svg[data-qwen-svg][data-state="hit"]    .rig-root   { animation: qwenHit 0.28s steps(3) 2; }
-  svg[data-qwen-svg][data-state="faint"]  .rig-root   { animation: qwenFaint 0.55s steps(6) forwards; }
-  svg[data-qwen-svg][data-state="capture"] .rig-root  { animation: qwenCapture 0.48s ease-in forwards; }
+  svg[data-qwen-svg][data-state="attack"] .rig-root { animation: qwenLunge 0.34s steps(4) 1; }
+  svg[data-qwen-svg][data-state="hit"]    .rig-root { animation: qwenHit 0.28s steps(3) 2; }
+  svg[data-qwen-svg][data-state="faint"]  .rig-root { animation: qwenFaint 0.55s steps(6) forwards; }
+  svg[data-qwen-svg][data-state="vibed"]  .rig-root { animation: qwenVibed 0.55s ease-in-out infinite; }
+  svg[data-qwen-svg][data-state="capture"] .rig-root { animation: qwenVibed 0.55s ease-in-out infinite; }
 
-  @keyframes qwenStepL   { 0%,100%{transform:rotate(-13deg)} 50%{transform:rotate(13deg)} }
-  @keyframes qwenStepR   { 0%,100%{transform:rotate(13deg)} 50%{transform:rotate(-13deg)} }
+  @keyframes qwenStepL   { 0%,100%{transform:rotate(-12deg)} 50%{transform:rotate(12deg)} }
+  @keyframes qwenStepR   { 0%,100%{transform:rotate(12deg)} 50%{transform:rotate(-12deg)} }
   @keyframes qwenWalkBob { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-2.5px)} }
-  @keyframes qwenLunge   { 0%,100%{transform:translate(0,0)} 50%{transform:translate(11px,-5px)} }
-  @keyframes qwenSwipe   { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(-38deg)} }
-  @keyframes qwenHit     { 0%,100%{opacity:1;transform:translate(0,0)} 50%{opacity:0.25;transform:translate(-6px,0)} }
-  @keyframes qwenFaint   { to{opacity:0;transform:translate(0,36px)} }
-  @keyframes qwenCapture { to{opacity:0;transform:translate(0,-14px)} }
+  @keyframes qwenLunge   { 0%,100%{transform:translate(0,0)} 50%{transform:translate(10px,-4px)} }
+  @keyframes qwenHit     { 0%,100%{opacity:1;transform:translate(0,0)} 50%{opacity:0.3;transform:translate(-5px,0)} }
+  @keyframes qwenFaint   { to{opacity:0;transform:translate(0,32px)} }
+  @keyframes qwenVibed   { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-6px)} }
 </style>
   </defs>
   <g id="rig-root" class="rig-root">
-    <ellipse id="part-shadow" cx="64" cy="113" rx="31" ry="6" fill="#020617" opacity="0.32"/>
-    <g class="angle-view angle-front"><g class="skin-layer">
-      <g transform="translate(46 -4) scale(-1 1) translate(-46 4)"><g id="part-tail"><path d="M48,92 C26,96 18,74 28,64 C34,58 38,66 32,72" fill="none" stroke="#181425" stroke-width="8" stroke-linecap="round"/>
-      <path d="M48,92 C26,96 18,74 28,64 C34,58 38,66 32,72" fill="none" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/><animateTransform attributeName="transform" type="rotate" values="-6 88 82; 7 88 82; -6 88 82" dur="1.25s" repeatCount="indefinite"/></g></g><g class="rig-torso">
-      <g class="limb-leg-r">
-        <path d="M54,88 L52,107 C52,110 58,110 59,107 L60,88 Z" fill="#acb0b6" stroke="#181425" stroke-width="2.1"/>
-        <path d="M84,88 L86,107 C86,110 92,110 93,107 L90,88 Z" fill="#acb0b6" stroke="#181425" stroke-width="2.1"/>
-      </g>
-      <g id="part-body">
-        <path d="M40,76 C44,64 68,66 86,70 C96,72 98,84 90,91 C78,96 52,96 42,89 C38,85 38,80 40,76 Z" fill="url(#fur-main-81)" stroke="#181425" stroke-width="2.4"/>
-        <path d="M46,84 C56,92 78,92 86,86 C78,84 56,84 46,84 Z" fill="#a855f7"/>
-        <path d="M38,73 C42,66 54,66 56,74 C52,82 42,82 38,73 Z" fill="#a855f7" stroke="#181425" stroke-width="1.6"/>
-        <animateTransform attributeName="transform" type="translate" values="0 0; 0 -1.5; 0 0" dur="1.2s" repeatCount="indefinite"/>
-      </g>
-      <g class="limb-leg-l">
-        <path d="M44,86 L42,108 C42,111 49,111 50,108 L52,86 Z" fill="#e2e8f0" stroke="#181425" stroke-width="2.2"/>
-        <ellipse cx="45" cy="109" rx="5" ry="3" fill="#a855f7" stroke="#181425" stroke-width="1.6"/>
-        <path d="M74,86 L74,108 C74,111 81,111 82,108 L82,86 Z" fill="#e2e8f0" stroke="#181425" stroke-width="2.2"/>
-        <ellipse cx="77" cy="109" rx="5" ry="3" fill="#a855f7" stroke="#181425" stroke-width="1.6"/>
-      </g>
-    </g><g id="part-head" transform="translate(-14 14) scale(0.92)">
-    <g id="part-ears">
-      
-      <path d="M49,33 C37,16 30,10 34,28 C37,35 44,37 49,36 Z" fill="#f472b6" stroke="#181425" stroke-width="2.2"/>
-      <path d="M46,32 C39,22 36,18 38,27 Z" fill="#ffffff" opacity="0.6"/>
-      <path d="M79,33 C91,16 98,10 94,28 C91,35 84,37 79,36 Z" fill="#f472b6" stroke="#181425" stroke-width="2.2"/>
-      <path d="M82,32 C89,22 92,18 90,27 Z" fill="#ffffff" opacity="0.6"/>
-      <path d="M56,26 C60,14 68,14 72,26 Z" fill="#f472b6" stroke="#181425" stroke-width="2"/>
-      <animateTransform attributeName="transform" type="rotate" values="0 64 32; -2.8 64 32; 2.8 64 32; 0 64 32" dur="2.4s" repeatCount="indefinite"/>
-    </g>
-    
-      <path d="M46,45 C45,30 56,26 65,27 C76,26 85,32 84,46 C84,56 75,60 64,60 C53,60 46,54 46,45 Z" fill="url(#fur-main-81)" stroke="#181425" stroke-width="2.3"/>
-      <path d="M40,46 C40,34 52,31 66,33 C76,35 79,43 75,52 C68,58 44,58 40,46 Z" fill="#090d16" stroke="#38bdf8" stroke-width="2.2"/>
-      <circle cx="80" cy="48" r="6" fill="#1e293b" stroke="#181425" stroke-width="2"/>
-      <circle cx="80" cy="48" r="3.1" fill="#f472b6"/>
-    <g id="part-eyes">
-      
-      <path d="M45,43 Q50,36 55,43" fill="none" stroke="#22d3ee" stroke-width="2.8" stroke-linecap="round"/>
-      <circle cx="50" cy="41" r="1.4" fill="#ffffff"/>
-      <ellipse cx="50" cy="47.5" rx="3.2" ry="1.3" fill="#f472b6" opacity="0.65"/>
-      
-      <path d="M60,43 Q65,36 70,43" fill="none" stroke="#22d3ee" stroke-width="2.8" stroke-linecap="round"/>
-      <circle cx="65" cy="41" r="1.4" fill="#ffffff"/>
-      <ellipse cx="65" cy="47.5" rx="3.2" ry="1.3" fill="#f472b6" opacity="0.65"/>
-      <animate attributeName="opacity" values="1;1;0.15;1;1" keyTimes="0;0.88;0.92;0.96;1" dur="3.0s" repeatCount="indefinite"/>
-    </g>
-    <g id="part-mouth"><path d="M48,50 Q56,54 65,50" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round"/></g>
-  </g><polygon points="62,14 69,14 64,21 70,21 60,30 63,22 58,22" fill="#fde047" stroke="#181425" stroke-width="1.3"/>
-    </g>
-    <g class="layer-wireframe" stroke="#22d3ee" stroke-width="1.6" fill="none">
-      <line x1="44" y1="56" x2="52" y2="80"/><line x1="52" y1="80" x2="86" y2="82"/><line x1="86" y1="82" x2="108" y2="58"/>
-      <line x1="52" y1="80" x2="48" y2="108"/><line x1="60" y1="82" x2="60" y2="108"/>
-      <line x1="80" y1="82" x2="78" y2="108"/><line x1="88" y1="82" x2="90" y2="108"/>
-      <g fill="#facc15" stroke="#020617" stroke-width="1">
-        <circle cx="44" cy="56" r="2.8"/><circle cx="52" cy="80" r="2.8"/><circle cx="86" cy="82" r="2.8"/>
-      </g>
-    </g></g>
-    <g class="angle-view angle-back"><g class="skin-layer">
-      <g class="rig-torso">
-      <g class="limb-leg-r">
-        <path d="M54,88 L52,107 C52,110 58,110 59,107 L60,88 Z" fill="#acb0b6" stroke="#181425" stroke-width="2.1"/>
-        <path d="M84,88 L86,107 C86,110 92,110 93,107 L90,88 Z" fill="#acb0b6" stroke="#181425" stroke-width="2.1"/>
-      </g>
-      <g id="part-body">
-        <path d="M40,76 C44,64 68,66 86,70 C96,72 98,84 90,91 C78,96 52,96 42,89 C38,85 38,80 40,76 Z" fill="url(#fur-main-81)" stroke="#181425" stroke-width="2.4"/>
-        
-        <path d="M38,73 C42,66 54,66 56,74 C52,82 42,82 38,73 Z" fill="#a855f7" stroke="#181425" stroke-width="1.6"/>
-        <animateTransform attributeName="transform" type="translate" values="0 0; 0 -1.5; 0 0" dur="1.2s" repeatCount="indefinite"/>
-      </g>
-      <g class="limb-leg-l">
-        <path d="M44,86 L42,108 C42,111 49,111 50,108 L52,86 Z" fill="#e2e8f0" stroke="#181425" stroke-width="2.2"/>
-        <ellipse cx="45" cy="109" rx="5" ry="3" fill="#a855f7" stroke="#181425" stroke-width="1.6"/>
-        <path d="M74,86 L74,108 C74,111 81,111 82,108 L82,86 Z" fill="#e2e8f0" stroke="#181425" stroke-width="2.2"/>
-        <ellipse cx="77" cy="109" rx="5" ry="3" fill="#a855f7" stroke="#181425" stroke-width="1.6"/>
-      </g>
-    </g><g id="part-head" transform="translate(-14 14) scale(0.92)">
-      <g id="part-ears">
-        
-      <path d="M49,33 C37,16 30,10 34,28 C37,35 44,37 49,36 Z" fill="#f472b6" stroke="#181425" stroke-width="2.2"/>
-      <path d="M46,32 C39,22 36,18 38,27 Z" fill="#ffffff" opacity="0.6"/>
-      <path d="M79,33 C91,16 98,10 94,28 C91,35 84,37 79,36 Z" fill="#f472b6" stroke="#181425" stroke-width="2.2"/>
-      <path d="M82,32 C89,22 92,18 90,27 Z" fill="#ffffff" opacity="0.6"/>
-      <path d="M56,26 C60,14 68,14 72,26 Z" fill="#f472b6" stroke="#181425" stroke-width="2"/>
-        <animateTransform attributeName="transform" type="rotate" values="0 64 32; -2.8 64 32; 2.8 64 32; 0 64 32" dur="2.4s" repeatCount="indefinite"/>
-      </g>
-      <path d="M44,45 C43,31 53,26 64,26 C75,26 85,31 84,45 L87,49 L79,53 C73,59 55,59 49,53 L41,49 Z" fill="url(#fur-main-81)" stroke="#181425" stroke-width="2.4"/>
-           <path d="M56,28 L64,21 L72,28 L67,33 L64,28 L61,33 Z" fill="#f472b6" stroke="#181425" stroke-width="1.5"/>
-           <path d="M50,55 Q64,61 78,55" fill="none" stroke="#a855f7" stroke-width="3.5" stroke-linecap="round"/>
-      <rect x="49" y="36" width="30" height="14" rx="5" fill="#1e293b" stroke="#f472b6" stroke-width="1.8"/><circle cx="64" cy="43" r="3.4" fill="#f472b6"/>
-    </g><g transform="translate(46 -4) scale(-1 1) translate(-46 4)"><g id="part-tail"><path d="M48,92 C26,96 18,74 28,64 C34,58 38,66 32,72" fill="none" stroke="#181425" stroke-width="8" stroke-linecap="round"/>
-      <path d="M48,92 C26,96 18,74 28,64 C34,58 38,66 32,72" fill="none" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/><animateTransform attributeName="transform" type="rotate" values="-6 88 82; 7 88 82; -6 88 82" dur="1.25s" repeatCount="indefinite"/></g></g>
-    </g>
-    <g class="layer-wireframe" stroke="#22d3ee" stroke-width="1.6" fill="none">
-      <line x1="44" y1="56" x2="52" y2="80"/><line x1="52" y1="80" x2="86" y2="82"/><line x1="86" y1="82" x2="108" y2="58"/>
-      <line x1="52" y1="80" x2="48" y2="108"/><line x1="60" y1="82" x2="60" y2="108"/>
-      <line x1="80" y1="82" x2="78" y2="108"/><line x1="88" y1="82" x2="90" y2="108"/>
-      <g fill="#facc15" stroke="#020617" stroke-width="1">
-        <circle cx="44" cy="56" r="2.8"/><circle cx="52" cy="80" r="2.8"/><circle cx="86" cy="82" r="2.8"/>
-      </g>
-    </g></g>
-    <g class="angle-view angle-left"><g >
-    <g class="skin-layer">
-      <g id="part-tail">
-        <path d="M76,88 C100,86 108,62 96,52 C88,60 88,74 73,82 Z" fill="#e2e8f0" stroke="#181425" stroke-width="2.3"/>
-        <path d="M96,52 C102,57 101,64 94,65 Z" fill="#a855f7"/>
-        <animateTransform attributeName="transform" type="rotate" values="-6 75 86; 8 75 86; -6 75 86" dur="1.2s" repeatCount="indefinite"/>
-      </g>
-      <g class="limb-leg-r"><rect x="65" y="92" width="10" height="18" rx="4.5" fill="#acb0b6" stroke="#181425" stroke-width="2.1"/></g>
-      <g class="limb-leg-l"><rect x="54" y="92" width="10" height="18" rx="4.5" fill="#e2e8f0" stroke="#181425" stroke-width="2.1"/></g>
-      <g class="rig-torso">
-        <path d="M51,61 C47,74 49,92 54,97 L75,97 C80,91 81,74 76,61 Z" fill="url(#fur-main-81)" stroke="#181425" stroke-width="2.4"/>
-        <path d="M51,65 C49,75 51,86 56,92 L61,92 C58,82 58,70 60,65 Z" fill="#a855f7"/>
-        <g class="limb-arm-l"><path d="M59,68 C49,74 46,83 52,86" fill="none" stroke="#e2e8f0" stroke-width="6.5" stroke-linecap="round"/></g>
+    <ellipse id="part-shadow" cx="64" cy="113" rx="32" ry="6" fill="#1d211f" opacity="0.28"/>
+    <g class="angle-view angle-front"><g class="skin-layer" transform="translate(64 64) scale(1) translate(-64 -64)"><g ><g class="rig-torso">
+        <path d="M26,48 C14,48 14,72 26,72" fill="none" stroke="#1d6f8a" stroke-width="6" stroke-linecap="round"/><path d="M102,48 C114,48 114,72 102,72" fill="none" stroke="#c94a29" stroke-width="6" stroke-linecap="round"/>
         <g id="part-head">
-          <g id="part-ears">
-            <path d="M58,31 L65,11 L76,27 Z" fill="#e2e8f0" stroke="#181425" stroke-width="2.2"/>
-            <animateTransform attributeName="transform" type="rotate" values="0 65 29; -4 65 29; 3 65 29; 0 65 29" dur="2.2s" repeatCount="indefinite"/>
-          </g>
-          <ellipse cx="62" cy="43" rx="18" ry="16.5" fill="url(#fur-main-81)" stroke="#181425" stroke-width="2.4"/>
-          <path d="M29,46 C31,34 46,32 60,34 L63,53 C49,56 31,56 29,46 Z" fill="#090d16" stroke="#38bdf8" stroke-width="2.1"/>
-         <circle cx="63" cy="45" r="5.5" fill="#1e293b" stroke="#181425" stroke-width="1.8"/><circle cx="63" cy="45" r="2.8" fill="#f472b6"/>
-         <path d="M36,49 Q45,53 52,49" fill="none" stroke="#22d3ee" stroke-width="2"/>
-          <g id="part-eyes">
-      
-      <path d="M44,41 Q49,34 54,41" fill="none" stroke="#22d3ee" stroke-width="2.8" stroke-linecap="round"/>
-      <circle cx="49" cy="39" r="1.4" fill="#ffffff"/>
-      <ellipse cx="49" cy="45.5" rx="3.2" ry="1.3" fill="#f472b6" opacity="0.65"/>
-      
-      <animate attributeName="opacity" values="1;1;0.15;1;1" keyTimes="0;0.88;0.92;0.96;1" dur="3.0s" repeatCount="indefinite"/>
-    </g>
+          <polygon points="48,36 32,16 58,28" fill="#f472b6" stroke="#1d211f" stroke-width="2.2"/>
+          <polygon points="80,36 96,16 70,28" fill="#f472b6" stroke="#1d211f" stroke-width="2.2"/>
+          <path d="M38,60 C38,34 90,34 90,60 C90,82 76,94 64,94 C52,94 38,82 38,60 Z" fill="url(#fur-main-81)" stroke="#1d211f" stroke-width="2.5"/>
+          <rect x="44" y="44" width="40" height="24" rx="10" fill="#232826" stroke="#f472b6" stroke-width="2.2"/>
+          <g id="part-mouth"><path d="M54,60 Q64,65 74,60" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/></g>
+          <g id="part-eyes"><path d="M49,49 Q54,43 59,49" fill="none" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round"/><circle cx="54" cy="47" r="1.2" fill="#fff"/><path d="M69,49 Q74,43 79,49" fill="none" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round"/><circle cx="74" cy="47" r="1.2" fill="#fff"/></g>
         </g>
-      </g>
-    </g>
-    <g class="layer-wireframe" stroke="#22d3ee" stroke-width="1.6" fill="none">
-      <line x1="44" y1="56" x2="52" y2="80"/><line x1="52" y1="80" x2="86" y2="82"/><line x1="86" y1="82" x2="108" y2="58"/>
-      <line x1="52" y1="80" x2="48" y2="108"/><line x1="60" y1="82" x2="60" y2="108"/>
-      <line x1="80" y1="82" x2="78" y2="108"/><line x1="88" y1="82" x2="90" y2="108"/>
-      <g fill="#facc15" stroke="#020617" stroke-width="1">
-        <circle cx="44" cy="56" r="2.8"/><circle cx="52" cy="80" r="2.8"/><circle cx="86" cy="82" r="2.8"/>
-      </g>
-    </g>
-  </g></g>
-    <g class="angle-view angle-right"><g transform="translate(128 0) scale(-1 1)">
-    <g class="skin-layer">
-      <g id="part-tail">
-        <path d="M76,88 C100,86 108,62 96,52 C88,60 88,74 73,82 Z" fill="#e2e8f0" stroke="#181425" stroke-width="2.3"/>
-        <path d="M96,52 C102,57 101,64 94,65 Z" fill="#a855f7"/>
-        <animateTransform attributeName="transform" type="rotate" values="-6 75 86; 8 75 86; -6 75 86" dur="1.2s" repeatCount="indefinite"/>
-      </g>
-      <g class="limb-leg-r"><rect x="65" y="92" width="10" height="18" rx="4.5" fill="#acb0b6" stroke="#181425" stroke-width="2.1"/></g>
-      <g class="limb-leg-l"><rect x="54" y="92" width="10" height="18" rx="4.5" fill="#e2e8f0" stroke="#181425" stroke-width="2.1"/></g>
-      <g class="rig-torso">
-        <path d="M51,61 C47,74 49,92 54,97 L75,97 C80,91 81,74 76,61 Z" fill="url(#fur-main-81)" stroke="#181425" stroke-width="2.4"/>
-        <path d="M51,65 C49,75 51,86 56,92 L61,92 C58,82 58,70 60,65 Z" fill="#a855f7"/>
-        <g class="limb-arm-l"><path d="M59,68 C49,74 46,83 52,86" fill="none" stroke="#e2e8f0" stroke-width="6.5" stroke-linecap="round"/></g>
+        <animateTransform attributeName="transform" type="translate" values="0 0; 0 -5; 0 0" dur="1.6s" repeatCount="indefinite"/>
+      </g></g></g><g class="layer-wireframe" stroke="#1d6f8a" stroke-width="1.6" fill="none">
+      <line x1="46" y1="54" x2="58" y2="78"/><line x1="58" y1="78" x2="88" y2="80"/>
+      <line x1="56" y1="78" x2="52" y2="108"/><line x1="82" y1="80" x2="86" y2="108"/>
+      <g fill="#d49a2a" stroke="#1d211f" stroke-width="1"><circle cx="46" cy="54" r="2.6"/><circle cx="58" cy="78" r="2.6"/><circle cx="88" cy="80" r="2.6"/></g>
+    </g></g>
+    <g class="angle-view angle-back"><g class="skin-layer" transform="translate(64 64) scale(1) translate(-64 -64)"><g ><g class="rig-torso">
+        <path d="M26,48 C14,48 14,72 26,72" fill="none" stroke="#1d6f8a" stroke-width="6" stroke-linecap="round"/><path d="M102,48 C114,48 114,72 102,72" fill="none" stroke="#c94a29" stroke-width="6" stroke-linecap="round"/>
         <g id="part-head">
-          <g id="part-ears">
-            <path d="M58,31 L65,11 L76,27 Z" fill="#e2e8f0" stroke="#181425" stroke-width="2.2"/>
-            <animateTransform attributeName="transform" type="rotate" values="0 65 29; -4 65 29; 3 65 29; 0 65 29" dur="2.2s" repeatCount="indefinite"/>
-          </g>
-          <ellipse cx="62" cy="43" rx="18" ry="16.5" fill="url(#fur-main-81)" stroke="#181425" stroke-width="2.4"/>
-          <path d="M29,46 C31,34 46,32 60,34 L63,53 C49,56 31,56 29,46 Z" fill="#090d16" stroke="#38bdf8" stroke-width="2.1"/>
-         <circle cx="63" cy="45" r="5.5" fill="#1e293b" stroke="#181425" stroke-width="1.8"/><circle cx="63" cy="45" r="2.8" fill="#f472b6"/>
-         <path d="M36,49 Q45,53 52,49" fill="none" stroke="#22d3ee" stroke-width="2"/>
-          <g id="part-eyes">
-      
-      <path d="M44,41 Q49,34 54,41" fill="none" stroke="#22d3ee" stroke-width="2.8" stroke-linecap="round"/>
-      <circle cx="49" cy="39" r="1.4" fill="#ffffff"/>
-      <ellipse cx="49" cy="45.5" rx="3.2" ry="1.3" fill="#f472b6" opacity="0.65"/>
-      
-      <animate attributeName="opacity" values="1;1;0.15;1;1" keyTimes="0;0.88;0.92;0.96;1" dur="3.0s" repeatCount="indefinite"/>
-    </g>
+          <polygon points="48,36 32,16 58,28" fill="#f472b6" stroke="#1d211f" stroke-width="2.2"/>
+          <polygon points="80,36 96,16 70,28" fill="#f472b6" stroke="#1d211f" stroke-width="2.2"/>
+          <path d="M38,60 C38,34 90,34 90,60 C90,82 76,94 64,94 C52,94 38,82 38,60 Z" fill="url(#fur-main-81)" stroke="#1d211f" stroke-width="2.5"/>
+          <rect x="44" y="44" width="40" height="24" rx="10" fill="#232826" stroke="#f472b6" stroke-width="2.2"/>
+          
+          
         </g>
-      </g>
-    </g>
-    <g class="layer-wireframe" stroke="#22d3ee" stroke-width="1.6" fill="none">
-      <line x1="44" y1="56" x2="52" y2="80"/><line x1="52" y1="80" x2="86" y2="82"/><line x1="86" y1="82" x2="108" y2="58"/>
-      <line x1="52" y1="80" x2="48" y2="108"/><line x1="60" y1="82" x2="60" y2="108"/>
-      <line x1="80" y1="82" x2="78" y2="108"/><line x1="88" y1="82" x2="90" y2="108"/>
-      <g fill="#facc15" stroke="#020617" stroke-width="1">
-        <circle cx="44" cy="56" r="2.8"/><circle cx="52" cy="80" r="2.8"/><circle cx="86" cy="82" r="2.8"/>
-      </g>
-    </g>
-  </g></g>
+        <animateTransform attributeName="transform" type="translate" values="0 0; 0 -5; 0 0" dur="1.6s" repeatCount="indefinite"/>
+      </g></g></g><g class="layer-wireframe" stroke="#1d6f8a" stroke-width="1.6" fill="none">
+      <line x1="46" y1="54" x2="58" y2="78"/><line x1="58" y1="78" x2="88" y2="80"/>
+      <line x1="56" y1="78" x2="52" y2="108"/><line x1="82" y1="80" x2="86" y2="108"/>
+      <g fill="#d49a2a" stroke="#1d211f" stroke-width="1"><circle cx="46" cy="54" r="2.6"/><circle cx="58" cy="78" r="2.6"/><circle cx="88" cy="80" r="2.6"/></g>
+    </g></g>
+    <g class="angle-view angle-left"><g class="skin-layer" transform="translate(64 64) scale(1) translate(-64 -64)"><g ><g class="rig-torso">
+        <path d="M26,48 C14,48 14,72 26,72" fill="none" stroke="#1d6f8a" stroke-width="6" stroke-linecap="round"/><path d="M102,48 C114,48 114,72 102,72" fill="none" stroke="#c94a29" stroke-width="6" stroke-linecap="round"/>
+        <g id="part-head">
+          <polygon points="48,36 32,16 58,28" fill="#f472b6" stroke="#1d211f" stroke-width="2.2"/>
+          <polygon points="80,36 96,16 70,28" fill="#f472b6" stroke="#1d211f" stroke-width="2.2"/>
+          <path d="M38,60 C38,34 90,34 90,60 C90,82 76,94 64,94 C52,94 38,82 38,60 Z" fill="url(#fur-main-81)" stroke="#1d211f" stroke-width="2.5"/>
+          <rect x="44" y="44" width="40" height="24" rx="10" fill="#232826" stroke="#f472b6" stroke-width="2.2"/>
+          <g id="part-mouth"><path d="M54,60 Q64,65 74,60" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/></g>
+          <g id="part-eyes"><path d="M43,49 Q54,43 53,49" fill="none" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round"/><circle cx="54" cy="47" r="1.2" fill="#fff"/></g>
+        </g>
+        <animateTransform attributeName="transform" type="translate" values="0 0; 0 -5; 0 0" dur="1.6s" repeatCount="indefinite"/>
+      </g></g></g><g class="layer-wireframe" stroke="#1d6f8a" stroke-width="1.6" fill="none">
+      <line x1="46" y1="54" x2="58" y2="78"/><line x1="58" y1="78" x2="88" y2="80"/>
+      <line x1="56" y1="78" x2="52" y2="108"/><line x1="82" y1="80" x2="86" y2="108"/>
+      <g fill="#d49a2a" stroke="#1d211f" stroke-width="1"><circle cx="46" cy="54" r="2.6"/><circle cx="58" cy="78" r="2.6"/><circle cx="88" cy="80" r="2.6"/></g>
+    </g></g>
+    <g class="angle-view angle-right"><g class="skin-layer" transform="translate(64 64) scale(1) translate(-64 -64)"><g transform="translate(128 0) scale(-1 1)"><g class="rig-torso">
+        <path d="M26,48 C14,48 14,72 26,72" fill="none" stroke="#1d6f8a" stroke-width="6" stroke-linecap="round"/><path d="M102,48 C114,48 114,72 102,72" fill="none" stroke="#c94a29" stroke-width="6" stroke-linecap="round"/>
+        <g id="part-head">
+          <polygon points="48,36 32,16 58,28" fill="#f472b6" stroke="#1d211f" stroke-width="2.2"/>
+          <polygon points="80,36 96,16 70,28" fill="#f472b6" stroke="#1d211f" stroke-width="2.2"/>
+          <path d="M38,60 C38,34 90,34 90,60 C90,82 76,94 64,94 C52,94 38,82 38,60 Z" fill="url(#fur-main-81)" stroke="#1d211f" stroke-width="2.5"/>
+          <rect x="44" y="44" width="40" height="24" rx="10" fill="#232826" stroke="#f472b6" stroke-width="2.2"/>
+          <g id="part-mouth"><path d="M54,60 Q64,65 74,60" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/></g>
+          <g id="part-eyes"><path d="M43,49 Q54,43 53,49" fill="none" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round"/><circle cx="54" cy="47" r="1.2" fill="#fff"/></g>
+        </g>
+        <animateTransform attributeName="transform" type="translate" values="0 0; 0 -5; 0 0" dur="1.6s" repeatCount="indefinite"/>
+      </g></g></g><g class="layer-wireframe" stroke="#1d6f8a" stroke-width="1.6" fill="none">
+      <line x1="46" y1="54" x2="58" y2="78"/><line x1="58" y1="78" x2="88" y2="80"/>
+      <line x1="56" y1="78" x2="52" y2="108"/><line x1="82" y1="80" x2="86" y2="108"/>
+      <g fill="#d49a2a" stroke="#1d211f" stroke-width="1"><circle cx="46" cy="54" r="2.6"/><circle cx="58" cy="78" r="2.6"/><circle cx="88" cy="80" r="2.6"/></g>
+    </g></g>
     <g id="layer-callout" class="layer-wireframe">
-      <text x="64" y="124" text-anchor="middle" font-family="monospace" font-weight="900" font-size="7" fill="#fde047" stroke="#020617" stroke-width="2" paint-order="stroke">CYBERSHREW • PROTOGEN</text>
+      <text x="64" y="124" text-anchor="middle" font-family="monospace" font-weight="900" font-size="7" fill="#1d211f" stroke="#fbf7ec" stroke-width="2" paint-order="stroke">CYBERSHREW / PROTOGEN</text>
     </g>
   </g>
   <metadata>
