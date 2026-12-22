@@ -130,6 +130,10 @@ export const TitleMenuScreen: React.FC<TitleMenuScreenProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [step, menuIdx, mainMenuItems.length, mostRecentSave]);
 
+  useEffect(() => {
+    if (step === 'MAIN_MENU') setMenuIdx(0);
+  }, [step]);
+
   const handleImportFile = (ev: React.ChangeEvent<HTMLInputElement>) => {
     const file = ev.target.files?.[0];
     ev.target.value = '';
@@ -164,8 +168,6 @@ export const TitleMenuScreen: React.FC<TitleMenuScreenProps> = ({
       {/* ================= CLASSIC CARTRIDGE TITLE SCREEN (NO STARTER PICKING) ================= */}
       {step === 'TITLE' && (
         <div
-          role="button"
-          tabIndex={0}
           onClick={() => {
             setStep('MAIN_MENU');
             setMenuIdx(0);

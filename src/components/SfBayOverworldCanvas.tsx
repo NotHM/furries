@@ -340,17 +340,26 @@ export const SfBayOverworldCanvas: React.FC<SfBayOverworldCanvasProps> = ({
       )}
 
       <div
-        ref={containerRef}
-        onClick={handleClickMap}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        role="img"
+        role="region"
         aria-label={interior ? `${interior.buildingName} Interior` : 'San Francisco Bay Area Overworld'}
-        className={`relative w-full ${
-          interior ? 'aspect-[18/14] max-h-[58vh]' : isWide ? 'aspect-[22/14] max-h-[58vh]' : 'aspect-[15/10]'
-        } rounded-lg gb-bezel overflow-hidden cursor-pointer select-none bg-[#232826]`}
+        className="relative w-full flex items-center justify-center rounded-lg gb-bezel overflow-hidden bg-[#232826]"
       >
-        <svg viewBox={`${camX * TILE_PX} ${camY * TILE_PX} ${viewW} ${viewH}`} className="w-full h-full block">
+        <div
+          ref={containerRef}
+          onClick={handleClickMap}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          style={{
+            aspectRatio: `${viewCols} / ${viewRows}`,
+            width: interior || isWide ? `min(100%, calc(58vh * ${viewCols} / ${viewRows}))` : '100%',
+          }}
+          className="relative cursor-pointer select-none mx-auto"
+        >
+          <svg
+            viewBox={`${camX * TILE_PX} ${camY * TILE_PX} ${viewW} ${viewH}`}
+            preserveAspectRatio="none"
+            className="w-full h-full block"
+          >
           {interiorLayout
             ? interiorLayout.tiles.map((row, y) =>
                 row.map((tile, x) =>
@@ -654,12 +663,13 @@ export const SfBayOverworldCanvas: React.FC<SfBayOverworldCanvasProps> = ({
           </div>
         </div>
 
-        {/* Live Mesh Quest Corner Badge */}
-        {!interior && hasActiveConvergenceEvent && (
-          <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-[#c94a29] border-2 border-[#d49a2a] text-[9.5px] font-black text-[#fbf7ec] flex items-center gap-1 pointer-events-none shadow">
-            <Radio className="w-3 h-3" /> MESH QUEST
-          </div>
-        )}
+          {/* Live Mesh Quest Corner Badge */}
+          {!interior && hasActiveConvergenceEvent && (
+            <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-[#c94a29] border-2 border-[#d49a2a] text-[9.5px] font-black text-[#fbf7ec] flex items-center gap-1 pointer-events-none shadow">
+              <Radio className="w-3 h-3" /> MESH QUEST
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
