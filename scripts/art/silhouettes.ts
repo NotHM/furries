@@ -33,25 +33,30 @@ export const SHARED_ARTICULATED_STYLES = `
   svg[data-qwen-svg][data-wireframe="true"] .layer-wireframe { display: inline; }
   svg[data-qwen-svg][data-wireframe="true"] .skin-layer { opacity: 0.28; }
 
+  svg[data-qwen-svg][data-state="idle"] .rig-torso { transform-origin: 64px 96px; animation: qwenBreathe 2.8s ease-in-out infinite; }
+  svg[data-qwen-svg][data-state="idle"] #part-eyes { transform-origin: 64px 48px; animation: qwenBlink 4.6s ease-in-out infinite; }
+
   svg[data-qwen-svg][data-state="walk"] .limb-leg-l { transform-origin: 54px 96px; animation: qwenStepL 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .limb-leg-r { transform-origin: 74px 96px; animation: qwenStepR 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .limb-arm-l { transform-origin: 46px 70px; animation: qwenStepR 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .limb-arm-r { transform-origin: 82px 70px; animation: qwenStepL 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .rig-torso  { animation: qwenWalkBob 0.42s ease-in-out infinite; }
 
-  svg[data-qwen-svg][data-state="attack"] .rig-root { animation: qwenLunge 0.34s steps(4) 1; }
-  svg[data-qwen-svg][data-state="hit"]    .rig-root { animation: qwenHit 0.28s steps(3) 2; }
-  svg[data-qwen-svg][data-state="faint"]  .rig-root { animation: qwenFaint 0.55s steps(6) forwards; }
+  svg[data-qwen-svg][data-state="attack"] .rig-root { animation: qwenLunge 0.38s cubic-bezier(0.22,1,0.36,1) 1; }
+  svg[data-qwen-svg][data-state="hit"]    .rig-root { animation: qwenHit 0.32s steps(3) 2; }
+  svg[data-qwen-svg][data-state="faint"]  .rig-root { animation: qwenFaint 0.65s ease-in forwards; }
   svg[data-qwen-svg][data-state="vibed"]  .rig-root { animation: qwenVibed 0.55s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="capture"] .rig-root { animation: qwenVibed 0.55s ease-in-out infinite; }
 
+  @keyframes qwenBreathe { 0%,100%{transform:scaleY(1) translateY(0px)} 50%{transform:scaleY(1.028) translateY(-1px)} }
+  @keyframes qwenBlink   { 0%,92%,100%{transform:scaleY(1)} 95%{transform:scaleY(0.12)} }
   @keyframes qwenStepL   { 0%,100%{transform:rotate(-12deg)} 50%{transform:rotate(12deg)} }
   @keyframes qwenStepR   { 0%,100%{transform:rotate(12deg)} 50%{transform:rotate(-12deg)} }
   @keyframes qwenWalkBob { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-2.5px)} }
-  @keyframes qwenLunge   { 0%,100%{transform:translate(0,0)} 50%{transform:translate(10px,-4px)} }
-  @keyframes qwenHit     { 0%,100%{opacity:1;transform:translate(0,0)} 50%{opacity:0.3;transform:translate(-5px,0)} }
-  @keyframes qwenFaint   { to{opacity:0;transform:translate(0,32px)} }
-  @keyframes qwenVibed   { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-6px)} }
+  @keyframes qwenLunge   { 0%{transform:translate(0,0)} 25%{transform:translate(-6px,2px)} 55%{transform:translate(16px,-6px) scale(1.05)} 100%{transform:translate(0,0)} }
+  @keyframes qwenHit     { 0%,100%{opacity:1;transform:translate(0,0)} 50%{opacity:0.28;transform:translate(-7px,1px)} }
+  @keyframes qwenFaint   { 0%{opacity:1;transform:translate(0,0) rotate(0deg)} 100%{opacity:0;transform:translate(0,34px) rotate(-14deg)} }
+  @keyframes qwenVibed   { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-7px)} }
 `;
 
 export function renderWireframeSkeleton(form: FurryBodyForm, angle: 'front' | 'back' | 'left' | 'right'): string {
@@ -94,7 +99,7 @@ function drawEyes(mood: EyeMood, iris: string, lx: number, rx: number, y: number
     return `<g id="part-eyes">${draw(lx, false)}${sideOnly ? '' : draw(rx, true)}</g>`;
   }
   const draw = (cx: number) =>
-    `<ellipse cx="${cx}" cy="${y}" rx="4.6" ry="5.2" fill="#fbf7ec" stroke="${INK}" stroke-width="1.9"/><ellipse cx="${cx}" cy="${y + 0.5}" rx="3" ry="3.6" fill="${safeIris}"/><circle cx="${cx}" cy="${y + 0.8}" r="1.7" fill="${INK}"/><circle cx="${cx - 1.3}" cy="${y - 1.6}" r="1.4" fill="#fff"/>`;
+    `<ellipse cx="${cx}" cy="${y}" rx="4.8" ry="5.5" fill="#fbf7ec" stroke="${INK}" stroke-width="2"/><path d="M${cx - 4.4},${y - 2.6} Q${cx},${y - 6.6} ${cx + 4.4},${y - 2.6}" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="${cx}" cy="${y + 0.5}" rx="3.2" ry="3.8" fill="${safeIris}"/><ellipse cx="${cx}" cy="${y + 0.9}" rx="1.8" ry="2.2" fill="${INK}"/><circle cx="${cx - 1.4}" cy="${y - 1.6}" r="1.5" fill="#fff"/><circle cx="${cx + 1.4}" cy="${y + 2}" r="0.7" fill="#fff" opacity="0.8"/>`;
   return `<g id="part-eyes">${draw(lx)}${sideOnly ? '' : draw(rx)}</g>`;
 }
 
@@ -598,5 +603,13 @@ export function renderSpeciesSilhouette(
   const animFallback = body.includes('<animateTransform')
     ? ''
     : '<animateTransform attributeName="transform" type="translate" values="0 0; 0 -2; 0 0" dur="2.2s" repeatCount="indefinite"/>';
-  return `<g class="skin-layer" transform="translate(64 64) scale(${spec.scaleMod}) translate(-64 -64)">${body}${animFallback}</g>${renderWireframeSkeleton(sp.bodyForm, angle)}`;
+  // Subtle cel-shaded sunlight rim aura for crisp v6 figure-ground separation
+  const rimGlow = spec.isLegendaryStyle
+    ? `<ellipse cx="64" cy="64" rx="46" ry="44" fill="${acc}" opacity="0.14"/>`
+    : `<ellipse cx="64" cy="112" rx="28" ry="4.5" fill="${hi}" opacity="0.18"/>`;
+  const cheekBlush =
+    !isBack && !isSide && (spec.eyeMood === 'bright' || spec.eyeMood === 'derpy')
+      ? `<ellipse cx="44" cy="56" rx="4" ry="2.2" fill="#e87a7a" opacity="0.32"/><ellipse cx="84" cy="56" rx="4" ry="2.2" fill="#e87a7a" opacity="0.32"/>`
+      : '';
+  return `<g class="skin-layer" transform="translate(64 64) scale(${spec.scaleMod}) translate(-64 -64)">${rimGlow}${body}${cheekBlush}${animFallback}</g>${renderWireframeSkeleton(sp.bodyForm, angle)}`;
 }

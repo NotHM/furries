@@ -502,14 +502,36 @@ export interface TrainerProfile {
   portraitSvgId?: string;
 }
 
+export type BattleVfxKind =
+  | 'SLASH'
+  | 'PROJECTILE'
+  | 'BEAM'
+  | 'WAVE'
+  | 'BURST'
+  | 'BUFF'
+  | 'DEBUFF'
+  | 'VIBE_HEART'
+  | 'STATUS_ICON';
+
 export interface BattleBeat {
   actor: 'PLAYER' | 'ENEMY' | 'ITEM' | 'CAPTURE' | 'SYSTEM';
+  phase?: 'ANNOUNCE' | 'ATTACK' | 'VFX' | 'RESULT' | 'STATUS' | 'HEAL' | 'VIBE' | 'FAINT' | 'EXP' | 'SWITCH' | 'SYSTEM';
   text: string;
   damage?: number;
   heal?: number;
   crit?: boolean;
   effectiveness?: number;
   targetSide?: 'PLAYER' | 'ENEMY';
+  moveName?: string;
+  moveType?: ElementalType;
+  moveCategory?: MoveCategory;
+  vfxKind?: BattleVfxKind;
+  playerHpAfter?: number;
+  enemyHpAfter?: number;
+  vibeAfter?: number;
+  bondAfter?: number;
+  durationMs?: number;
+  voiceClipId?: string;
 }
 
 export interface BattleState {

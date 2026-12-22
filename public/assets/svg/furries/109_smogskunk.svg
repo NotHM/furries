@@ -17,30 +17,35 @@
   svg[data-qwen-svg][data-wireframe="true"] .layer-wireframe { display: inline; }
   svg[data-qwen-svg][data-wireframe="true"] .skin-layer { opacity: 0.28; }
 
+  svg[data-qwen-svg][data-state="idle"] .rig-torso { transform-origin: 64px 96px; animation: qwenBreathe 2.8s ease-in-out infinite; }
+  svg[data-qwen-svg][data-state="idle"] #part-eyes { transform-origin: 64px 48px; animation: qwenBlink 4.6s ease-in-out infinite; }
+
   svg[data-qwen-svg][data-state="walk"] .limb-leg-l { transform-origin: 54px 96px; animation: qwenStepL 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .limb-leg-r { transform-origin: 74px 96px; animation: qwenStepR 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .limb-arm-l { transform-origin: 46px 70px; animation: qwenStepR 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .limb-arm-r { transform-origin: 82px 70px; animation: qwenStepL 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .rig-torso  { animation: qwenWalkBob 0.42s ease-in-out infinite; }
 
-  svg[data-qwen-svg][data-state="attack"] .rig-root { animation: qwenLunge 0.34s steps(4) 1; }
-  svg[data-qwen-svg][data-state="hit"]    .rig-root { animation: qwenHit 0.28s steps(3) 2; }
-  svg[data-qwen-svg][data-state="faint"]  .rig-root { animation: qwenFaint 0.55s steps(6) forwards; }
+  svg[data-qwen-svg][data-state="attack"] .rig-root { animation: qwenLunge 0.38s cubic-bezier(0.22,1,0.36,1) 1; }
+  svg[data-qwen-svg][data-state="hit"]    .rig-root { animation: qwenHit 0.32s steps(3) 2; }
+  svg[data-qwen-svg][data-state="faint"]  .rig-root { animation: qwenFaint 0.65s ease-in forwards; }
   svg[data-qwen-svg][data-state="vibed"]  .rig-root { animation: qwenVibed 0.55s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="capture"] .rig-root { animation: qwenVibed 0.55s ease-in-out infinite; }
 
+  @keyframes qwenBreathe { 0%,100%{transform:scaleY(1) translateY(0px)} 50%{transform:scaleY(1.028) translateY(-1px)} }
+  @keyframes qwenBlink   { 0%,92%,100%{transform:scaleY(1)} 95%{transform:scaleY(0.12)} }
   @keyframes qwenStepL   { 0%,100%{transform:rotate(-12deg)} 50%{transform:rotate(12deg)} }
   @keyframes qwenStepR   { 0%,100%{transform:rotate(12deg)} 50%{transform:rotate(-12deg)} }
   @keyframes qwenWalkBob { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-2.5px)} }
-  @keyframes qwenLunge   { 0%,100%{transform:translate(0,0)} 50%{transform:translate(10px,-4px)} }
-  @keyframes qwenHit     { 0%,100%{opacity:1;transform:translate(0,0)} 50%{opacity:0.3;transform:translate(-5px,0)} }
-  @keyframes qwenFaint   { to{opacity:0;transform:translate(0,32px)} }
-  @keyframes qwenVibed   { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-6px)} }
+  @keyframes qwenLunge   { 0%{transform:translate(0,0)} 25%{transform:translate(-6px,2px)} 55%{transform:translate(16px,-6px) scale(1.05)} 100%{transform:translate(0,0)} }
+  @keyframes qwenHit     { 0%,100%{opacity:1;transform:translate(0,0)} 50%{opacity:0.28;transform:translate(-7px,1px)} }
+  @keyframes qwenFaint   { 0%{opacity:1;transform:translate(0,0) rotate(0deg)} 100%{opacity:0;transform:translate(0,34px) rotate(-14deg)} }
+  @keyframes qwenVibed   { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-7px)} }
 </style>
   </defs>
   <g id="rig-root" class="rig-root">
     <ellipse id="part-shadow" cx="64" cy="113" rx="32" ry="6" fill="#1d211f" opacity="0.28"/>
-    <g class="angle-view angle-front"><g class="skin-layer" transform="translate(64 64) scale(1) translate(-64 -64)"><g ><g class="rig-torso">
+    <g class="angle-view angle-front"><g class="skin-layer" transform="translate(64 64) scale(1) translate(-64 -64)"><ellipse cx="64" cy="112" rx="28" ry="4.5" fill="#9a684b" opacity="0.18"/><g ><g class="rig-torso">
         <path d="M36,64 C28,32 56,14 64,22 C72,14 100,32 92,64 C98,86 78,104 64,96 C50,104 30,86 36,64 Z" fill="url(#fur-main-109)" stroke="#1d211f" stroke-width="2.5"/>
         <path d="M26,44 L38,54 M102,44 L90,54 M64,12 L64,26" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
         
@@ -49,12 +54,12 @@
           <g id="part-eyes"><circle cx="54" cy="48" r="4.6" fill="#fbf7ec" stroke="#1d211f" stroke-width="1.8"/><circle cx="55.1" cy="48.6" r="1.6" fill="#1d211f"/><circle cx="74" cy="48" r="4.6" fill="#fbf7ec" stroke="#1d211f" stroke-width="1.8"/><circle cx="75.1" cy="48.6" r="1.6" fill="#1d211f"/></g>
         </g>
         <animateTransform attributeName="transform" type="translate" values="0 0; 0 -6; 0 0" dur="1.8s" repeatCount="indefinite"/>
-      </g></g></g><g class="layer-wireframe" stroke="#1d6f8a" stroke-width="1.6" fill="none">
+      </g></g><ellipse cx="44" cy="56" rx="4" ry="2.2" fill="#e87a7a" opacity="0.32"/><ellipse cx="84" cy="56" rx="4" ry="2.2" fill="#e87a7a" opacity="0.32"/></g><g class="layer-wireframe" stroke="#1d6f8a" stroke-width="1.6" fill="none">
       <line x1="46" y1="54" x2="58" y2="78"/><line x1="58" y1="78" x2="88" y2="80"/>
       <line x1="56" y1="78" x2="52" y2="108"/><line x1="82" y1="80" x2="86" y2="108"/>
       <g fill="#d49a2a" stroke="#1d211f" stroke-width="1"><circle cx="46" cy="54" r="2.6"/><circle cx="58" cy="78" r="2.6"/><circle cx="88" cy="80" r="2.6"/></g>
     </g></g>
-    <g class="angle-view angle-back"><g class="skin-layer" transform="translate(64 64) scale(1) translate(-64 -64)"><g ><g class="rig-torso">
+    <g class="angle-view angle-back"><g class="skin-layer" transform="translate(64 64) scale(1) translate(-64 -64)"><ellipse cx="64" cy="112" rx="28" ry="4.5" fill="#9a684b" opacity="0.18"/><g ><g class="rig-torso">
         <path d="M36,64 C28,32 56,14 64,22 C72,14 100,32 92,64 C98,86 78,104 64,96 C50,104 30,86 36,64 Z" fill="url(#fur-main-109)" stroke="#1d211f" stroke-width="2.5"/>
         <path d="M26,44 L38,54 M102,44 L90,54 M64,12 L64,26" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
         
@@ -68,7 +73,7 @@
       <line x1="56" y1="78" x2="52" y2="108"/><line x1="82" y1="80" x2="86" y2="108"/>
       <g fill="#d49a2a" stroke="#1d211f" stroke-width="1"><circle cx="46" cy="54" r="2.6"/><circle cx="58" cy="78" r="2.6"/><circle cx="88" cy="80" r="2.6"/></g>
     </g></g>
-    <g class="angle-view angle-left"><g class="skin-layer" transform="translate(64 64) scale(1) translate(-64 -64)"><g ><g class="rig-torso">
+    <g class="angle-view angle-left"><g class="skin-layer" transform="translate(64 64) scale(1) translate(-64 -64)"><ellipse cx="64" cy="112" rx="28" ry="4.5" fill="#9a684b" opacity="0.18"/><g ><g class="rig-torso">
         <path d="M36,64 C28,32 56,14 64,22 C72,14 100,32 92,64 C98,86 78,104 64,96 C50,104 30,86 36,64 Z" fill="url(#fur-main-109)" stroke="#1d211f" stroke-width="2.5"/>
         <path d="M26,44 L38,54 M102,44 L90,54 M64,12 L64,26" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
         
@@ -82,7 +87,7 @@
       <line x1="56" y1="78" x2="52" y2="108"/><line x1="82" y1="80" x2="86" y2="108"/>
       <g fill="#d49a2a" stroke="#1d211f" stroke-width="1"><circle cx="46" cy="54" r="2.6"/><circle cx="58" cy="78" r="2.6"/><circle cx="88" cy="80" r="2.6"/></g>
     </g></g>
-    <g class="angle-view angle-right"><g class="skin-layer" transform="translate(64 64) scale(1) translate(-64 -64)"><g transform="translate(128 0) scale(-1 1)"><g class="rig-torso">
+    <g class="angle-view angle-right"><g class="skin-layer" transform="translate(64 64) scale(1) translate(-64 -64)"><ellipse cx="64" cy="112" rx="28" ry="4.5" fill="#9a684b" opacity="0.18"/><g transform="translate(128 0) scale(-1 1)"><g class="rig-torso">
         <path d="M36,64 C28,32 56,14 64,22 C72,14 100,32 92,64 C98,86 78,104 64,96 C50,104 30,86 36,64 Z" fill="url(#fur-main-109)" stroke="#1d211f" stroke-width="2.5"/>
         <path d="M26,44 L38,54 M102,44 L90,54 M64,12 L64,26" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
         

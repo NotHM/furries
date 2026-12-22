@@ -143,3 +143,66 @@
 .primal-glitch-high {
   animation: primal-glitch 2.8s steps(2) infinite;
 }
+
+/* Sequenced Battle VFX Keyframes */
+@keyframes vfxSlashAnim {
+  0% { opacity: 0; transform: scale(0.55) rotate(-14deg); }
+  25% { opacity: 1; transform: scale(1.08) rotate(0deg); }
+  100% { opacity: 0; transform: scale(1.22) rotate(8deg); }
+}
+.vfx-slash { transform-origin: center; transform-box: fill-box; animation: vfxSlashAnim 0.48s ease-out forwards; }
+
+@keyframes vfxBurstAnim {
+  0% { opacity: 0; transform: scale(0.35); }
+  35% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 0; transform: scale(1.38); }
+}
+.vfx-burst { transform-origin: center; transform-box: fill-box; animation: vfxBurstAnim 0.56s cubic-bezier(0.22,1,0.36,1) forwards; }
+
+@keyframes vfxProjP2E {
+  0% { transform: translate(0, 0) scale(0.7); opacity: 0.9; }
+  85% { transform: translate(260px, -127px) scale(1.15); opacity: 1; }
+  100% { transform: translate(268px, -132px) scale(1.4); opacity: 0; }
+}
+.vfx-proj-p2e { animation: vfxProjP2E 0.52s cubic-bezier(0.32,0,0.67,0) forwards; }
+
+@keyframes vfxProjE2P {
+  0% { transform: translate(0, 0) scale(0.7); opacity: 0.9; }
+  85% { transform: translate(-280px, 133px) scale(1.15); opacity: 1; }
+  100% { transform: translate(-288px, 138px) scale(1.4); opacity: 0; }
+}
+.vfx-proj-e2p { animation: vfxProjE2P 0.52s cubic-bezier(0.32,0,0.67,0) forwards; }
+
+@keyframes vfxBeamAnim {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  75% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+.vfx-beam { animation: vfxBeamAnim 0.58s ease-out forwards; }
+
+@keyframes vfxRingAnim {
+  0% { opacity: 0.95; transform: scale(0.45); }
+  100% { opacity: 0; transform: scale(1.45); }
+}
+.vfx-ring { transform-origin: center; transform-box: fill-box; animation: vfxRingAnim 0.6s ease-out forwards; }
+
+@keyframes vfxBuffAnim {
+  0% { opacity: 0; transform: translateY(18px); }
+  35% { opacity: 1; transform: translateY(0px); }
+  100% { opacity: 0; transform: translateY(-28px); }
+}
+.vfx-buff { animation: vfxBuffAnim 0.62s ease-out forwards; }
+
+@keyframes vfxDebuffAnim {
+  0% { opacity: 0; transform: translateY(-18px); }
+  35% { opacity: 1; transform: translateY(0px); }
+  100% { opacity: 0; transform: translateY(28px); }
+}
+.vfx-debuff { animation: vfxDebuffAnim 0.62s ease-out forwards; }
+
+@keyframes battleHitFlash {
+  0%, 100% { filter: brightness(1); }
+  30% { filter: brightness(2.2) contrast(1.2); }
+}
+.battle-hit-flash { animation: battleHitFlash 0.24s steps(2) 2; }

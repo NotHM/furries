@@ -5,7 +5,7 @@ import { ITEMS_DB } from '../src/data/items';
 import { SF_ZONES_DB } from '../src/data/sfWorld';
 import { SPECIES_DB } from '../src/data/species';
 import type { SpeciesDef, ZoneDef } from '../src/types/core';
-import { generateActorQwenSvg } from './art/actors';
+import { generateActorBustPortraitSvg, generateActorQwenSvg } from './art/actors';
 import { generateItemQwenSvg } from './art/items';
 import { SHARED_ARTICULATED_STYLES, liftHex, renderSpeciesSilhouette, shadeHex } from './art/silhouettes';
 import { getSpeciesArtSpec } from './art/speciesArtSpecs';
@@ -117,19 +117,24 @@ export function generatePortraitQwenSvg(
   primary: string,
   accent: string,
   isPrimalAi = false,
-  idx = 0
+  fallbackSpriteId = 'npc_citizen_m1'
 ): string {
   if (isPrimalAi) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-qwen-svg="1.0" data-portrait-id="${id}" data-angle="front" data-wireframe="false" data-state="idle">
-  <defs><style>${SHARED_ARTICULATED_STYLES}</style></defs>
+  <defs>
+    <radialGradient id="sys-glow" cx="0.5" cy="0.42" r="0.6">
+      <stop offset="0%" stop-color="#2c8fab"/><stop offset="100%" stop-color="#144554"/>
+    </radialGradient>
+    <style>${SHARED_ARTICULATED_STYLES}</style>
+  </defs>
   <g class="rig-root">
     <rect width="128" height="128" rx="14" fill="#232826" stroke="#c94a29" stroke-width="4"/>
     <g class="skin-layer">
-      <rect x="24" y="24" width="80" height="68" rx="12" fill="#1d6f8a" stroke="#d49a2a" stroke-width="3"/>
+      <rect x="20" y="20" width="88" height="72" rx="12" fill="url(#sys-glow)" stroke="#d49a2a" stroke-width="3"/>
       <g id="part-head">
-        <ellipse cx="64" cy="54" rx="22" ry="15" fill="#c94a29"/>
-        <rect x="61" y="42" width="6" height="24" fill="#fbf7ec"/>
-        <g id="part-mouth"><path d="M42,80 L54,84 L64,78 L74,84 L86,80" fill="none" stroke="#fbf7ec" stroke-width="3" stroke-linecap="round"/></g>
+        <ellipse cx="64" cy="50" rx="22" ry="15" fill="#c94a29" stroke="#1d211f" stroke-width="2"/>
+        <rect x="61" y="38" width="6" height="24" fill="#fbf7ec"/>
+        <g id="part-mouth"><path d="M40,76 L52,82 L64,74 L76,82 L88,76" fill="none" stroke="#fbf7ec" stroke-width="3" stroke-linecap="round"/></g>
       </g>
     </g>
     <text x="64" y="114" text-anchor="middle" font-family="monospace" font-weight="900" font-size="8.5" fill="#d49a2a">SYSTEM AI</text>
@@ -137,26 +142,7 @@ export function generatePortraitQwenSvg(
 </svg>`;
   }
 
-  const sampleSp = SPECIES_DB[(idx * 7 + 3) % SPECIES_DB.length];
-  const customSp: SpeciesDef = {
-    ...sampleSp,
-    id: 900 + idx,
-    svgGenome: { ...sampleSp.svgGenome, primaryColor: primary, secondaryColor: '#fbf7ec', accentColor: accent },
-  };
-  const spec = getSpeciesArtSpec(customSp);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-qwen-svg="1.0" data-portrait-id="${id}" data-angle="front" data-wireframe="false" data-state="idle">
-  <defs>
-    <linearGradient id="fur-main-${customSp.id}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="${liftHex(primary, 0.2)}"/><stop offset="100%" stop-color="${primary}"/>
-    </linearGradient>
-    <style>${SHARED_ARTICULATED_STYLES}</style>
-  </defs>
-  <g class="rig-root">
-    <rect width="128" height="128" rx="14" fill="#f5efe0" stroke="${accent}" stroke-width="4"/>
-    <g transform="translate(0 8) scale(0.95)">${renderSpeciesSilhouette(customSp, spec, 'front')}</g>
-    <text x="64" y="119" text-anchor="middle" font-family="monospace" font-weight="900" font-size="7.5" fill="#1d211f">${label.toUpperCase().slice(0, 16)}</text>
-  </g>
-</svg>`;
+  return generateActorBustPortraitSvg(id, label, fallbackSpriteId, primary, accent);
 }
 
 function main() {
@@ -190,7 +176,7 @@ function main() {
   let portraitCount = 0;
   fs.writeFileSync(
     path.join(portraitsDir, 'primal_overmind.svg'),
-    generatePortraitQwenSvg('primal_overmind', 'System AI', '#232826', '#c94a29', true, 0),
+    generatePortraitQwenSvg('primal_overmind', 'System AI', '#232826', '#c94a29', true, 'npc_primal_terminal'),
     'utf8'
   );
   portraitCount++;
@@ -205,17 +191,17 @@ function main() {
   ];
   BOSS_TRAINERS.forEach((b, i) => {
     const [p, a] = paletteCycle[i % paletteCycle.length];
-    fs.writeFileSync(path.join(portraitsDir, `${b.id}.svg`), generatePortraitQwenSvg(b.id, b.name, p, a, false, i), 'utf8');
+    fs.writeFileSync(path.join(portraitsDir, `${b.id}.svg`), generatePortraitQwenSvg(b.id, b.name, p, a, false, b.spriteSheetId), 'utf8');
     portraitCount++;
   });
   UNIQUE_NPCS.filter((n) => n.role !== 'PRIMAL_TERMINAL').forEach((n, i) => {
     const [p, a] = paletteCycle[(i + 2) % paletteCycle.length];
-    fs.writeFileSync(path.join(portraitsDir, `${n.id}.svg`), generatePortraitQwenSvg(n.id, n.name, p, a, false, i + 15), 'utf8');
+    fs.writeFileSync(path.join(portraitsDir, `${n.id}.svg`), generatePortraitQwenSvg(n.id, n.name, p, a, false, n.spriteSheetId), 'utf8');
     portraitCount++;
   });
 
   console.log(
-    `Generated PURE SVG assets (v5): ${SPECIES_DB.length} Furries, ${OVERWORLD_SPRITE_SHEETS.length + 1} Actors, ${ITEMS_DB.length} Items, ${SF_ZONES_DB.length} Locations, ${portraitCount} Portraits.`
+    `Generated PURE SVG assets (v6): ${SPECIES_DB.length} Furries, ${OVERWORLD_SPRITE_SHEETS.length + 1} Actors, ${ITEMS_DB.length} Items, ${SF_ZONES_DB.length} Locations, ${portraitCount} Bust Portraits.`
   );
 }
 

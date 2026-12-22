@@ -1,8 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-qwen-svg="1.0" data-portrait-id="npc_trade_6" data-angle="front" data-wireframe="false" data-state="idle">
   <defs>
-    <linearGradient id="fur-main-938" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#4a8ca1"/><stop offset="100%" stop-color="#1d6f8a"/>
+    <linearGradient id="pbg-npc_trade_6" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a0c3ce"/>
+      <stop offset="100%" stop-color="#5693a7"/>
     </linearGradient>
+    <radialGradient id="pspot-npc_trade_6" cx="0.5" cy="0.35" r="0.65">
+      <stop offset="0%" stop-color="#fbf7ec" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#1d6f8a" stop-opacity="0"/>
+    </radialGradient>
     <style>
   svg[data-qwen-svg] .angle-view { display: none; }
   svg[data-qwen-svg]:not([data-angle]) .angle-front,
@@ -15,44 +20,77 @@
   svg[data-qwen-svg][data-wireframe="true"] .layer-wireframe { display: inline; }
   svg[data-qwen-svg][data-wireframe="true"] .skin-layer { opacity: 0.28; }
 
+  svg[data-qwen-svg][data-state="idle"] .rig-torso { transform-origin: 64px 96px; animation: qwenBreathe 2.8s ease-in-out infinite; }
+  svg[data-qwen-svg][data-state="idle"] #part-eyes { transform-origin: 64px 48px; animation: qwenBlink 4.6s ease-in-out infinite; }
+
   svg[data-qwen-svg][data-state="walk"] .limb-leg-l { transform-origin: 54px 96px; animation: qwenStepL 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .limb-leg-r { transform-origin: 74px 96px; animation: qwenStepR 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .limb-arm-l { transform-origin: 46px 70px; animation: qwenStepR 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .limb-arm-r { transform-origin: 82px 70px; animation: qwenStepL 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .rig-torso  { animation: qwenWalkBob 0.42s ease-in-out infinite; }
 
-  svg[data-qwen-svg][data-state="attack"] .rig-root { animation: qwenLunge 0.34s steps(4) 1; }
-  svg[data-qwen-svg][data-state="hit"]    .rig-root { animation: qwenHit 0.28s steps(3) 2; }
-  svg[data-qwen-svg][data-state="faint"]  .rig-root { animation: qwenFaint 0.55s steps(6) forwards; }
+  svg[data-qwen-svg][data-state="attack"] .rig-root { animation: qwenLunge 0.38s cubic-bezier(0.22,1,0.36,1) 1; }
+  svg[data-qwen-svg][data-state="hit"]    .rig-root { animation: qwenHit 0.32s steps(3) 2; }
+  svg[data-qwen-svg][data-state="faint"]  .rig-root { animation: qwenFaint 0.65s ease-in forwards; }
   svg[data-qwen-svg][data-state="vibed"]  .rig-root { animation: qwenVibed 0.55s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="capture"] .rig-root { animation: qwenVibed 0.55s ease-in-out infinite; }
 
+  @keyframes qwenBreathe { 0%,100%{transform:scaleY(1) translateY(0px)} 50%{transform:scaleY(1.028) translateY(-1px)} }
+  @keyframes qwenBlink   { 0%,92%,100%{transform:scaleY(1)} 95%{transform:scaleY(0.12)} }
   @keyframes qwenStepL   { 0%,100%{transform:rotate(-12deg)} 50%{transform:rotate(12deg)} }
   @keyframes qwenStepR   { 0%,100%{transform:rotate(12deg)} 50%{transform:rotate(-12deg)} }
   @keyframes qwenWalkBob { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-2.5px)} }
-  @keyframes qwenLunge   { 0%,100%{transform:translate(0,0)} 50%{transform:translate(10px,-4px)} }
-  @keyframes qwenHit     { 0%,100%{opacity:1;transform:translate(0,0)} 50%{opacity:0.3;transform:translate(-5px,0)} }
-  @keyframes qwenFaint   { to{opacity:0;transform:translate(0,32px)} }
-  @keyframes qwenVibed   { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-6px)} }
+  @keyframes qwenLunge   { 0%{transform:translate(0,0)} 25%{transform:translate(-6px,2px)} 55%{transform:translate(16px,-6px) scale(1.05)} 100%{transform:translate(0,0)} }
+  @keyframes qwenHit     { 0%,100%{opacity:1;transform:translate(0,0)} 50%{opacity:0.28;transform:translate(-7px,1px)} }
+  @keyframes qwenFaint   { 0%{opacity:1;transform:translate(0,0) rotate(0deg)} 100%{opacity:0;transform:translate(0,34px) rotate(-14deg)} }
+  @keyframes qwenVibed   { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-7px)} }
 </style>
   </defs>
   <g class="rig-root">
-    <rect width="128" height="128" rx="14" fill="#f5efe0" stroke="#2c6e49" stroke-width="4"/>
-    <g transform="translate(0 8) scale(0.95)"><g class="skin-layer" transform="translate(64 64) scale(1) translate(-64 -64)"><g ><g class="rig-torso">
-        <path d="M38,94 C20,76 34,54 58,64 C78,72 104,64 102,92 C100,112 52,110 38,94 Z" fill="url(#fur-main-938)" stroke="#1d211f" stroke-width="2.6"/>
-        <path d="M46,84 Q64,96 90,88" fill="none" stroke="#fbf7ec" stroke-width="5" stroke-linecap="round"/>
-        <g id="part-head">
-          <path d="M44,34 L34,14 L56,28 Z M72,28 L94,14 L84,34 Z" fill="#2c6e49" stroke="#1d211f" stroke-width="2"/>
-          <ellipse cx="64" cy="48" rx="19" ry="16" fill="#1d6f8a" stroke="#1d211f" stroke-width="2.4"/>
-          <g id="part-mouth"><path d="M52,56 Q64,64 76,56" fill="none" stroke="#1d211f" stroke-width="2.2" stroke-linecap="round"/></g>
-          <g id="part-eyes"><ellipse cx="54" cy="48" rx="4.6" ry="5.2" fill="#fbf7ec" stroke="#1d211f" stroke-width="1.9"/><ellipse cx="54" cy="48.5" rx="3" ry="3.6" fill="#2c6e49"/><circle cx="54" cy="48.8" r="1.7" fill="#1d211f"/><circle cx="52.7" cy="46.4" r="1.4" fill="#fff"/><ellipse cx="74" cy="48" rx="4.6" ry="5.2" fill="#fbf7ec" stroke="#1d211f" stroke-width="1.9"/><ellipse cx="74" cy="48.5" rx="3" ry="3.6" fill="#2c6e49"/><circle cx="74" cy="48.8" r="1.7" fill="#1d211f"/><circle cx="72.7" cy="46.4" r="1.4" fill="#fff"/></g>
-        </g>
-        <animateTransform attributeName="transform" type="translate" values="0 0; 0 -3; 0 0" dur="1.5s" repeatCount="indefinite"/>
-      </g></g></g><g class="layer-wireframe" stroke="#1d6f8a" stroke-width="1.6" fill="none">
-    <line x1="64" y1="40" x2="64" y2="66"/><line x1="64" y1="66" x2="64" y2="92"/>
-    <line x1="46" y1="68" x2="82" y2="68"/><line x1="52" y1="92" x2="52" y2="110"/><line x1="76" y1="92" x2="76" y2="110"/>
-    <g fill="#d49a2a" stroke="#1d211f" stroke-width="1"><circle cx="64" cy="40" r="2.8"/><circle cx="64" cy="66" r="2.8"/><circle cx="64" cy="92" r="2.8"/></g>
-  </g></g>
-    <text x="64" y="119" text-anchor="middle" font-family="monospace" font-weight="900" font-size="7.5" fill="#1d211f">TRADER ROSA (TWI</text>
+    <rect width="128" height="128" rx="14" fill="url(#pbg-npc_trade_6)" stroke="#2c6e49" stroke-width="4"/>
+    <circle cx="64" cy="52" r="56" fill="url(#pspot-npc_trade_6)"/>
+    <g class="skin-layer" transform="translate(64 68) scale(1.28) translate(-64 -58)">
+      <g>
+    <path d="M46,60 Q64,57 82,60 L79,95 Q64,97 49,95 Z" fill="#c94a29" stroke="#1d211f" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M44,61 Q64,58 84,61 L83,68 Q64,65 45,68 Z" fill="#d16347" opacity="0.55"/>
+    <path d="M54,60 Q64,68 74,60 L71,94 L57,94 Z" fill="#fbf7ec" opacity="0.92"/><rect x="46" y="88" width="36" height="4" rx="1" fill="#1d211f" opacity="0.3"/>
+    
+    <path d="M43,92 L85,92" stroke="#9d3a20" stroke-width="2" opacity="0.45"/>
+  </g>
+      <g id="part-head">
+    <g id="part-ears"><g>
+      <path d="M45,35 L33,10 L58,26 Z" fill="#dda15e" stroke="#1d211f" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M46,31 L39,16 L54,27 Z" fill="#eab89b"/>
+      <path d="M33,10 L40,14 L36,18 Z" fill="#7a5934"/>
+      <path d="M83,35 L95,10 L70,26 Z" fill="#dda15e" stroke="#1d211f" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M82,31 L89,16 L74,27 Z" fill="#eab89b"/>
+      <path d="M95,10 L88,14 L92,18 Z" fill="#7a5934"/>
+    </g></g>
+    <ellipse cx="64" cy="44" rx="20.5" ry="18" fill="#dda15e" stroke="#1d211f" stroke-width="2.4"/>
+    <path d="M47,38 C52,27 76,27 81,38 C73,32 55,32 47,38 Z" fill="#e4b47e" opacity="0.5"/>
+    <path d="M42,46 L48,49 L44,52 M86,46 L80,49 L84,52" fill="#dda15e" stroke="#1d211f" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M56,28 Q61,20 65,27 Q70,22 73,29" fill="none" stroke="#9f7444" stroke-width="2" stroke-linecap="round"/>
+    <g>
+        <ellipse cx="64" cy="50.5" rx="11.5" ry="7.2" fill="#fcf0df" stroke="#1d211f" stroke-width="1.8"/>
+        <ellipse cx="64" cy="47.2" rx="3.5" ry="2.2" fill="#1d211f"/>
+        <g id="part-mouth"><path d="M58,51 Q64,55 70,51" fill="none" stroke="#1d211f" stroke-width="1.9" stroke-linecap="round"/></g>
+      </g>
+    <g id="part-eyes">
+        
+        <ellipse cx="54" cy="42" rx="3.8" ry="4.4" fill="#fbf7ec" stroke="#1d211f" stroke-width="1.7"/>
+        <ellipse cx="54" cy="42.5" rx="2.2" ry="2.8" fill="#2c6e49"/>
+        <circle cx="54" cy="42.5" r="1.3" fill="#1d211f"/>
+        <circle cx="52.9" cy="40.8" r="1.1" fill="#fff"/>
+        <ellipse cx="74" cy="42" rx="3.8" ry="4.4" fill="#fbf7ec" stroke="#1d211f" stroke-width="1.7"/>
+        <ellipse cx="74" cy="42.5" rx="2.2" ry="2.8" fill="#2c6e49"/>
+        <circle cx="74" cy="42.5" r="1.3" fill="#1d211f"/>
+        <circle cx="72.9" cy="40.8" r="1.1" fill="#fff"/>
+      </g>
+    
+    <ellipse cx="60" cy="24" rx="22" ry="8.5" transform="rotate(-7 60 24)" fill="#d49a2a" stroke="#1d211f" stroke-width="2"/><line x1="58" y1="16" x2="57" y2="12" stroke="#1d211f" stroke-width="2" stroke-linecap="round"/>
+  </g>
+    </g>
+    <rect x="4" y="102" width="120" height="22" rx="6" fill="#232826" opacity="0.92"/>
+    <text x="64" y="117" text-anchor="middle" font-family="monospace" font-weight="900" font-size="8.2" fill="#fbf7ec">TRADER ROSA (TWIN </text>
   </g>
 </svg>

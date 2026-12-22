@@ -11,6 +11,7 @@
     "preview": "bun --bun vite preview",
     "preview:pages": "bun scripts/preview_pages.ts",
     "assets:svg": "bun scripts/build_qwen_svgs.ts",
+    "build:voices": "bun scripts/generate_voices.ts",
     "assets:build": "bun run assets:svg",
     "test": "bun test",
     "audit:studio": "bun src/agents/runAgents.ts",

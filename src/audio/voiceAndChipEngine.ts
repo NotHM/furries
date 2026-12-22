@@ -125,19 +125,186 @@ class FurriesAudioAndVoiceEngine {
   private lastEngineLabel = 'Ready';
   private listeners = new Set<(s: VoicePlaybackStatus) => void>();
 
-  // Local Kokoro-82M Neural Human TTS state
+  // Local Kokoro-82M Neural Human TTS state (optional explicit mode)
   private kokoroInstance: KokoroInstanceLike | null = null;
   private kokoroLoading: Promise<boolean> | null = null;
 
+  // Tier 0: Pre-generated static local AI voice clips (Ollama Phonon -> compact MP3)
+  private manifestPromise: Promise<void> | null = null;
+  private manifest: {
+    clips: Record<
+      string,
+      {
+        id: string;
+        file: string;
+        speaker: string;
+        voiceProfileId: string;
+        phononVoice: string;
+        textKey: string;
+        zoneIds: string[];
+        preloadTier: 'boot' | 'zone' | 'battle' | 'on_demand';
+        bytes: number;
+      }
+    >;
+    textIndex: Record<string, string>;
+  } | null = null;
+  private clipBufferCache = new Map<string, AudioBuffer>();
+  private clipCacheBytes = 0;
+  private readonly MAX_CACHE_BYTES = 40 * 1024 * 1024;
+  private inflightFetches = new Map<string, Promise<AudioBuffer | null>>();
+
   constructor() {
     chiptuneMusic.setEnabled(this.settings.bgmEnabled);
-    // Pre-warm browser SpeechSynthesis voice list on load
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try {
         window.speechSynthesis.getVoices();
       } catch {
         // ignore
       }
+    }
+  }
+
+  private getVoiceBaseUrl(): string {
+    const base = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
+    const cleanBase = base.endsWith('/') ? base : `${base}/`;
+    return `${cleanBase}assets/audio/voices/`;
+  }
+
+  private normalizeTextKey(text: string): string {
+    return text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 140);
+  }
+
+  public async ensureManifestLoaded(): Promise<void> {
+    if (this.manifest) return;
+    if (this.manifestPromise) return this.manifestPromise;
+    if (typeof window === 'undefined' || typeof fetch !== 'function') return;
+
+    this.manifestPromise = (async () => {
+      try {
+        const res = await fetch(`${this.getVoiceBaseUrl()}manifest.json`);
+        if (res.ok) {
+          this.manifest = await res.json();
+        }
+      } catch {
+        // Gracefully skip if static manifest hasn't been built
+      }
+    })();
+    return this.manifestPromise;
+  }
+
+  private touchClipCache(clipId: string, buf: AudioBuffer) {
+    if (this.clipBufferCache.has(clipId)) {
+      this.clipBufferCache.delete(clipId);
+      this.clipBufferCache.set(clipId, buf);
+      return;
+    }
+    const approxBytes = buf.length * buf.numberOfChannels * 4;
+    while (this.clipCacheBytes + approxBytes > this.MAX_CACHE_BYTES && this.clipBufferCache.size > 0) {
+      const oldestKey = this.clipBufferCache.keys().next().value;
+      if (!oldestKey) break;
+      const oldBuf = this.clipBufferCache.get(oldestKey);
+      if (oldBuf) this.clipCacheBytes -= oldBuf.length * oldBuf.numberOfChannels * 4;
+      this.clipBufferCache.delete(oldestKey);
+    }
+    this.clipBufferCache.set(clipId, buf);
+    this.clipCacheBytes += approxBytes;
+  }
+
+  private async fetchAndDecodeClip(clipId: string): Promise<AudioBuffer | null> {
+    if (this.clipBufferCache.has(clipId)) {
+      const hit = this.clipBufferCache.get(clipId)!;
+      this.touchClipCache(clipId, hit);
+      return hit;
+    }
+    if (this.inflightFetches.has(clipId)) return this.inflightFetches.get(clipId)!;
+    const meta = this.manifest?.clips[clipId];
+    if (!meta) return null;
+    const ctx = this.getCtx();
+    if (!ctx) return null;
+
+    const p = (async () => {
+      try {
+        const res = await fetch(`${this.getVoiceBaseUrl()}${meta.file}`);
+        if (!res.ok) return null;
+        const arr = await res.arrayBuffer();
+        const decoded = await ctx.decodeAudioData(arr.slice(0));
+        this.touchClipCache(clipId, decoded);
+        return decoded;
+      } catch {
+        return null;
+      } finally {
+        this.inflightFetches.delete(clipId);
+      }
+    })();
+    this.inflightFetches.set(clipId, p);
+    return p;
+  }
+
+  private async prefetchClipIds(ids: string[]): Promise<void> {
+    if (this.settings.mode === 'OFF' || typeof window === 'undefined') return;
+    await this.ensureManifestLoaded();
+    if (!this.manifest) return;
+    const todo = ids.filter((id) => this.manifest!.clips[id] && !this.clipBufferCache.has(id));
+    // Low-concurrency background prefetch (2 at a time) so UI & audio never stutter
+    for (let i = 0; i < todo.length; i += 2) {
+      await Promise.all(todo.slice(i, i + 2).map((id) => this.fetchAndDecodeClip(id)));
+    }
+  }
+
+  public async preloadBootVoices(): Promise<void> {
+    await this.ensureManifestLoaded();
+    if (!this.manifest) return;
+    const bootIds = Object.values(this.manifest.clips)
+      .filter((c) => c.preloadTier === 'boot')
+      .map((c) => c.id);
+    await this.prefetchClipIds(bootIds);
+  }
+
+  public async prefetchZoneVoices(zoneId: string): Promise<void> {
+    await this.ensureManifestLoaded();
+    if (!this.manifest) return;
+    const zoneIds = Object.values(this.manifest.clips)
+      .filter((c) => c.zoneIds.includes(zoneId))
+      .map((c) => c.id);
+    await this.prefetchClipIds(zoneIds);
+  }
+
+  public async prefetchBattleVoices(trainerId: string): Promise<void> {
+    await this.ensureManifestLoaded();
+    if (!this.manifest) return;
+    const ids = [`${trainerId}_intro`, `${trainerId}_defeat`, 'xteam_intro_1', 'xteam_defeat_1'];
+    await this.prefetchClipIds(ids);
+  }
+
+  public async playClipIfExists(clipId: string, speakerOverride?: string): Promise<boolean> {
+    if (this.settings.mode === 'OFF') return false;
+    await this.ensureManifestLoaded();
+    const meta = this.manifest?.clips[clipId];
+    if (!meta) return false;
+    this.stopVoiceover();
+    const seq = this.speakSeq;
+    const buf = await this.fetchAndDecodeClip(clipId);
+    if (!buf || seq !== this.speakSeq) return false;
+    const ctx = this.getCtx();
+    if (!ctx) return false;
+    try {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const g = ctx.createGain();
+      g.gain.value = Math.max(0.1, Math.min(1, this.settings.voiceVolume));
+      src.connect(g);
+      g.connect(ctx.destination);
+      this.currentSource = src;
+      const label = `Local AI Voice (${meta.phononVoice})`;
+      this.lastEngineLabel = label;
+      this.startLipSyncPulse(speakerOverride ?? meta.speaker, label, seq);
+      src.onended = () => {
+        if (seq === this.speakSeq) this.stopVoiceover();
+      };
+      src.start();
+      return true;
+    } catch {
+      return false;
     }
   }
 
@@ -565,7 +732,27 @@ class FurriesAudioAndVoiceEngine {
     const cleanText = text.replace(/["*_]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 420);
     if (!cleanText) return this.lastEngineLabel;
 
-    // 1. Kokoro-82M Neural Human TTS (if already loaded or explicitly chosen!)
+    // 0. Pre-Generated Local AI Voice Clip (Ollama Phonon MP3 + LRU AudioBuffer Cache -> zero latency!)
+    if (this.settings.mode === 'AUTO' || this.settings.mode === 'TAURI_LOCAL_TTS') {
+      await this.ensureManifestLoaded();
+      if (this.manifest && seq === this.speakSeq) {
+        const key = this.normalizeTextKey(cleanText);
+        const exactClipId = this.manifest.textIndex[key];
+        const fallbackServiceId =
+          voiceProfileId === 'nurse_joy_gentle'
+            ? 'service_nurse_greeting'
+            : voiceProfileId === 'mart_clerk_upbeat'
+            ? 'service_clerk_greeting'
+            : undefined;
+        const targetId = exactClipId ?? (cleanText.toLowerCase().includes('welcome') ? fallbackServiceId : undefined);
+        if (targetId && this.manifest.clips[targetId]) {
+          const played = await this.playClipIfExists(targetId, speaker);
+          if (played) return this.lastEngineLabel;
+        }
+      }
+    }
+
+    // 1. Kokoro-82M Neural Human TTS (if explicitly chosen and loaded)
     if (
       (this.settings.mode === 'KOKORO_NEURAL' || (this.settings.mode === 'AUTO' && this.kokoroInstance)) &&
       typeof window !== 'undefined'

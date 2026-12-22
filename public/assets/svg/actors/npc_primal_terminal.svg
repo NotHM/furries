@@ -11,34 +11,40 @@
   svg[data-qwen-svg][data-wireframe="true"] .layer-wireframe { display: inline; }
   svg[data-qwen-svg][data-wireframe="true"] .skin-layer { opacity: 0.28; }
 
+  svg[data-qwen-svg][data-state="idle"] .rig-torso { transform-origin: 64px 96px; animation: qwenBreathe 2.8s ease-in-out infinite; }
+  svg[data-qwen-svg][data-state="idle"] #part-eyes { transform-origin: 64px 48px; animation: qwenBlink 4.6s ease-in-out infinite; }
+
   svg[data-qwen-svg][data-state="walk"] .limb-leg-l { transform-origin: 54px 96px; animation: qwenStepL 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .limb-leg-r { transform-origin: 74px 96px; animation: qwenStepR 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .limb-arm-l { transform-origin: 46px 70px; animation: qwenStepR 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .limb-arm-r { transform-origin: 82px 70px; animation: qwenStepL 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .rig-torso  { animation: qwenWalkBob 0.42s ease-in-out infinite; }
 
-  svg[data-qwen-svg][data-state="attack"] .rig-root { animation: qwenLunge 0.34s steps(4) 1; }
-  svg[data-qwen-svg][data-state="hit"]    .rig-root { animation: qwenHit 0.28s steps(3) 2; }
-  svg[data-qwen-svg][data-state="faint"]  .rig-root { animation: qwenFaint 0.55s steps(6) forwards; }
+  svg[data-qwen-svg][data-state="attack"] .rig-root { animation: qwenLunge 0.38s cubic-bezier(0.22,1,0.36,1) 1; }
+  svg[data-qwen-svg][data-state="hit"]    .rig-root { animation: qwenHit 0.32s steps(3) 2; }
+  svg[data-qwen-svg][data-state="faint"]  .rig-root { animation: qwenFaint 0.65s ease-in forwards; }
   svg[data-qwen-svg][data-state="vibed"]  .rig-root { animation: qwenVibed 0.55s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="capture"] .rig-root { animation: qwenVibed 0.55s ease-in-out infinite; }
 
+  @keyframes qwenBreathe { 0%,100%{transform:scaleY(1) translateY(0px)} 50%{transform:scaleY(1.028) translateY(-1px)} }
+  @keyframes qwenBlink   { 0%,92%,100%{transform:scaleY(1)} 95%{transform:scaleY(0.12)} }
   @keyframes qwenStepL   { 0%,100%{transform:rotate(-12deg)} 50%{transform:rotate(12deg)} }
   @keyframes qwenStepR   { 0%,100%{transform:rotate(12deg)} 50%{transform:rotate(-12deg)} }
   @keyframes qwenWalkBob { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-2.5px)} }
-  @keyframes qwenLunge   { 0%,100%{transform:translate(0,0)} 50%{transform:translate(10px,-4px)} }
-  @keyframes qwenHit     { 0%,100%{opacity:1;transform:translate(0,0)} 50%{opacity:0.3;transform:translate(-5px,0)} }
-  @keyframes qwenFaint   { to{opacity:0;transform:translate(0,32px)} }
-  @keyframes qwenVibed   { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-6px)} }
+  @keyframes qwenLunge   { 0%{transform:translate(0,0)} 25%{transform:translate(-6px,2px)} 55%{transform:translate(16px,-6px) scale(1.05)} 100%{transform:translate(0,0)} }
+  @keyframes qwenHit     { 0%,100%{opacity:1;transform:translate(0,0)} 50%{opacity:0.28;transform:translate(-7px,1px)} }
+  @keyframes qwenFaint   { 0%{opacity:1;transform:translate(0,0) rotate(0deg)} 100%{opacity:0;transform:translate(0,34px) rotate(-14deg)} }
+  @keyframes qwenVibed   { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-7px)} }
 </style></defs>
       <g class="rig-root">
-        <ellipse cx="64" cy="112" rx="24" ry="5" fill="#1d211f" opacity="0.35"/>
+        <ellipse cx="64" cy="113" rx="25" ry="5" fill="#1d211f" opacity="0.35"/>
         <g class="angle-view angle-front">
       <g class="skin-layer">
-        <rect x="26" y="24" width="76" height="62" rx="12" fill="#232826" stroke="#d49a2a" stroke-width="4"/>
-        <rect x="34" y="32" width="60" height="46" rx="8" fill="#1d6f8a"/>
-        <ellipse cx="64" cy="54" rx="16" ry="11" fill="#c94a29"/><rect x="61" y="44" width="6" height="20" fill="#fbf7ec"/>
-        <rect x="52" y="88" width="24" height="18" rx="4" fill="#374151" stroke="#1d211f" stroke-width="2.5"/>
+        <rect x="24" y="22" width="80" height="64" rx="12" fill="#232826" stroke="#d49a2a" stroke-width="4"/>
+        <rect x="33" y="31" width="62" height="46" rx="8" fill="#1d6f8a"/>
+        <ellipse cx="64" cy="52" rx="18" ry="12" fill="#c94a29"/><rect x="61" y="42" width="6" height="20" fill="#fbf7ec"/><path d="M44,68 L54,72 L64,66 L74,72 L84,68" fill="none" stroke="#fbf7ec" stroke-width="2.4" stroke-linecap="round"/>
+        <rect x="52" y="88" width="24" height="19" rx="4" fill="#374151" stroke="#1d211f" stroke-width="2.5"/>
+        <rect x="40" y="104" width="48" height="6" rx="3" fill="#232826"/>
       </g>
       <g class="layer-wireframe" stroke="#1d6f8a" stroke-width="1.6" fill="none">
     <line x1="64" y1="40" x2="64" y2="66"/><line x1="64" y1="66" x2="64" y2="92"/>
@@ -47,10 +53,11 @@
   </g>
     </g><g class="angle-view angle-back">
       <g class="skin-layer">
-        <rect x="26" y="24" width="76" height="62" rx="12" fill="#232826" stroke="#d49a2a" stroke-width="4"/>
-        <rect x="34" y="32" width="60" height="46" rx="8" fill="#1d6f8a"/>
-        <circle cx="64" cy="55" r="10" fill="#232826"/>
-        <rect x="52" y="88" width="24" height="18" rx="4" fill="#374151" stroke="#1d211f" stroke-width="2.5"/>
+        <rect x="24" y="22" width="80" height="64" rx="12" fill="#232826" stroke="#d49a2a" stroke-width="4"/>
+        <rect x="33" y="31" width="62" height="46" rx="8" fill="#1d6f8a"/>
+        <circle cx="64" cy="54" r="11" fill="#232826"/>
+        <rect x="52" y="88" width="24" height="19" rx="4" fill="#374151" stroke="#1d211f" stroke-width="2.5"/>
+        <rect x="40" y="104" width="48" height="6" rx="3" fill="#232826"/>
       </g>
       <g class="layer-wireframe" stroke="#1d6f8a" stroke-width="1.6" fill="none">
     <line x1="64" y1="40" x2="64" y2="66"/><line x1="64" y1="66" x2="64" y2="92"/>
@@ -59,10 +66,11 @@
   </g>
     </g><g class="angle-view angle-left">
       <g class="skin-layer">
-        <rect x="26" y="24" width="76" height="62" rx="12" fill="#232826" stroke="#d49a2a" stroke-width="4"/>
-        <rect x="34" y="32" width="60" height="46" rx="8" fill="#1d6f8a"/>
-        <ellipse cx="64" cy="54" rx="16" ry="11" fill="#c94a29"/><rect x="61" y="44" width="6" height="20" fill="#fbf7ec"/>
-        <rect x="52" y="88" width="24" height="18" rx="4" fill="#374151" stroke="#1d211f" stroke-width="2.5"/>
+        <rect x="24" y="22" width="80" height="64" rx="12" fill="#232826" stroke="#d49a2a" stroke-width="4"/>
+        <rect x="33" y="31" width="62" height="46" rx="8" fill="#1d6f8a"/>
+        <ellipse cx="64" cy="52" rx="18" ry="12" fill="#c94a29"/><rect x="61" y="42" width="6" height="20" fill="#fbf7ec"/><path d="M44,68 L54,72 L64,66 L74,72 L84,68" fill="none" stroke="#fbf7ec" stroke-width="2.4" stroke-linecap="round"/>
+        <rect x="52" y="88" width="24" height="19" rx="4" fill="#374151" stroke="#1d211f" stroke-width="2.5"/>
+        <rect x="40" y="104" width="48" height="6" rx="3" fill="#232826"/>
       </g>
       <g class="layer-wireframe" stroke="#1d6f8a" stroke-width="1.6" fill="none">
       <line x1="46" y1="54" x2="58" y2="78"/><line x1="58" y1="78" x2="88" y2="80"/>
@@ -71,10 +79,11 @@
     </g>
     </g><g class="angle-view angle-right">
       <g class="skin-layer">
-        <rect x="26" y="24" width="76" height="62" rx="12" fill="#232826" stroke="#d49a2a" stroke-width="4"/>
-        <rect x="34" y="32" width="60" height="46" rx="8" fill="#1d6f8a"/>
-        <ellipse cx="64" cy="54" rx="16" ry="11" fill="#c94a29"/><rect x="61" y="44" width="6" height="20" fill="#fbf7ec"/>
-        <rect x="52" y="88" width="24" height="18" rx="4" fill="#374151" stroke="#1d211f" stroke-width="2.5"/>
+        <rect x="24" y="22" width="80" height="64" rx="12" fill="#232826" stroke="#d49a2a" stroke-width="4"/>
+        <rect x="33" y="31" width="62" height="46" rx="8" fill="#1d6f8a"/>
+        <ellipse cx="64" cy="52" rx="18" ry="12" fill="#c94a29"/><rect x="61" y="42" width="6" height="20" fill="#fbf7ec"/><path d="M44,68 L54,72 L64,66 L74,72 L84,68" fill="none" stroke="#fbf7ec" stroke-width="2.4" stroke-linecap="round"/>
+        <rect x="52" y="88" width="24" height="19" rx="4" fill="#374151" stroke="#1d211f" stroke-width="2.5"/>
+        <rect x="40" y="104" width="48" height="6" rx="3" fill="#232826"/>
       </g>
       <g class="layer-wireframe" stroke="#1d6f8a" stroke-width="1.6" fill="none">
       <line x1="46" y1="54" x2="58" y2="78"/><line x1="58" y1="78" x2="88" y2="80"/>

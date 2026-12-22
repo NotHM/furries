@@ -9,6 +9,7 @@ import {
 import { BATTLE_GENRE_LIST } from '../audio/chiptuneMusic';
 import { VOICE_CAST_MATRIX } from '../audio/voiceAndChipEngine';
 import { PRIMAL_STAGES } from '../engine/primalAiDirector';
+import { getCurrentStoryObjective, STORY_FLAGS } from '../data/storyArc';
 import {
   BOSS_TRAINERS,
   NPCS_DB,
@@ -660,5 +661,93 @@ describe('3. Pure Multi-Angle Qwen-SVG Assets, Local AI ActionGuard, GPS Sync & 
     expect(titleSrc).toContain('NEW GAME');
     expect(titleSrc).toContain('SAVE FILES');
     expect(titleSrc).not.toContain('Adopt Your Starter');
+  });
+
+  test('Sequenced Battle Choreography: ordered beats with exact HP snapshots', () => {
+    const start = {
+      ...createInitialGameState({ playerName: 'Pace', sku: 'APEX_RED', starterSpeciesId: 4 }),
+      phase: 'playing' as const,
+    };
+    const wild = startWildBattle(start, 16, 4);
+    const turn = executeBattleMove(wild, 0, () => 0.45);
+    const beats = turn.battle?.lastBeats ?? [];
+    expect(beats.length).toBeGreaterThanOrEqual(2);
+    expect(beats[0].phase).toBe('ANNOUNCE');
+    expect(beats.some((b) => b.phase === 'ATTACK' && Boolean(b.vfxKind))).toBe(true);
+    const lastWithEnemyHp = [...beats].reverse().find((b) => typeof b.enemyHpAfter === 'number');
+    expect(lastWithEnemyHp?.enemyHpAfter).toBe(turn.battle?.enemyTeam[0].currentHp);
+    const lastWithPlayerHp = [...beats].reverse().find((b) => typeof b.playerHpAfter === 'number');
+    expect(lastWithPlayerHp?.playerHpAfter).toBe(turn.party[0].currentHp);
+    const vibed = performVibeAction(wild, 'BOOP', () => 0.5);
+    expect(vibed.battle?.lastBeats?.[0].phase).toBe('VIBE');
+    expect(vibed.battle?.lastBeats?.[0].vfxKind).toBe('VIBE_HEART');
+  });
+
+  test('5-Act Story Arc: pre-starter rival guard, Prism Tower Spirit Lens gate, CEO Lease gate, and true Bust Portraits', () => {
+    const fresh = {
+      ...createInitialGameState({ playerName: 'Plot', awaitingStarterChoice: true }),
+      phase: 'playing' as const,
+      activeInterior: null,
+    };
+    expect(getCurrentStoryObjective(fresh).act).toBe(1);
+    expect(getCurrentStoryObjective(fresh).title).toBe('Meet Your Starter Pal');
+
+    const rival = TRAINERS_DB.find((t) => t.id === 'story_rival_1')!;
+    const bumped = movePlayerOnMap({ ...fresh, playerX: rival.x - 1, playerY: rival.y }, 1, 0, () => 0.99);
+    expect(bumped.state.battle).toBeNull();
+    expect(bumped.state.toast).toContain('Bio-Lab');
+
+    const adopted = adoptStarterFurry(fresh, 4).state;
+    const emb = ZONE_BY_ID['sf_embarcadero'];
+    const prismPortal = emb.portals.find((p) => p.targetZoneId === 'salesforce_prism_tower')!;
+    const lockedTry = movePlayerOnMap(
+      { ...adopted, zoneId: 'sf_embarcadero', playerX: prismPortal.x - 1, playerY: prismPortal.y },
+      1,
+      0,
+      () => 0.99
+    );
+    expect(lockedTry.state.zoneId).toBe('sf_embarcadero');
+    expect(lockedTry.state.toast).toContain('Spirit Lens');
+
+    const ceoBefore = executeValidatedNpcAction(adopted, 'npc_prism_ceo', 'GIVE_KEY_ITEM');
+    expect(ceoBefore.ok).toBe(false);
+    expect(ceoBefore.message).toContain('Floor 8');
+
+    const liberated = {
+      ...adopted,
+      badges: [1, 2, 3, 4],
+      storyFlags: [...adopted.storyFlags, STORY_FLAGS.SPIRIT_LENS_OBTAINED, STORY_FLAGS.PRISM_LIBERATED],
+    };
+    expect(getCurrentStoryObjective(liberated).act).toBe(4);
+    const ceoAfter = executeValidatedNpcAction(liberated, 'npc_prism_ceo', 'GIVE_KEY_ITEM');
+    expect(ceoAfter.ok).toBe(true);
+    expect(ceoAfter.message).toContain('Rent-Controlled');
+
+    const brocktonSvg = fs.readFileSync(
+      path.resolve(process.cwd(), 'public/assets/svg/portraits/boss_gym_1.svg'),
+      'utf8'
+    );
+    expect(brocktonSvg).not.toContain('fur-main-90');
+    expect(brocktonSvg).toContain('LEADER BROCKTON');
+  });
+
+  test('Local AI Voice Manifest: all generated MP3 clips exist, are non-empty, and stay within Pages budget', () => {
+    const manifestPath = path.resolve(process.cwd(), 'public/assets/audio/voices/manifest.json');
+    expect(fs.existsSync(manifestPath)).toBe(true);
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as {
+      clipCount: number;
+      totalBytes: number;
+      clips: Record<string, { file: string; bytes: number; textKey: string }>;
+      textIndex: Record<string, string>;
+    };
+    expect(manifest.clipCount).toBeGreaterThanOrEqual(80);
+    expect(manifest.totalBytes).toBeLessThan(8 * 1024 * 1024);
+    for (const [id, clip] of Object.entries(manifest.clips)) {
+      const mp3 = path.resolve(process.cwd(), 'public/assets/audio/voices', clip.file);
+      expect(fs.existsSync(mp3)).toBe(true);
+      expect(fs.statSync(mp3).size).toBeGreaterThan(500);
+      expect(manifest.textIndex[clip.textKey]).toBeDefined();
+      expect(id.length).toBeGreaterThan(2);
+    }
   });
 });

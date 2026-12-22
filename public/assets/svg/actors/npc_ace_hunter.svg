@@ -11,45 +11,93 @@
   svg[data-qwen-svg][data-wireframe="true"] .layer-wireframe { display: inline; }
   svg[data-qwen-svg][data-wireframe="true"] .skin-layer { opacity: 0.28; }
 
+  svg[data-qwen-svg][data-state="idle"] .rig-torso { transform-origin: 64px 96px; animation: qwenBreathe 2.8s ease-in-out infinite; }
+  svg[data-qwen-svg][data-state="idle"] #part-eyes { transform-origin: 64px 48px; animation: qwenBlink 4.6s ease-in-out infinite; }
+
   svg[data-qwen-svg][data-state="walk"] .limb-leg-l { transform-origin: 54px 96px; animation: qwenStepL 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .limb-leg-r { transform-origin: 74px 96px; animation: qwenStepR 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .limb-arm-l { transform-origin: 46px 70px; animation: qwenStepR 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .limb-arm-r { transform-origin: 82px 70px; animation: qwenStepL 0.42s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="walk"] .rig-torso  { animation: qwenWalkBob 0.42s ease-in-out infinite; }
 
-  svg[data-qwen-svg][data-state="attack"] .rig-root { animation: qwenLunge 0.34s steps(4) 1; }
-  svg[data-qwen-svg][data-state="hit"]    .rig-root { animation: qwenHit 0.28s steps(3) 2; }
-  svg[data-qwen-svg][data-state="faint"]  .rig-root { animation: qwenFaint 0.55s steps(6) forwards; }
+  svg[data-qwen-svg][data-state="attack"] .rig-root { animation: qwenLunge 0.38s cubic-bezier(0.22,1,0.36,1) 1; }
+  svg[data-qwen-svg][data-state="hit"]    .rig-root { animation: qwenHit 0.32s steps(3) 2; }
+  svg[data-qwen-svg][data-state="faint"]  .rig-root { animation: qwenFaint 0.65s ease-in forwards; }
   svg[data-qwen-svg][data-state="vibed"]  .rig-root { animation: qwenVibed 0.55s ease-in-out infinite; }
   svg[data-qwen-svg][data-state="capture"] .rig-root { animation: qwenVibed 0.55s ease-in-out infinite; }
 
+  @keyframes qwenBreathe { 0%,100%{transform:scaleY(1) translateY(0px)} 50%{transform:scaleY(1.028) translateY(-1px)} }
+  @keyframes qwenBlink   { 0%,92%,100%{transform:scaleY(1)} 95%{transform:scaleY(0.12)} }
   @keyframes qwenStepL   { 0%,100%{transform:rotate(-12deg)} 50%{transform:rotate(12deg)} }
   @keyframes qwenStepR   { 0%,100%{transform:rotate(12deg)} 50%{transform:rotate(-12deg)} }
   @keyframes qwenWalkBob { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-2.5px)} }
-  @keyframes qwenLunge   { 0%,100%{transform:translate(0,0)} 50%{transform:translate(10px,-4px)} }
-  @keyframes qwenHit     { 0%,100%{opacity:1;transform:translate(0,0)} 50%{opacity:0.3;transform:translate(-5px,0)} }
-  @keyframes qwenFaint   { to{opacity:0;transform:translate(0,32px)} }
-  @keyframes qwenVibed   { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-6px)} }
+  @keyframes qwenLunge   { 0%{transform:translate(0,0)} 25%{transform:translate(-6px,2px)} 55%{transform:translate(16px,-6px) scale(1.05)} 100%{transform:translate(0,0)} }
+  @keyframes qwenHit     { 0%,100%{opacity:1;transform:translate(0,0)} 50%{opacity:0.28;transform:translate(-7px,1px)} }
+  @keyframes qwenFaint   { 0%{opacity:1;transform:translate(0,0) rotate(0deg)} 100%{opacity:0;transform:translate(0,34px) rotate(-14deg)} }
+  @keyframes qwenVibed   { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-7px)} }
 </style></defs>
     <g class="rig-root">
-      <ellipse cx="64" cy="113" rx="26" ry="5.5" fill="#1d211f" opacity="0.35"/>
+      <ellipse cx="64" cy="114" rx="26" ry="5.5" fill="#1d211f" opacity="0.32"/>
       <g class="angle-view angle-front" >
       <g class="skin-layer">
-        <g id="part-tail"><path d="M76,88 C98,86 106,66 94,58 C86,66 82,76 72,84 Z" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2"/><animateTransform attributeName="transform" type="rotate" values="-5 74 86; 7 74 86; -5 74 86" dur="1.15s" repeatCount="indefinite"/></g>
-        <g class="limb-leg-l"><rect x="49" y="92" width="11" height="19" rx="4.5" fill="#374151" stroke="#1d211f" stroke-width="2.1"/></g>
-        <g class="limb-leg-r"><rect x="68" y="92" width="11" height="19" rx="4.5" fill="#1f2937" stroke="#1d211f" stroke-width="2.1"/></g>
+        <g id="part-tail"><path d="M72,86 C96,96 114,72 104,48 C96,52 94,58 92,62 C88,68 82,76 70,82 Z" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2"/><path d="M104,48 C100,56 96,62 92,60 C98,52 100,48 104,48 Z" fill="#f0dac5"/><animateTransform attributeName="transform" type="rotate" values="-5 74 84; 7 74 84; -5 74 84" dur="1.2s" repeatCount="indefinite"/></g>
+        <g class="limb-leg-l">
+          <rect x="48" y="92" width="12" height="17" rx="4.5" fill="#232826" stroke="#1d211f" stroke-width="2.1"/>
+          <ellipse cx="53" cy="110" rx="8" ry="4.5" fill="#5c331a" stroke="#1d211f" stroke-width="1.9"/>
+        </g>
+        <g class="limb-leg-r">
+          <rect x="68" y="92" width="12" height="17" rx="4.5" fill="#1c201e" stroke="#1d211f" stroke-width="2.1"/>
+          <ellipse cx="75" cy="110" rx="8" ry="4.5" fill="#5c331a" stroke="#1d211f" stroke-width="1.9"/>
+        </g>
         <g class="rig-torso">
-          <rect x="44" y="60" width="40" height="36" rx="9" fill="#9c4221" stroke="#1d211f" stroke-width="2.4"/>
-          <rect x="57" y="62" width="14" height="30" rx="3" fill="#fbf7ec" opacity="0.88"/>
-          <g class="limb-arm-l"><rect x="34" y="64" width="10" height="22" rx="4.5" fill="#9c4221" stroke="#1d211f" stroke-width="2.1"/></g>
-          <g class="limb-arm-r"><rect x="84" y="64" width="10" height="22" rx="4.5" fill="#9c4221" stroke="#1d211f" stroke-width="2.1"/></g>
-          <rect x="30" y="70" width="14" height="18" rx="4" fill="#9c4221" stroke="#1d211f" stroke-width="2"/>
-          <g id="part-head">
-            <g id="part-ears"><polygon points="46,34 36,12 58,27" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2"/><polygon points="82,34 92,12 70,27" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2"/></g>
-            <ellipse cx="64" cy="44" rx="19" ry="17" fill="#7f4f24" stroke="#1d211f" stroke-width="2.4"/>
-            <rect x="44" y="30" width="40" height="6" rx="2" fill="#fbf7ec" stroke="#1d211f" stroke-width="1.6"/>
-            <circle cx="55" cy="43" r="3" fill="#1d211f"/><circle cx="73" cy="43" r="3" fill="#1d211f"/><circle cx="54" cy="42" r="1" fill="#fff"/><circle cx="72" cy="42" r="1" fill="#fff"/>
+          <g>
+    <path d="M43,60 Q64,56 85,60 L82,95 Q64,98 46,95 Z" fill="#9c4221" stroke="#1d211f" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M44,61 Q64,58 84,61 L83,68 Q64,65 45,68 Z" fill="#aa5c40" opacity="0.55"/>
+    <path d="M54,60 Q64,68 74,60 L71,94 L57,94 Z" fill="#fbf7ec" opacity="0.92"/><rect x="46" y="88" width="36" height="4" rx="1" fill="#1d211f" opacity="0.3"/>
+    
+    <path d="M43,92 L85,92" stroke="#7a331a" stroke-width="2" opacity="0.45"/>
+  </g>
+          <g class="limb-arm-l">
+            <rect x="33" y="63" width="10" height="21" rx="4.5" fill="#9c4221" stroke="#1d211f" stroke-width="2.1"/>
+            <circle cx="38" cy="86" r="4.8" fill="#7f4f24" stroke="#1d211f" stroke-width="1.9"/>
           </g>
+          <g class="limb-arm-r">
+            <rect x="85" y="63" width="10" height="21" rx="4.5" fill="#86391c" stroke="#1d211f" stroke-width="2.1"/>
+            <circle cx="90" cy="86" r="4.8" fill="#7f4f24" stroke="#1d211f" stroke-width="1.9"/>
+          </g>
+          <g><rect x="28" y="68" width="16" height="20" rx="4.5" fill="#9c4221" stroke="#1d211f" stroke-width="2"/><rect x="30" y="72" width="12" height="4" rx="1" fill="#d49a2a"/></g>
+          <g id="part-head">
+    <g id="part-ears"><g>
+      <path d="M45,35 L33,10 L58,26 Z" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M46,31 L39,16 L54,27 Z" fill="#c99375"/>
+      <path d="M33,10 L40,14 L36,18 Z" fill="#462b14"/>
+      <path d="M83,35 L95,10 L70,26 Z" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M82,31 L89,16 L74,27 Z" fill="#c99375"/>
+      <path d="M95,10 L88,14 L92,18 Z" fill="#462b14"/>
+    </g></g>
+    <ellipse cx="64" cy="44" rx="20.5" ry="18" fill="#7f4f24" stroke="#1d211f" stroke-width="2.4"/>
+    <path d="M47,38 C52,27 76,27 81,38 C73,32 55,32 47,38 Z" fill="#997250" opacity="0.5"/>
+    <path d="M42,46 L48,49 L44,52 M86,46 L80,49 L84,52" fill="#7f4f24" stroke="#1d211f" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M56,28 Q61,20 65,27 Q70,22 73,29" fill="none" stroke="#5b391a" stroke-width="2" stroke-linecap="round"/>
+    <g>
+        <ellipse cx="64" cy="50.5" rx="11.5" ry="7.2" fill="#f0dac5" stroke="#1d211f" stroke-width="1.8"/>
+        <ellipse cx="64" cy="47.2" rx="3.5" ry="2.2" fill="#1d211f"/>
+        <g id="part-mouth"><path d="M58,52 L64,50 L70,52" fill="none" stroke="#1d211f" stroke-width="1.9" stroke-linecap="round"/></g>
+      </g>
+    <g id="part-eyes">
+        <path d="M49,35 L58,38 M79,35 L70,38" stroke="#1d211f" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="54" cy="42" rx="3.8" ry="4.4" fill="#fbf7ec" stroke="#1d211f" stroke-width="1.7"/>
+        <ellipse cx="54" cy="42.5" rx="2.2" ry="2.8" fill="#c94a29"/>
+        <circle cx="54" cy="42.5" r="1.3" fill="#1d211f"/>
+        <circle cx="52.9" cy="40.8" r="1.1" fill="#fff"/>
+        <ellipse cx="74" cy="42" rx="3.8" ry="4.4" fill="#fbf7ec" stroke="#1d211f" stroke-width="1.7"/>
+        <ellipse cx="74" cy="42.5" rx="2.2" ry="2.8" fill="#c94a29"/>
+        <circle cx="74" cy="42.5" r="1.3" fill="#1d211f"/>
+        <circle cx="72.9" cy="40.8" r="1.1" fill="#fff"/>
+      </g>
+    
+    <path d="M44,31 C44,16 84,16 84,31 Z" fill="#6c4430" stroke="#1d211f" stroke-width="2"/><rect x="47" y="23" width="13" height="9" rx="4" fill="#d49a2a" stroke="#1d211f" stroke-width="1.6"/><rect x="68" y="23" width="13" height="9" rx="4" fill="#d49a2a" stroke="#1d211f" stroke-width="1.6"/>
+  </g>
         </g>
       </g>
       <g class="layer-wireframe" stroke="#1d6f8a" stroke-width="1.6" fill="none">
@@ -59,21 +107,50 @@
   </g>
     </g><g class="angle-view angle-back" >
       <g class="skin-layer">
-        <g id="part-tail"><path d="M76,88 C98,86 106,66 94,58 C86,66 82,76 72,84 Z" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2"/><animateTransform attributeName="transform" type="rotate" values="-5 74 86; 7 74 86; -5 74 86" dur="1.15s" repeatCount="indefinite"/></g>
-        <g class="limb-leg-l"><rect x="49" y="92" width="11" height="19" rx="4.5" fill="#374151" stroke="#1d211f" stroke-width="2.1"/></g>
-        <g class="limb-leg-r"><rect x="68" y="92" width="11" height="19" rx="4.5" fill="#1f2937" stroke="#1d211f" stroke-width="2.1"/></g>
+        <g id="part-tail"><path d="M72,86 C96,96 114,72 104,48 C96,52 94,58 92,62 C88,68 82,76 70,82 Z" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2"/><path d="M104,48 C100,56 96,62 92,60 C98,52 100,48 104,48 Z" fill="#f0dac5"/><animateTransform attributeName="transform" type="rotate" values="-5 74 84; 7 74 84; -5 74 84" dur="1.2s" repeatCount="indefinite"/></g>
+        <g class="limb-leg-l">
+          <rect x="48" y="92" width="12" height="17" rx="4.5" fill="#232826" stroke="#1d211f" stroke-width="2.1"/>
+          <ellipse cx="53" cy="110" rx="8" ry="4.5" fill="#5c331a" stroke="#1d211f" stroke-width="1.9"/>
+        </g>
+        <g class="limb-leg-r">
+          <rect x="68" y="92" width="12" height="17" rx="4.5" fill="#1c201e" stroke="#1d211f" stroke-width="2.1"/>
+          <ellipse cx="75" cy="110" rx="8" ry="4.5" fill="#5c331a" stroke="#1d211f" stroke-width="1.9"/>
+        </g>
         <g class="rig-torso">
-          <rect x="44" y="60" width="40" height="36" rx="9" fill="#9c4221" stroke="#1d211f" stroke-width="2.4"/>
-          
-          <g class="limb-arm-l"><rect x="34" y="64" width="10" height="22" rx="4.5" fill="#9c4221" stroke="#1d211f" stroke-width="2.1"/></g>
-          <g class="limb-arm-r"><rect x="84" y="64" width="10" height="22" rx="4.5" fill="#9c4221" stroke="#1d211f" stroke-width="2.1"/></g>
-          <rect x="30" y="70" width="14" height="18" rx="4" fill="#9c4221" stroke="#1d211f" stroke-width="2"/>
-          <g id="part-head">
-            <g id="part-ears"><polygon points="46,34 36,12 58,27" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2"/><polygon points="82,34 92,12 70,27" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2"/></g>
-            <ellipse cx="64" cy="44" rx="19" ry="17" fill="#7f4f24" stroke="#1d211f" stroke-width="2.4"/>
-            <rect x="44" y="30" width="40" height="6" rx="2" fill="#fbf7ec" stroke="#1d211f" stroke-width="1.6"/>
-            
+          <g>
+    <path d="M43,60 Q64,56 85,60 L82,95 Q64,98 46,95 Z" fill="#9c4221" stroke="#1d211f" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M44,61 Q64,58 84,61 L83,68 Q64,65 45,68 Z" fill="#aa5c40" opacity="0.55"/>
+    
+    
+    <path d="M43,92 L85,92" stroke="#7a331a" stroke-width="2" opacity="0.45"/>
+  </g>
+          <g class="limb-arm-l">
+            <rect x="33" y="63" width="10" height="21" rx="4.5" fill="#9c4221" stroke="#1d211f" stroke-width="2.1"/>
+            <circle cx="38" cy="86" r="4.8" fill="#7f4f24" stroke="#1d211f" stroke-width="1.9"/>
           </g>
+          <g class="limb-arm-r">
+            <rect x="85" y="63" width="10" height="21" rx="4.5" fill="#86391c" stroke="#1d211f" stroke-width="2.1"/>
+            <circle cx="90" cy="86" r="4.8" fill="#7f4f24" stroke="#1d211f" stroke-width="1.9"/>
+          </g>
+          <g><rect x="28" y="68" width="16" height="20" rx="4.5" fill="#9c4221" stroke="#1d211f" stroke-width="2"/><rect x="30" y="72" width="12" height="4" rx="1" fill="#d49a2a"/></g>
+          <g id="part-head">
+    <g id="part-ears"><g>
+      <path d="M45,35 L33,10 L58,26 Z" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M46,31 L39,16 L54,27 Z" fill="#c99375"/>
+      <path d="M33,10 L40,14 L36,18 Z" fill="#462b14"/>
+      <path d="M83,35 L95,10 L70,26 Z" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M82,31 L89,16 L74,27 Z" fill="#c99375"/>
+      <path d="M95,10 L88,14 L92,18 Z" fill="#462b14"/>
+    </g></g>
+    <ellipse cx="64" cy="44" rx="20.5" ry="18" fill="#7f4f24" stroke="#1d211f" stroke-width="2.4"/>
+    <path d="M47,38 C52,27 76,27 81,38 C73,32 55,32 47,38 Z" fill="#997250" opacity="0.5"/>
+    
+    <path d="M56,28 Q61,20 65,27 Q70,22 73,29" fill="none" stroke="#5b391a" stroke-width="2" stroke-linecap="round"/>
+    
+    
+    
+    <path d="M44,31 C44,16 84,16 84,31 Z" fill="#6c4430" stroke="#1d211f" stroke-width="2"/><rect x="47" y="23" width="13" height="9" rx="4" fill="#d49a2a" stroke="#1d211f" stroke-width="1.6"/><rect x="68" y="23" width="13" height="9" rx="4" fill="#d49a2a" stroke="#1d211f" stroke-width="1.6"/>
+  </g>
         </g>
       </g>
       <g class="layer-wireframe" stroke="#1d6f8a" stroke-width="1.6" fill="none">
@@ -83,21 +160,50 @@
   </g>
     </g><g class="angle-view angle-left" >
       <g class="skin-layer">
-        <g id="part-tail"><path d="M76,88 C98,86 106,66 94,58 C86,66 82,76 72,84 Z" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2"/><animateTransform attributeName="transform" type="rotate" values="-5 74 86; 7 74 86; -5 74 86" dur="1.15s" repeatCount="indefinite"/></g>
-        <g class="limb-leg-l"><rect x="49" y="92" width="11" height="19" rx="4.5" fill="#374151" stroke="#1d211f" stroke-width="2.1"/></g>
-        <g class="limb-leg-r"><rect x="68" y="92" width="11" height="19" rx="4.5" fill="#1f2937" stroke="#1d211f" stroke-width="2.1"/></g>
+        <g id="part-tail"><path d="M72,86 C96,96 114,72 104,48 C96,52 94,58 92,62 C88,68 82,76 70,82 Z" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2"/><path d="M104,48 C100,56 96,62 92,60 C98,52 100,48 104,48 Z" fill="#f0dac5"/><animateTransform attributeName="transform" type="rotate" values="-5 74 84; 7 74 84; -5 74 84" dur="1.2s" repeatCount="indefinite"/></g>
+        <g class="limb-leg-l">
+          <rect x="48" y="92" width="12" height="17" rx="4.5" fill="#232826" stroke="#1d211f" stroke-width="2.1"/>
+          <ellipse cx="53" cy="110" rx="8" ry="4.5" fill="#5c331a" stroke="#1d211f" stroke-width="1.9"/>
+        </g>
+        <g class="limb-leg-r">
+          <rect x="68" y="92" width="12" height="17" rx="4.5" fill="#1c201e" stroke="#1d211f" stroke-width="2.1"/>
+          <ellipse cx="75" cy="110" rx="8" ry="4.5" fill="#5c331a" stroke="#1d211f" stroke-width="1.9"/>
+        </g>
         <g class="rig-torso">
-          <rect x="44" y="60" width="40" height="36" rx="9" fill="#9c4221" stroke="#1d211f" stroke-width="2.4"/>
-          <rect x="57" y="62" width="14" height="30" rx="3" fill="#fbf7ec" opacity="0.88"/>
-          <g class="limb-arm-l"><rect x="34" y="64" width="10" height="22" rx="4.5" fill="#9c4221" stroke="#1d211f" stroke-width="2.1"/></g>
-          <g class="limb-arm-r"><rect x="84" y="64" width="10" height="22" rx="4.5" fill="#9c4221" stroke="#1d211f" stroke-width="2.1"/></g>
-          <rect x="30" y="70" width="14" height="18" rx="4" fill="#9c4221" stroke="#1d211f" stroke-width="2"/>
-          <g id="part-head">
-            <g id="part-ears"><polygon points="46,34 36,12 58,27" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2"/><polygon points="82,34 92,12 70,27" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2"/></g>
-            <ellipse cx="64" cy="44" rx="19" ry="17" fill="#7f4f24" stroke="#1d211f" stroke-width="2.4"/>
-            <rect x="44" y="30" width="40" height="6" rx="2" fill="#fbf7ec" stroke="#1d211f" stroke-width="1.6"/>
-            <circle cx="50" cy="43" r="3" fill="#1d211f"/><circle cx="49" cy="42" r="1" fill="#fff"/>
+          <g>
+    <path d="M43,60 Q64,56 85,60 L82,95 Q64,98 46,95 Z" fill="#9c4221" stroke="#1d211f" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M44,61 Q64,58 84,61 L83,68 Q64,65 45,68 Z" fill="#aa5c40" opacity="0.55"/>
+    <path d="M54,60 Q64,68 74,60 L71,94 L57,94 Z" fill="#fbf7ec" opacity="0.92"/><rect x="46" y="88" width="36" height="4" rx="1" fill="#1d211f" opacity="0.3"/>
+    
+    <path d="M43,92 L85,92" stroke="#7a331a" stroke-width="2" opacity="0.45"/>
+  </g>
+          <g class="limb-arm-l">
+            <rect x="33" y="63" width="10" height="21" rx="4.5" fill="#9c4221" stroke="#1d211f" stroke-width="2.1"/>
+            <circle cx="38" cy="86" r="4.8" fill="#7f4f24" stroke="#1d211f" stroke-width="1.9"/>
           </g>
+          <g class="limb-arm-r">
+            <rect x="85" y="63" width="10" height="21" rx="4.5" fill="#86391c" stroke="#1d211f" stroke-width="2.1"/>
+            <circle cx="90" cy="86" r="4.8" fill="#7f4f24" stroke="#1d211f" stroke-width="1.9"/>
+          </g>
+          <g><rect x="28" y="68" width="16" height="20" rx="4.5" fill="#9c4221" stroke="#1d211f" stroke-width="2"/><rect x="30" y="72" width="12" height="4" rx="1" fill="#d49a2a"/></g>
+          <g id="part-head">
+    <g id="part-ears"><g>
+      <path d="M45,35 L33,10 L58,26 Z" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M46,31 L39,16 L54,27 Z" fill="#c99375"/>
+      <path d="M33,10 L40,14 L36,18 Z" fill="#462b14"/>
+      <path d="M83,35 L95,10 L70,26 Z" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M82,31 L89,16 L74,27 Z" fill="#c99375"/>
+      <path d="M95,10 L88,14 L92,18 Z" fill="#462b14"/>
+    </g></g>
+    <ellipse cx="64" cy="44" rx="20.5" ry="18" fill="#7f4f24" stroke="#1d211f" stroke-width="2.4"/>
+    <path d="M47,38 C52,27 76,27 81,38 C73,32 55,32 47,38 Z" fill="#997250" opacity="0.5"/>
+    
+    <path d="M56,28 Q61,20 65,27 Q70,22 73,29" fill="none" stroke="#5b391a" stroke-width="2" stroke-linecap="round"/>
+    <g><ellipse cx="44" cy="49" rx="10" ry="7" fill="#f0dac5" stroke="#1d211f" stroke-width="1.9"/><ellipse cx="36" cy="47" rx="3" ry="2.2" fill="#1d211f"/></g>
+    <g id="part-eyes"><ellipse cx="50" cy="42" rx="3.6" ry="4.2" fill="#fbf7ec" stroke="#1d211f" stroke-width="1.7"/><ellipse cx="49" cy="42.5" rx="2.1" ry="2.6" fill="#c94a29"/><circle cx="48.5" cy="42.5" r="1.2" fill="#1d211f"/><circle cx="48" cy="40.8" r="1" fill="#fff"/></g>
+    
+    <path d="M44,31 C44,16 84,16 84,31 Z" fill="#6c4430" stroke="#1d211f" stroke-width="2"/><rect x="47" y="23" width="13" height="9" rx="4" fill="#d49a2a" stroke="#1d211f" stroke-width="1.6"/><rect x="68" y="23" width="13" height="9" rx="4" fill="#d49a2a" stroke="#1d211f" stroke-width="1.6"/>
+  </g>
         </g>
       </g>
       <g class="layer-wireframe" stroke="#1d6f8a" stroke-width="1.6" fill="none">
@@ -107,21 +213,50 @@
     </g>
     </g><g class="angle-view angle-right" transform="translate(128 0) scale(-1 1)">
       <g class="skin-layer">
-        <g id="part-tail"><path d="M76,88 C98,86 106,66 94,58 C86,66 82,76 72,84 Z" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2"/><animateTransform attributeName="transform" type="rotate" values="-5 74 86; 7 74 86; -5 74 86" dur="1.15s" repeatCount="indefinite"/></g>
-        <g class="limb-leg-l"><rect x="49" y="92" width="11" height="19" rx="4.5" fill="#374151" stroke="#1d211f" stroke-width="2.1"/></g>
-        <g class="limb-leg-r"><rect x="68" y="92" width="11" height="19" rx="4.5" fill="#1f2937" stroke="#1d211f" stroke-width="2.1"/></g>
+        <g id="part-tail"><path d="M72,86 C96,96 114,72 104,48 C96,52 94,58 92,62 C88,68 82,76 70,82 Z" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2"/><path d="M104,48 C100,56 96,62 92,60 C98,52 100,48 104,48 Z" fill="#f0dac5"/><animateTransform attributeName="transform" type="rotate" values="-5 74 84; 7 74 84; -5 74 84" dur="1.2s" repeatCount="indefinite"/></g>
+        <g class="limb-leg-l">
+          <rect x="48" y="92" width="12" height="17" rx="4.5" fill="#232826" stroke="#1d211f" stroke-width="2.1"/>
+          <ellipse cx="53" cy="110" rx="8" ry="4.5" fill="#5c331a" stroke="#1d211f" stroke-width="1.9"/>
+        </g>
+        <g class="limb-leg-r">
+          <rect x="68" y="92" width="12" height="17" rx="4.5" fill="#1c201e" stroke="#1d211f" stroke-width="2.1"/>
+          <ellipse cx="75" cy="110" rx="8" ry="4.5" fill="#5c331a" stroke="#1d211f" stroke-width="1.9"/>
+        </g>
         <g class="rig-torso">
-          <rect x="44" y="60" width="40" height="36" rx="9" fill="#9c4221" stroke="#1d211f" stroke-width="2.4"/>
-          <rect x="57" y="62" width="14" height="30" rx="3" fill="#fbf7ec" opacity="0.88"/>
-          <g class="limb-arm-l"><rect x="34" y="64" width="10" height="22" rx="4.5" fill="#9c4221" stroke="#1d211f" stroke-width="2.1"/></g>
-          <g class="limb-arm-r"><rect x="84" y="64" width="10" height="22" rx="4.5" fill="#9c4221" stroke="#1d211f" stroke-width="2.1"/></g>
-          <rect x="30" y="70" width="14" height="18" rx="4" fill="#9c4221" stroke="#1d211f" stroke-width="2"/>
-          <g id="part-head">
-            <g id="part-ears"><polygon points="46,34 36,12 58,27" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2"/><polygon points="82,34 92,12 70,27" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2"/></g>
-            <ellipse cx="64" cy="44" rx="19" ry="17" fill="#7f4f24" stroke="#1d211f" stroke-width="2.4"/>
-            <rect x="44" y="30" width="40" height="6" rx="2" fill="#fbf7ec" stroke="#1d211f" stroke-width="1.6"/>
-            <circle cx="50" cy="43" r="3" fill="#1d211f"/><circle cx="49" cy="42" r="1" fill="#fff"/>
+          <g>
+    <path d="M43,60 Q64,56 85,60 L82,95 Q64,98 46,95 Z" fill="#9c4221" stroke="#1d211f" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M44,61 Q64,58 84,61 L83,68 Q64,65 45,68 Z" fill="#aa5c40" opacity="0.55"/>
+    <path d="M54,60 Q64,68 74,60 L71,94 L57,94 Z" fill="#fbf7ec" opacity="0.92"/><rect x="46" y="88" width="36" height="4" rx="1" fill="#1d211f" opacity="0.3"/>
+    
+    <path d="M43,92 L85,92" stroke="#7a331a" stroke-width="2" opacity="0.45"/>
+  </g>
+          <g class="limb-arm-l">
+            <rect x="33" y="63" width="10" height="21" rx="4.5" fill="#9c4221" stroke="#1d211f" stroke-width="2.1"/>
+            <circle cx="38" cy="86" r="4.8" fill="#7f4f24" stroke="#1d211f" stroke-width="1.9"/>
           </g>
+          <g class="limb-arm-r">
+            <rect x="85" y="63" width="10" height="21" rx="4.5" fill="#86391c" stroke="#1d211f" stroke-width="2.1"/>
+            <circle cx="90" cy="86" r="4.8" fill="#7f4f24" stroke="#1d211f" stroke-width="1.9"/>
+          </g>
+          <g><rect x="28" y="68" width="16" height="20" rx="4.5" fill="#9c4221" stroke="#1d211f" stroke-width="2"/><rect x="30" y="72" width="12" height="4" rx="1" fill="#d49a2a"/></g>
+          <g id="part-head">
+    <g id="part-ears"><g>
+      <path d="M45,35 L33,10 L58,26 Z" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M46,31 L39,16 L54,27 Z" fill="#c99375"/>
+      <path d="M33,10 L40,14 L36,18 Z" fill="#462b14"/>
+      <path d="M83,35 L95,10 L70,26 Z" fill="#7f4f24" stroke="#1d211f" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M82,31 L89,16 L74,27 Z" fill="#c99375"/>
+      <path d="M95,10 L88,14 L92,18 Z" fill="#462b14"/>
+    </g></g>
+    <ellipse cx="64" cy="44" rx="20.5" ry="18" fill="#7f4f24" stroke="#1d211f" stroke-width="2.4"/>
+    <path d="M47,38 C52,27 76,27 81,38 C73,32 55,32 47,38 Z" fill="#997250" opacity="0.5"/>
+    
+    <path d="M56,28 Q61,20 65,27 Q70,22 73,29" fill="none" stroke="#5b391a" stroke-width="2" stroke-linecap="round"/>
+    <g><ellipse cx="44" cy="49" rx="10" ry="7" fill="#f0dac5" stroke="#1d211f" stroke-width="1.9"/><ellipse cx="36" cy="47" rx="3" ry="2.2" fill="#1d211f"/></g>
+    <g id="part-eyes"><ellipse cx="50" cy="42" rx="3.6" ry="4.2" fill="#fbf7ec" stroke="#1d211f" stroke-width="1.7"/><ellipse cx="49" cy="42.5" rx="2.1" ry="2.6" fill="#c94a29"/><circle cx="48.5" cy="42.5" r="1.2" fill="#1d211f"/><circle cx="48" cy="40.8" r="1" fill="#fff"/></g>
+    
+    <path d="M44,31 C44,16 84,16 84,31 Z" fill="#6c4430" stroke="#1d211f" stroke-width="2"/><rect x="47" y="23" width="13" height="9" rx="4" fill="#d49a2a" stroke="#1d211f" stroke-width="1.6"/><rect x="68" y="23" width="13" height="9" rx="4" fill="#d49a2a" stroke="#1d211f" stroke-width="1.6"/>
+  </g>
         </g>
       </g>
       <g class="layer-wireframe" stroke="#1d6f8a" stroke-width="1.6" fill="none">

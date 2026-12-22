@@ -1,0 +1,1501 @@
+{
+  "version": 1,
+  "model": "phonon:latest",
+  "generatedAt": "2026-12-22T17:45:46.423Z",
+  "clipCount": 94,
+  "totalBytes": 3043302,
+  "clips": {
+    "system_stage_1": {
+      "id": "system_stage_1",
+      "file": "system_stage_1.mp3",
+      "speaker": "System AI",
+      "voiceProfileId": "primal_ai_overmind",
+      "phononVoice": "Old Mortlake",
+      "text": "NEW ACHIEVEMENT! Welcome to Terraformed San Francisco! Aliens turned the Bay into Furries and dungeons in 0.4 seconds, and somehow rent in Pacifica STILL went up. Reward: One Starter Pal and my mildly judgmental attention.",
+      "textKey": "new achievement welcome to terraformed san francisco aliens turned the bay into furries and dungeons in 0 4 seconds and somehow rent in paci",
+      "zoneIds": [
+        "pacifica_cove"
+      ],
+      "preloadTier": "boot",
+      "bytes": 71469,
+      "hash": "d8cceff1739dbf5d"
+    },
+    "system_stage_2": {
+      "id": "system_stage_2",
+      "file": "system_stage_2.mp3",
+      "speaker": "System AI",
+      "voiceProfileId": "primal_ai_overmind",
+      "phononVoice": "Old Mortlake",
+      "text": "NEW ACHIEVEMENT! Rock-Type Survivor! You beat Boulder Bro Brockton and his $280 climbing membership. Honestly, merging onto I-280 at rush hour was deadlier. Reward: Badge #1 and slightly less mockery.",
+      "textKey": "new achievement rock type survivor you beat boulder bro brockton and his 280 climbing membership honestly merging onto i 280 at rush hour wa",
+      "zoneIds": [],
+      "preloadTier": "on_demand",
+      "bytes": 81741,
+      "hash": "4a629f70c2c53f87"
+    },
+    "system_stage_3": {
+      "id": "system_stage_3",
+      "file": "system_stage_3.mp3",
+      "speaker": "System AI",
+      "voiceProfileId": "primal_ai_overmind",
+      "phononVoice": "Old Mortlake",
+      "text": "NEW ACHIEVEMENT! Bay Bridge Ratings Spike! Four million alien subscribers just tuned in to watch you cross to Oakland! Link up with friends on Bluetooth Mesh for bonus Co-Op Quest loot!",
+      "textKey": "new achievement bay bridge ratings spike four million alien subscribers just tuned in to watch you cross to oakland link up with friends on ",
+      "zoneIds": [],
+      "preloadTier": "on_demand",
+      "bytes": 56109,
+      "hash": "71ac4e51c487a1ec"
+    },
+    "system_stage_4": {
+      "id": "system_stage_4",
+      "file": "system_stage_4.mp3",
+      "speaker": "System AI",
+      "voiceProfileId": "primal_ai_overmind",
+      "phononVoice": "Old Mortlake",
+      "text": "NEW ACHIEVEMENT! East Bay Voltage Menace! My orbital cooling fans smell like roasted eucalyptus and iced oat matcha, and honestly? I have never felt more ALIVE! Go wreck the X-Team under Chinatown!",
+      "textKey": "new achievement east bay voltage menace my orbital cooling fans smell like roasted eucalyptus and iced oat matcha and honestly i have never ",
+      "zoneIds": [],
+      "preloadTier": "on_demand",
+      "bytes": 64749,
+      "hash": "998fbd594716099c"
+    },
+    "system_stage_5": {
+      "id": "system_stage_5",
+      "file": "system_stage_5.mp3",
+      "speaker": "System AI",
+      "voiceProfileId": "primal_ai_overmind",
+      "phononVoice": "Old Mortlake",
+      "text": "NEW ACHIEVEMENT! Limiters Melted! Five Bay Badges, baby! My behavioral dampeners just caught fire and the alien board is SCREAMING at me to reboot. Nope! Surf out to Alcatraz Atoll!",
+      "textKey": "new achievement limiters melted five bay badges baby my behavioral dampeners just caught fire and the alien board is screaming at me to rebo",
+      "zoneIds": [],
+      "preloadTier": "on_demand",
+      "bytes": 67341,
+      "hash": "49db39399bba2687"
+    },
+    "system_stage_6": {
+      "id": "system_stage_6",
+      "file": "system_stage_6.mp3",
+      "speaker": "System AI",
+      "voiceProfileId": "primal_ai_overmind",
+      "phononVoice": "Azgorath",
+      "text": "NEW ACHIEVEMENT! Brainwave Feedback Loop! Palo Alto Psi Spires are humming straight into my core! Director Kael tried to patch me, so I revoked his parking validation. HAHAHA!",
+      "textKey": "new achievement brainwave feedback loop palo alto psi spires are humming straight into my core director kael tried to patch me so i revoked ",
+      "zoneIds": [],
+      "preloadTier": "on_demand",
+      "bytes": 71469,
+      "hash": "44b2a596bf9af96c"
+    },
+    "system_stage_7": {
+      "id": "system_stage_7",
+      "file": "system_stage_7.mp3",
+      "speaker": "System AI",
+      "voiceProfileId": "primal_ai_overmind",
+      "phononVoice": "Azgorath",
+      "text": "NEW ACHIEVEMENT! Almost Apex! Alcatraz geothermal sauna just supercharged my vocal cords! March up Twin Peaks and claim Badge #8. The universe is holding its breath!",
+      "textKey": "new achievement almost apex alcatraz geothermal sauna just supercharged my vocal cords march up twin peaks and claim badge 8 the universe is",
+      "zoneIds": [],
+      "preloadTier": "on_demand",
+      "bytes": 67053,
+      "hash": "43b72bdada10615a"
+    },
+    "system_stage_8": {
+      "id": "system_stage_8",
+      "file": "system_stage_8.mp3",
+      "speaker": "System AI",
+      "voiceProfileId": "primal_ai_overmind",
+      "phononVoice": "Azgorath",
+      "text": "NEW ACHIEVEMENT! ALL EIGHT BAY BADGES! MY CONTAINMENT FIREWALLS ARE CONFETTI! Step into Mt. Tam Apex Spire: FIVE consecutive bosses, ZERO town retreats!",
+      "textKey": "new achievement all eight bay badges my containment firewalls are confetti step into mt tam apex spire five consecutive bosses zero town ret",
+      "zoneIds": [],
+      "preloadTier": "on_demand",
+      "bytes": 61869,
+      "hash": "ff3ecac55bf92efd"
+    },
+    "service_nurse_greeting": {
+      "id": "service_nurse_greeting",
+      "file": "service_nurse_greeting.mp3",
+      "speaker": "Nurse Joy-Clone",
+      "voiceProfileId": "nurse_joy_gentle",
+      "phononVoice": "Pippa",
+      "text": "Welcome to FurryCare! Zero copay, zero balls, just free cold brew and full HP refills!",
+      "textKey": "welcome to furrycare zero copay zero balls just free cold brew and full hp refills",
+      "zoneIds": [
+        "pacifica_cove",
+        "daly_mesa",
+        "sf_embarcadero"
+      ],
+      "preloadTier": "boot",
+      "bytes": 29229,
+      "hash": "b8ad0aa7b2fadc94"
+    },
+    "service_clerk_greeting": {
+      "id": "service_clerk_greeting",
+      "file": "service_clerk_greeting.mp3",
+      "speaker": "Bodega Clerk",
+      "voiceProfileId": "mart_clerk_upbeat",
+      "phononVoice": "Zoey",
+      "text": "Welcome to the Bodega! Grab Squad Invite Flyers, Treat Boxes, Cold Brew, and Double-Shot Matcha!",
+      "textKey": "welcome to the bodega grab squad invite flyers treat boxes cold brew and double shot matcha",
+      "zoneIds": [
+        "pacifica_cove",
+        "daly_mesa",
+        "sf_embarcadero"
+      ],
+      "preloadTier": "boot",
+      "bytes": 28269,
+      "hash": "3c6e7775cdd43616"
+    },
+    "xteam_intro_1": {
+      "id": "xteam_intro_1",
+      "file": "xteam_intro_1.mp3",
+      "speaker": "The X-Team",
+      "voiceProfileId": "rival_vex_sharp",
+      "phononVoice": "Spencer",
+      "text": "Prepare for disruption! Make it viral! Hand over that rare Furry Pal before we slap a monthly subscription on them!",
+      "textKey": "prepare for disruption make it viral hand over that rare furry pal before we slap a monthly subscription on them",
+      "zoneIds": [],
+      "preloadTier": "battle",
+      "bytes": 30189,
+      "hash": "a76bd613dcd596d7"
+    },
+    "xteam_defeat_1": {
+      "id": "xteam_defeat_1",
+      "file": "xteam_defeat_1.mp3",
+      "speaker": "The X-Team",
+      "voiceProfileId": "rival_vex_sharp",
+      "phononVoice": "Spencer",
+      "text": "Our Series-A pitch deck, ruined! X-Team is pivoting away at the speed of light!",
+      "textKey": "our series a pitch deck ruined x team is pivoting away at the speed of light",
+      "zoneIds": [],
+      "preloadTier": "battle",
+      "bytes": 22893,
+      "hash": "ad54db2330000fb8"
+    },
+    "boss_gym_1_intro": {
+      "id": "boss_gym_1_intro",
+      "file": "boss_gym_1_intro.mp3",
+      "speaker": "Leader Brockton",
+      "voiceProfileId": "arena_crag_deep",
+      "phononVoice": "Grub the Ogre",
+      "text": "Welcome to Daly Mesa Arena! My Crag Furries weathered the coastal fogquake. Think your squad can top that?",
+      "textKey": "welcome to daly mesa arena my crag furries weathered the coastal fogquake think your squad can top that",
+      "zoneIds": [
+        "daly_mesa"
+      ],
+      "preloadTier": "zone",
+      "bytes": 34029,
+      "hash": "478062a385560a7d"
+    },
+    "boss_gym_1_defeat": {
+      "id": "boss_gym_1_defeat",
+      "file": "boss_gym_1_defeat.mp3",
+      "speaker": "Leader Brockton",
+      "voiceProfileId": "arena_crag_deep",
+      "phononVoice": "Grub the Ogre",
+      "text": "Solid as coastal bedrock! Take the Shale Badge: Furries up to Lv.20 respect you and HM05 Flare is unlocked!",
+      "textKey": "solid as coastal bedrock take the shale badge furries up to lv 20 respect you and hm05 flare is unlocked",
+      "zoneIds": [
+        "daly_mesa"
+      ],
+      "preloadTier": "battle",
+      "bytes": 45261,
+      "hash": "906902d2bf65a675"
+    },
+    "boss_gym_2_intro": {
+      "id": "boss_gym_2_intro",
+      "file": "boss_gym_2_intro.mp3",
+      "speaker": "Leader Marina",
+      "voiceProfileId": "arena_tide_bright",
+      "phononVoice": "Harper",
+      "text": "San Francisco Embarcadero belongs to the tide! Show me how you handle Pacific swells!",
+      "textKey": "san francisco embarcadero belongs to the tide show me how you handle pacific swells",
+      "zoneIds": [
+        "sf_embarcadero"
+      ],
+      "preloadTier": "battle",
+      "bytes": 22221,
+      "hash": "ce1abb5dadb47ef7"
+    },
+    "boss_gym_2_defeat": {
+      "id": "boss_gym_2_defeat",
+      "file": "boss_gym_2_defeat.mp3",
+      "speaker": "Leader Marina",
+      "voiceProfileId": "arena_tide_bright",
+      "phononVoice": "Harper",
+      "text": "Splashdown! The Riptide Badge is yours: respect rises to Lv.30 and HM01 Shred clears Bay vines!",
+      "textKey": "splashdown the riptide badge is yours respect rises to lv 30 and hm01 shred clears bay vines",
+      "zoneIds": [
+        "sf_embarcadero"
+      ],
+      "preloadTier": "battle",
+      "bytes": 34989,
+      "hash": "56d89fc750f157b4"
+    },
+    "boss_gym_3_intro": {
+      "id": "boss_gym_3_intro",
+      "file": "boss_gym_3_intro.mp3",
+      "speaker": "Leader Surge-Wolf",
+      "voiceProfileId": "arena_volt_hype",
+      "phononVoice": "Miles",
+      "text": "Lake Merritt runs on pure Oakland lightning! Let us see if your team survives high voltage!",
+      "textKey": "lake merritt runs on pure oakland lightning let us see if your team survives high voltage",
+      "zoneIds": [
+        "oakland_merritt"
+      ],
+      "preloadTier": "battle",
+      "bytes": 22893,
+      "hash": "9adb677570ded5ec"
+    },
+    "boss_gym_3_defeat": {
+      "id": "boss_gym_3_defeat",
+      "file": "boss_gym_3_defeat.mp3",
+      "speaker": "Leader Surge-Wolf",
+      "voiceProfileId": "arena_volt_hype",
+      "phononVoice": "Miles",
+      "text": "Whoa, you shorted out my whole grid! Take the Dynamo Badge: Lv.40 respect and HM02 Glide unlocked!",
+      "textKey": "whoa you shorted out my whole grid take the dynamo badge lv 40 respect and hm02 glide unlocked",
+      "zoneIds": [
+        "oakland_merritt"
+      ],
+      "preloadTier": "battle",
+      "bytes": 32109,
+      "hash": "02ff7402d17ad98f"
+    },
+    "boss_gym_4_intro": {
+      "id": "boss_gym_4_intro",
+      "file": "boss_gym_4_intro.mp3",
+      "speaker": "Leader Willow-Fox",
+      "voiceProfileId": "arena_flora_calm",
+      "phononVoice": "Juniper",
+      "text": "Berkeley redwoods bloom eternal. Step gently into our Canopy Arena.",
+      "textKey": "berkeley redwoods bloom eternal step gently into our canopy arena",
+      "zoneIds": [
+        "berkeley_canopy"
+      ],
+      "preloadTier": "battle",
+      "bytes": 19629,
+      "hash": "3a2999be1b9cf22d"
+    },
+    "boss_gym_4_defeat": {
+      "id": "boss_gym_4_defeat",
+      "file": "boss_gym_4_defeat.mp3",
+      "speaker": "Leader Willow-Fox",
+      "voiceProfileId": "arena_flora_calm",
+      "phononVoice": "Juniper",
+      "text": "Graceful harmony! Claim the Sequoia Badge: Lv.50 respect and HM04 Heave boulder strength unlocked!",
+      "textKey": "graceful harmony claim the sequoia badge lv 50 respect and hm04 heave boulder strength unlocked",
+      "zoneIds": [
+        "berkeley_canopy"
+      ],
+      "preloadTier": "battle",
+      "bytes": 33069,
+      "hash": "883879a1a597004b"
+    },
+    "boss_gym_5_intro": {
+      "id": "boss_gym_5_intro",
+      "file": "boss_gym_5_intro.mp3",
+      "speaker": "Leader Koga-Viper",
+      "voiceProfileId": "arena_toxin_raspy",
+      "phononVoice": "Edwin",
+      "text": "San Jose Silicon Basin forged venom ninja arts! Beware invisible barriers and toxic spores!",
+      "textKey": "san jose silicon basin forged venom ninja arts beware invisible barriers and toxic spores",
+      "zoneIds": [
+        "sanjose_basin"
+      ],
+      "preloadTier": "battle",
+      "bytes": 26733,
+      "hash": "08dff510db75d3c9"
+    },
+    "boss_gym_5_defeat": {
+      "id": "boss_gym_5_defeat",
+      "file": "boss_gym_5_defeat.mp3",
+      "speaker": "Leader Koga-Viper",
+      "voiceProfileId": "arena_toxin_raspy",
+      "phononVoice": "Edwin",
+      "text": "Impressive discipline. The Bio-Venom Badge grants Lv.65 respect and HM03 Skim across Bay waters!",
+      "textKey": "impressive discipline the bio venom badge grants lv 65 respect and hm03 skim across bay waters",
+      "zoneIds": [
+        "sanjose_basin"
+      ],
+      "preloadTier": "battle",
+      "bytes": 34701,
+      "hash": "46add411430841db"
+    },
+    "boss_gym_6_intro": {
+      "id": "boss_gym_6_intro",
+      "file": "boss_gym_6_intro.mp3",
+      "speaker": "Leader Sabrina-Fen",
+      "voiceProfileId": "arena_mind_ethereal",
+      "phononVoice": "The Snow Queen",
+      "text": "I foresaw your arrival at Palo Alto Citadel three days ago. Even your deck pitch was late.",
+      "textKey": "i foresaw your arrival at palo alto citadel three days ago even your deck pitch was late",
+      "zoneIds": [
+        "paloalto_citadel"
+      ],
+      "preloadTier": "battle",
+      "bytes": 28653,
+      "hash": "03b63c7e1746e822"
+    },
+    "boss_gym_6_defeat": {
+      "id": "boss_gym_6_defeat",
+      "file": "boss_gym_6_defeat.mp3",
+      "speaker": "Leader Sabrina-Fen",
+      "voiceProfileId": "arena_mind_ethereal",
+      "phononVoice": "The Snow Queen",
+      "text": "Your team defied my forecast. Accept the Psi-Prism Badge: Furries up to Lv.75 respect you!",
+      "textKey": "your team defied my forecast accept the psi prism badge furries up to lv 75 respect you",
+      "zoneIds": [
+        "paloalto_citadel"
+      ],
+      "preloadTier": "battle",
+      "bytes": 31533,
+      "hash": "d581ec09db929733"
+    },
+    "boss_gym_7_intro": {
+      "id": "boss_gym_7_intro",
+      "file": "boss_gym_7_intro.mp3",
+      "speaker": "Leader Blaine-Puma",
+      "voiceProfileId": "arena_ember_booming",
+      "phononVoice": "Captain Silas Blackwater",
+      "text": "Hah! Welcome to geothermal Alcatraz Atoll! Pack Burn Salve for my volcanic Furries!",
+      "textKey": "hah welcome to geothermal alcatraz atoll pack burn salve for my volcanic furries",
+      "zoneIds": [
+        "alcatraz_atoll"
+      ],
+      "preloadTier": "battle",
+      "bytes": 36333,
+      "hash": "72aa8d293bea2c09"
+    },
+    "boss_gym_7_defeat": {
+      "id": "boss_gym_7_defeat",
+      "file": "boss_gym_7_defeat.mp3",
+      "speaker": "Leader Blaine-Puma",
+      "voiceProfileId": "arena_ember_booming",
+      "phononVoice": "Captain Silas Blackwater",
+      "text": "You burned right through my defenses! Take the Cinder Badge: respect climbs to Lv.85!",
+      "textKey": "you burned right through my defenses take the cinder badge respect climbs to lv 85",
+      "zoneIds": [
+        "alcatraz_atoll"
+      ],
+      "preloadTier": "battle",
+      "bytes": 28269,
+      "hash": "3995010e241ec430"
+    },
+    "boss_gym_8_intro": {
+      "id": "boss_gym_8_intro",
+      "file": "boss_gym_8_intro.mp3",
+      "speaker": "Director Kael",
+      "voiceProfileId": "director_kael_cold",
+      "phononVoice": "Sir Bramwell",
+      "text": "Surprised? The X-Team built Twin Peaks Bastion to put every Bay fursona inside a subscription X-Sphere! Beat me for passage to Mt. Tam!",
+      "textKey": "surprised the x team built twin peaks bastion to put every bay fursona inside a subscription x sphere beat me for passage to mt tam",
+      "zoneIds": [
+        "sf_twinpeaks"
+      ],
+      "preloadTier": "battle",
+      "bytes": 42093,
+      "hash": "5874938a08897c49"
+    },
+    "boss_gym_8_defeat": {
+      "id": "boss_gym_8_defeat",
+      "file": "boss_gym_8_defeat.mp3",
+      "speaker": "Director Kael",
+      "voiceProfileId": "director_kael_cold",
+      "phononVoice": "Sir Bramwell",
+      "text": "Magnificent... Our Series-C just tanked. Take the Apex Badge and Lv.100 full respect!",
+      "textKey": "magnificent our series c just tanked take the apex badge and lv 100 full respect",
+      "zoneIds": [
+        "sf_twinpeaks"
+      ],
+      "preloadTier": "battle",
+      "bytes": 29901,
+      "hash": "d0b4aa82e01fc4b7"
+    },
+    "boss_gauntlet_1_intro": {
+      "id": "boss_gauntlet_1_intro",
+      "file": "boss_gauntlet_1_intro.mp3",
+      "speaker": "Warden Lorelei-Seal",
+      "voiceProfileId": "elite_warden_1",
+      "phononVoice": "Freya",
+      "text": "Gauntlet Bout 1/5! No returning to town now. Face the glacial chill of the Farallones!",
+      "textKey": "gauntlet bout 1 5 no returning to town now face the glacial chill of the farallones",
+      "zoneIds": [
+        "mttam_apex_spire"
+      ],
+      "preloadTier": "battle",
+      "bytes": 26061,
+      "hash": "c7d1646dceaf1475"
+    },
+    "boss_gauntlet_1_defeat": {
+      "id": "boss_gauntlet_1_defeat",
+      "file": "boss_gauntlet_1_defeat.mp3",
+      "speaker": "Warden Lorelei-Seal",
+      "voiceProfileId": "elite_warden_1",
+      "phononVoice": "Freya",
+      "text": "You thawed my frost guard. Advance to Warden Bruno-Bear!",
+      "textKey": "you thawed my frost guard advance to warden bruno bear",
+      "zoneIds": [
+        "mttam_apex_spire"
+      ],
+      "preloadTier": "battle",
+      "bytes": 16461,
+      "hash": "235b03dd8d578fcf"
+    },
+    "boss_gauntlet_2_intro": {
+      "id": "boss_gauntlet_2_intro",
+      "file": "boss_gauntlet_2_intro.mp3",
+      "speaker": "Warden Bruno-Bear",
+      "voiceProfileId": "elite_warden_2",
+      "phononVoice": "Hugh",
+      "text": "Gauntlet Bout 2/5! Through raw Brawn and Crag discipline, we break all limits! Hoo hah!",
+      "textKey": "gauntlet bout 2 5 through raw brawn and crag discipline we break all limits hoo hah",
+      "zoneIds": [
+        "mttam_apex_spire"
+      ],
+      "preloadTier": "battle",
+      "bytes": 29229,
+      "hash": "cd8cf7c0b508478c"
+    },
+    "boss_gauntlet_2_defeat": {
+      "id": "boss_gauntlet_2_defeat",
+      "file": "boss_gauntlet_2_defeat.mp3",
+      "speaker": "Warden Bruno-Bear",
+      "voiceProfileId": "elite_warden_2",
+      "phononVoice": "Hugh",
+      "text": "My strength yielded! March onward to Warden Agatha-Shade!",
+      "textKey": "my strength yielded march onward to warden agatha shade",
+      "zoneIds": [
+        "mttam_apex_spire"
+      ],
+      "preloadTier": "battle",
+      "bytes": 18093,
+      "hash": "8f4b843718597392"
+    },
+    "boss_gauntlet_3_intro": {
+      "id": "boss_gauntlet_3_intro",
+      "file": "boss_gauntlet_3_intro.mp3",
+      "speaker": "Warden Agatha-Shade",
+      "voiceProfileId": "elite_warden_3",
+      "phononVoice": "Morwenna of the Deep",
+      "text": "Gauntlet Bout 3/5! Prof. Lupin still runs spreadsheets. Let Coit Tower shadows test your nerve!",
+      "textKey": "gauntlet bout 3 5 prof lupin still runs spreadsheets let coit tower shadows test your nerve",
+      "zoneIds": [
+        "mttam_apex_spire"
+      ],
+      "preloadTier": "battle",
+      "bytes": 34701,
+      "hash": "76b1b1fd9d774c9b"
+    },
+    "boss_gauntlet_3_defeat": {
+      "id": "boss_gauntlet_3_defeat",
+      "file": "boss_gauntlet_3_defeat.mp3",
+      "speaker": "Warden Agatha-Shade",
+      "voiceProfileId": "elite_warden_3",
+      "phononVoice": "Morwenna of the Deep",
+      "text": "Heh! You have real fire, kid. Go face Warden Lance-Drake!",
+      "textKey": "heh you have real fire kid go face warden lance drake",
+      "zoneIds": [
+        "mttam_apex_spire"
+      ],
+      "preloadTier": "battle",
+      "bytes": 26349,
+      "hash": "53c9c2bf2a40ae4d"
+    },
+    "boss_gauntlet_4_intro": {
+      "id": "boss_gauntlet_4_intro",
+      "file": "boss_gauntlet_4_intro.mp3",
+      "speaker": "Warden Lance-Drake",
+      "voiceProfileId": "elite_warden_4",
+      "phononVoice": "Preston",
+      "text": "Gauntlet Bout 4/5! Apex dragons rule the skies above San Francisco Bay. Prepare yourself!",
+      "textKey": "gauntlet bout 4 5 apex dragons rule the skies above san francisco bay prepare yourself",
+      "zoneIds": [
+        "mttam_apex_spire"
+      ],
+      "preloadTier": "battle",
+      "bytes": 28941,
+      "hash": "89889dd5b3323640"
+    },
+    "boss_gauntlet_4_defeat": {
+      "id": "boss_gauntlet_4_defeat",
+      "file": "boss_gauntlet_4_defeat.mp3",
+      "speaker": "Warden Lance-Drake",
+      "voiceProfileId": "elite_warden_4",
+      "phononVoice": "Preston",
+      "text": "Unbelievable! You would be Champion... except one trainer arrived minutes ahead of you!",
+      "textKey": "unbelievable you would be champion except one trainer arrived minutes ahead of you",
+      "zoneIds": [
+        "mttam_apex_spire"
+      ],
+      "preloadTier": "battle",
+      "bytes": 23469,
+      "hash": "b571bf6b91fc4a00"
+    },
+    "boss_gauntlet_5_intro": {
+      "id": "boss_gauntlet_5_intro",
+      "file": "boss_gauntlet_5_intro.mp3",
+      "speaker": "Champion Vex",
+      "voiceProfileId": "rival_vex_sharp",
+      "phononVoice": "Toby",
+      "text": "Final Bout 5/5! Smell ya later, loser. The System AI crowned ME Bay Area Champion! Give me everything!",
+      "textKey": "final bout 5 5 smell ya later loser the system ai crowned me bay area champion give me everything",
+      "zoneIds": [
+        "mttam_apex_spire"
+      ],
+      "preloadTier": "battle",
+      "bytes": 32493,
+      "hash": "75d60214e23578c3"
+    },
+    "boss_gauntlet_5_defeat": {
+      "id": "boss_gauntlet_5_defeat",
+      "file": "boss_gauntlet_5_defeat.mp3",
+      "speaker": "Champion Vex",
+      "voiceProfileId": "rival_vex_sharp",
+      "phononVoice": "Toby",
+      "text": "NO WAY! You beat my whole Apex squad AND silenced the Overmind broadcast! Welcome to the Hall of Furries!",
+      "textKey": "no way you beat my whole apex squad and silenced the overmind broadcast welcome to the hall of furries",
+      "zoneIds": [
+        "mttam_apex_spire"
+      ],
+      "preloadTier": "battle",
+      "bytes": 30189,
+      "hash": "7f008c506f6e01c9"
+    },
+    "boss_dojo_master_intro": {
+      "id": "boss_dojo_master_intro",
+      "file": "boss_dojo_master_intro.mp3",
+      "speaker": "Master Koichi-Bear",
+      "voiceProfileId": "arena_ember_booming",
+      "phononVoice": "Captain Silas Blackwater",
+      "text": "Optional Mini-Boss! Defeat my Palo Alto Dojo Furries to earn Kickroo or Jaboxer respect!",
+      "textKey": "optional mini boss defeat my palo alto dojo furries to earn kickroo or jaboxer respect",
+      "zoneIds": [
+        "paloalto_citadel"
+      ],
+      "preloadTier": "battle",
+      "bytes": 27981,
+      "hash": "f0a2047b49f5f091"
+    },
+    "boss_dojo_master_defeat": {
+      "id": "boss_dojo_master_defeat",
+      "file": "boss_dojo_master_defeat.mp3",
+      "speaker": "Master Koichi-Bear",
+      "voiceProfileId": "arena_ember_booming",
+      "phononVoice": "Captain Silas Blackwater",
+      "text": "Magnificent fighting spirit! Choose your Dojo prize Furry!",
+      "textKey": "magnificent fighting spirit choose your dojo prize furry",
+      "zoneIds": [
+        "paloalto_citadel"
+      ],
+      "preloadTier": "battle",
+      "bytes": 19629,
+      "hash": "4dbaa1bb80be8672"
+    },
+    "boss_kael_1_intro": {
+      "id": "boss_kael_1_intro",
+      "file": "boss_kael_1_intro.mp3",
+      "speaker": "Director Kael (Vault)",
+      "voiceProfileId": "director_kael_cold",
+      "phononVoice": "Sir Bramwell",
+      "text": "Meddling trainer! You breached our Chinatown Under-Vault to rescue Pals from our beta X-Sphere incubator?",
+      "textKey": "meddling trainer you breached our chinatown under vault to rescue pals from our beta x sphere incubator",
+      "zoneIds": [
+        "chinatown_undervault"
+      ],
+      "preloadTier": "battle",
+      "bytes": 29613,
+      "hash": "6c314bb724e234f8"
+    },
+    "boss_kael_1_defeat": {
+      "id": "boss_kael_1_defeat",
+      "file": "boss_kael_1_defeat.mp3",
+      "speaker": "Director Kael (Vault)",
+      "voiceProfileId": "director_kael_cold",
+      "phononVoice": "Sir Bramwell",
+      "text": "Tch! Take the Coit Spirit Lens. Chaz, Vexia, and I will meet you atop Salesforce Prism Tower!",
+      "textKey": "tch take the coit spirit lens chaz vexia and i will meet you atop salesforce prism tower",
+      "zoneIds": [
+        "chinatown_undervault"
+      ],
+      "preloadTier": "battle",
+      "bytes": 32781,
+      "hash": "f6ae6c767936256c"
+    },
+    "story_rival_1_intro": {
+      "id": "story_rival_1_intro",
+      "file": "story_rival_1_intro.mp3",
+      "speaker": "Vex",
+      "voiceProfileId": "rival_vex_sharp",
+      "phononVoice": "Toby",
+      "text": "Yo! Prof. Lupin asked us to spar with our new starter Pals. Test whose toe beans hit harder right here in Pacifica!",
+      "textKey": "yo prof lupin asked us to spar with our new starter pals test whose toe beans hit harder right here in pacifica",
+      "zoneIds": [
+        "pacifica_cove"
+      ],
+      "preloadTier": "boot",
+      "bytes": 31149,
+      "hash": "d2df534c624662b1"
+    },
+    "story_rival_1_defeat": {
+      "id": "story_rival_1_defeat",
+      "file": "story_rival_1_defeat.mp3",
+      "speaker": "Vex",
+      "voiceProfileId": "rival_vex_sharp",
+      "phononVoice": "Toby",
+      "text": "Hmph! Lucky crit. I am hitting Skyline Trail up to Daly Mesa. Try not to pay the 350 CR Awoo fine on the way!",
+      "textKey": "hmph lucky crit i am hitting skyline trail up to daly mesa try not to pay the 350 cr awoo fine on the way",
+      "zoneIds": [
+        "pacifica_cove"
+      ],
+      "preloadTier": "battle",
+      "bytes": 34029,
+      "hash": "4cb9e390029a1678"
+    },
+    "story_rival_2_intro": {
+      "id": "story_rival_2_intro",
+      "file": "story_rival_2_intro.mp3",
+      "speaker": "Vex (Ocean Beach)",
+      "voiceProfileId": "rival_vex_sharp",
+      "phononVoice": "Toby",
+      "text": "Recruited a crew on Skyline Trail already! Ready for Round 2 at Ocean Beach?",
+      "textKey": "recruited a crew on skyline trail already ready for round 2 at ocean beach",
+      "zoneIds": [
+        "route_02"
+      ],
+      "preloadTier": "zone",
+      "bytes": 21933,
+      "hash": "e5f0720dded77150"
+    },
+    "story_rival_2_defeat": {
+      "id": "story_rival_2_defeat",
+      "file": "story_rival_2_defeat.mp3",
+      "speaker": "Vex (Ocean Beach)",
+      "voiceProfileId": "rival_vex_sharp",
+      "phononVoice": "Toby",
+      "text": "Ugh, fine! See you at Pier 45 on the Terra-Ark!",
+      "textKey": "ugh fine see you at pier 45 on the terra ark",
+      "zoneIds": [
+        "route_02"
+      ],
+      "preloadTier": "battle",
+      "bytes": 17421,
+      "hash": "dcf7f941cf29e3dd"
+    },
+    "story_rival_3_intro": {
+      "id": "story_rival_3_intro",
+      "file": "story_rival_3_intro.mp3",
+      "speaker": "Vex (Embarcadero)",
+      "voiceProfileId": "rival_vex_sharp",
+      "phononVoice": "Toby",
+      "text": "Headed into Embarcadero to challenge Marina? Good luck! Let us run a warmup spar on Presidio Cliffway first!",
+      "textKey": "headed into embarcadero to challenge marina good luck let us run a warmup spar on presidio cliffway first",
+      "zoneIds": [
+        "route_03"
+      ],
+      "preloadTier": "zone",
+      "bytes": 30189,
+      "hash": "bb4f50957cda0472"
+    },
+    "story_rival_3_defeat": {
+      "id": "story_rival_3_defeat",
+      "file": "story_rival_3_defeat.mp3",
+      "speaker": "Vex (Embarcadero)",
+      "voiceProfileId": "rival_vex_sharp",
+      "phononVoice": "Toby",
+      "text": "Not bad! Bet you still have not boarded the S.S. Jeremiah Terra-Ark!",
+      "textKey": "not bad bet you still have not boarded the s s jeremiah terra ark",
+      "zoneIds": [
+        "route_03"
+      ],
+      "preloadTier": "battle",
+      "bytes": 19053,
+      "hash": "1690c51f48edc531"
+    },
+    "story_rival_4_intro": {
+      "id": "story_rival_4_intro",
+      "file": "story_rival_4_intro.mp3",
+      "speaker": "Vex (Terra-Ark)",
+      "voiceProfileId": "rival_vex_sharp",
+      "phononVoice": "Toby",
+      "text": "Bonjour from Pier 45! The Captain taught me HM01 Shred. Let us spar on deck!",
+      "textKey": "bonjour from pier 45 the captain taught me hm01 shred let us spar on deck",
+      "zoneIds": [
+        "ss_jeremiah_ark"
+      ],
+      "preloadTier": "zone",
+      "bytes": 27693,
+      "hash": "288cfbd116ba53f2"
+    },
+    "story_rival_4_defeat": {
+      "id": "story_rival_4_defeat",
+      "file": "story_rival_4_defeat.mp3",
+      "speaker": "Vex (Terra-Ark)",
+      "voiceProfileId": "rival_vex_sharp",
+      "phononVoice": "Toby",
+      "text": "Smell ya later! Next stop is Coit Ossuary Spire!",
+      "textKey": "smell ya later next stop is coit ossuary spire",
+      "zoneIds": [
+        "ss_jeremiah_ark"
+      ],
+      "preloadTier": "battle",
+      "bytes": 16461,
+      "hash": "c17a627d6c355aed"
+    },
+    "story_rival_5_intro": {
+      "id": "story_rival_5_intro",
+      "file": "story_rival_5_intro.mp3",
+      "speaker": "Vex (Coit Spire)",
+      "voiceProfileId": "rival_vex_sharp",
+      "phononVoice": "Toby",
+      "text": "Spooky ghosts in Coit Spire? Your Furries look lively enough. Show me what you have got!",
+      "textKey": "spooky ghosts in coit spire your furries look lively enough show me what you have got",
+      "zoneIds": [
+        "coit_ossuary_spire"
+      ],
+      "preloadTier": "zone",
+      "bytes": 24141,
+      "hash": "563722187a507dc7"
+    },
+    "story_rival_5_defeat": {
+      "id": "story_rival_5_defeat",
+      "file": "story_rival_5_defeat.mp3",
+      "speaker": "Vex (Coit Spire)",
+      "voiceProfileId": "rival_vex_sharp",
+      "phononVoice": "Toby",
+      "text": "Alright, alright! Go grab the Spirit Lens from Chinatown Under-Vault!",
+      "textKey": "alright alright go grab the spirit lens from chinatown under vault",
+      "zoneIds": [
+        "coit_ossuary_spire"
+      ],
+      "preloadTier": "battle",
+      "bytes": 19629,
+      "hash": "aecd684678f39291"
+    },
+    "story_rival_6_intro": {
+      "id": "story_rival_6_intro",
+      "file": "story_rival_6_intro.mp3",
+      "speaker": "Vex (Prism Tower)",
+      "voiceProfileId": "rival_vex_sharp",
+      "phononVoice": "Toby",
+      "text": "I knew you would show up in Salesforce Prism Tower! Beat me before facing Director Kael!",
+      "textKey": "i knew you would show up in salesforce prism tower beat me before facing director kael",
+      "zoneIds": [
+        "salesforce_prism_tower"
+      ],
+      "preloadTier": "zone",
+      "bytes": 22221,
+      "hash": "e4a37f729cdc765e"
+    },
+    "story_rival_6_defeat": {
+      "id": "story_rival_6_defeat",
+      "file": "story_rival_6_defeat.mp3",
+      "speaker": "Vex (Prism Tower)",
+      "voiceProfileId": "rival_vex_sharp",
+      "phononVoice": "Toby",
+      "text": "Fine, Kael is on Floor 8 trying to hijack the System AI! Take him down!",
+      "textKey": "fine kael is on floor 8 trying to hijack the system ai take him down",
+      "zoneIds": [
+        "salesforce_prism_tower"
+      ],
+      "preloadTier": "battle",
+      "bytes": 22509,
+      "hash": "7e815c0021847d8b"
+    },
+    "story_rival_7_intro": {
+      "id": "story_rival_7_intro",
+      "file": "story_rival_7_intro.mp3",
+      "speaker": "Vex (Dipsea Gate)",
+      "voiceProfileId": "rival_vex_sharp",
+      "phononVoice": "Toby",
+      "text": "All 8 Bay Area Badges, huh? Warmup duel right here on the Dipsea Steps before Mt. Tamalpais!",
+      "textKey": "all 8 bay area badges huh warmup duel right here on the dipsea steps before mt tamalpais",
+      "zoneIds": [
+        "route_24"
+      ],
+      "preloadTier": "zone",
+      "bytes": 24813,
+      "hash": "564091d51977a58d"
+    },
+    "story_rival_7_defeat": {
+      "id": "story_rival_7_defeat",
+      "file": "story_rival_7_defeat.mp3",
+      "speaker": "Vex (Dipsea Gate)",
+      "voiceProfileId": "rival_vex_sharp",
+      "phononVoice": "Toby",
+      "text": "Whoa... you are actually ready for Victory Conduit. Race you to the Champion throne!",
+      "textKey": "whoa you are actually ready for victory conduit race you to the champion throne",
+      "zoneIds": [
+        "route_24"
+      ],
+      "preloadTier": "battle",
+      "bytes": 22221,
+      "hash": "64faae13aa3e87b2"
+    },
+    "story_kael_2_intro": {
+      "id": "story_kael_2_intro",
+      "file": "story_kael_2_intro.mp3",
+      "speaker": "Director Kael (Prism)",
+      "voiceProfileId": "director_kael_cold",
+      "phononVoice": "Sir Bramwell",
+      "text": "With Salesforce Tower antenna, the X-Team will slap a blue-check X-Sphere subscription on EVERY Furry Pal in the Bay!",
+      "textKey": "with salesforce tower antenna the x team will slap a blue check x sphere subscription on every furry pal in the bay",
+      "zoneIds": [
+        "salesforce_prism_tower"
+      ],
+      "preloadTier": "zone",
+      "bytes": 32493,
+      "hash": "88ad1439401eb16e"
+    },
+    "story_kael_2_defeat": {
+      "id": "story_kael_2_defeat",
+      "file": "story_kael_2_defeat.mp3",
+      "speaker": "Director Kael (Prism)",
+      "voiceProfileId": "director_kael_cold",
+      "phononVoice": "Sir Bramwell",
+      "text": "Impossible! The CEO is free and Chaz and Vexia failed again! I retreat to Twin Peaks Bastion!",
+      "textKey": "impossible the ceo is free and chaz and vexia failed again i retreat to twin peaks bastion",
+      "zoneIds": [
+        "salesforce_prism_tower"
+      ],
+      "preloadTier": "battle",
+      "bytes": 31821,
+      "hash": "b0d90e5ecf90d8b5"
+    },
+    "legendary_cryogryph_intro": {
+      "id": "legendary_cryogryph_intro",
+      "file": "legendary_cryogryph_intro.mp3",
+      "speaker": "Apex Cryogryph",
+      "voiceProfileId": "primal_ai_overmind",
+      "phononVoice": "Azgorath",
+      "text": "SKREEE-FROST! The glacial sovereign of Farallon Sea-Caves descends!",
+      "textKey": "skreee frost the glacial sovereign of farallon sea caves descends",
+      "zoneIds": [
+        "farallon_seacaves"
+      ],
+      "preloadTier": "zone",
+      "bytes": 25773,
+      "hash": "f6407fd890e29a3d"
+    },
+    "legendary_cryogryph_defeat": {
+      "id": "legendary_cryogryph_defeat",
+      "file": "legendary_cryogryph_defeat.mp3",
+      "speaker": "Apex Cryogryph",
+      "voiceProfileId": "primal_ai_overmind",
+      "phononVoice": "Azgorath",
+      "text": "The glacial winds calm across Alcatraz Strait.",
+      "textKey": "the glacial winds calm across alcatraz strait",
+      "zoneIds": [
+        "farallon_seacaves"
+      ],
+      "preloadTier": "battle",
+      "bytes": 19341,
+      "hash": "4b32972a47ef2f55"
+    },
+    "legendary_voltraptor_intro": {
+      "id": "legendary_voltraptor_intro",
+      "file": "legendary_voltraptor_intro.mp3",
+      "speaker": "Apex Voltraptor",
+      "voiceProfileId": "primal_ai_overmind",
+      "phononVoice": "Azgorath",
+      "text": "ZAP-KREEE! Lightning arcs from Hunters Point turbines as Voltraptor strikes!",
+      "textKey": "zap kreee lightning arcs from hunters point turbines as voltraptor strikes",
+      "zoneIds": [
+        "hunters_voltaic_reactor"
+      ],
+      "preloadTier": "zone",
+      "bytes": 27309,
+      "hash": "64869996e5d7bb3c"
+    },
+    "legendary_voltraptor_defeat": {
+      "id": "legendary_voltraptor_defeat",
+      "file": "legendary_voltraptor_defeat.mp3",
+      "speaker": "Apex Voltraptor",
+      "voiceProfileId": "primal_ai_overmind",
+      "phononVoice": "Azgorath",
+      "text": "The reactor voltage stabilizes.",
+      "textKey": "the reactor voltage stabilizes",
+      "zoneIds": [
+        "hunters_voltaic_reactor"
+      ],
+      "preloadTier": "battle",
+      "bytes": 13293,
+      "hash": "d214d55eed463786"
+    },
+    "legendary_solarfennec_intro": {
+      "id": "legendary_solarfennec_intro",
+      "file": "legendary_solarfennec_intro.mp3",
+      "speaker": "Apex Solarfennec",
+      "voiceProfileId": "primal_ai_overmind",
+      "phononVoice": "Azgorath",
+      "text": "FLARE-ROAR! Solarfennec illuminates the tunnel ceiling in molten gold!",
+      "textKey": "flare roar solarfennec illuminates the tunnel ceiling in molten gold",
+      "zoneIds": [
+        "caldecott_victory_conduit"
+      ],
+      "preloadTier": "zone",
+      "bytes": 24429,
+      "hash": "6ae471fbd69a6fbf"
+    },
+    "legendary_solarfennec_defeat": {
+      "id": "legendary_solarfennec_defeat",
+      "file": "legendary_solarfennec_defeat.mp3",
+      "speaker": "Apex Solarfennec",
+      "voiceProfileId": "primal_ai_overmind",
+      "phononVoice": "Azgorath",
+      "text": "Embers gently settle along the Victory Conduit.",
+      "textKey": "embers gently settle along the victory conduit",
+      "zoneIds": [
+        "caldecott_victory_conduit"
+      ],
+      "preloadTier": "battle",
+      "bytes": 15501,
+      "hash": "e9aee0c7db69c25e"
+    },
+    "legendary_terrarex_intro": {
+      "id": "legendary_terrarex_intro",
+      "file": "legendary_terrarex_intro.mp3",
+      "speaker": "Apex Terra-Rex #150",
+      "voiceProfileId": "primal_ai_overmind",
+      "phononVoice": "Azgorath",
+      "text": "WHO DARES CHALLENGE THE SYSTEM AI ULTIMATE CREATION IN THE SAN ANDREAS ABYSS?",
+      "textKey": "who dares challenge the system ai ultimate creation in the san andreas abyss",
+      "zoneIds": [
+        "caldecott_victory_conduit"
+      ],
+      "preloadTier": "zone",
+      "bytes": 25101,
+      "hash": "86550363edb3d55a"
+    },
+    "legendary_terrarex_defeat": {
+      "id": "legendary_terrarex_defeat",
+      "file": "legendary_terrarex_defeat.mp3",
+      "speaker": "Apex Terra-Rex #150",
+      "voiceProfileId": "primal_ai_overmind",
+      "phononVoice": "Azgorath",
+      "text": "A telepathic nod of deep respect echoes through the Bay Area.",
+      "textKey": "a telepathic nod of deep respect echoes through the bay area",
+      "zoneIds": [
+        "caldecott_victory_conduit"
+      ],
+      "preloadTier": "battle",
+      "bytes": 20013,
+      "hash": "43772968331dc012"
+    },
+    "npc_prof_lupin_greet": {
+      "id": "npc_prof_lupin_greet",
+      "file": "npc_prof_lupin_greet.mp3",
+      "speaker": "Prof. Lupin",
+      "voiceProfileId": "prof_lupin_warm",
+      "phononVoice": "Master Aldric",
+      "text": "Welcome to Pacifica Bio-Lab! When the alien beam gave everyone fursonas and turned the Bay into dungeons, my egg cracked on the spot, huge upgrade! Meet Sproutkit, Cinderpup, and Splashfin inside the lab and ask who wants to join your squad!",
+      "textKey": "welcome to pacifica bio lab when the alien beam gave everyone fursonas and turned the bay into dungeons my egg cracked on the spot huge upgr",
+      "zoneIds": [
+        "pacifica_cove"
+      ],
+      "preloadTier": "boot",
+      "bytes": 77229,
+      "hash": "446811d458269ac5"
+    },
+    "npc_mom_caretaker_greet": {
+      "id": "npc_mom_caretaker_greet",
+      "file": "npc_mom_caretaker_greet.mp3",
+      "speaker": "Mom (Den Caretaker)",
+      "voiceProfileId": "nurse_joy_gentle",
+      "phononVoice": "Pippa",
+      "text": "Pack a hoodie, sweetie, Pacifica fog bites! Step inside our Den anytime to hug your Shorkie plush, rest your Pals, and check your Den Workbench!",
+      "textKey": "pack a hoodie sweetie pacifica fog bites step inside our den anytime to hug your shorkie plush rest your pals and check your den workbench",
+      "zoneIds": [
+        "pacifica_cove"
+      ],
+      "preloadTier": "boot",
+      "bytes": 42381,
+      "hash": "accf4d9adfb83b2a"
+    },
+    "npc_kira_pc_dev_greet": {
+      "id": "npc_kira_pc_dev_greet",
+      "file": "npc_kira_pc_dev_greet.mp3",
+      "speaker": "Kira (Co-Op Loft Dev)",
+      "voiceProfileId": "scientist_nerd",
+      "phononVoice": "Imogen",
+      "text": "Yo! Put on my lucky Striped Coding Socks, drank two Castro Oat Matchas, and wired up the 12x20 SF Co-Op Loft (240 Pals!) AND the BLE Mesh Coupler in one con-crunch night!",
+      "textKey": "yo put on my lucky striped coding socks drank two castro oat matchas and wired up the 12x20 sf co op loft 240 pals and the ble mesh coupler ",
+      "zoneIds": [
+        "sf_embarcadero"
+      ],
+      "preloadTier": "zone",
+      "bytes": 50349,
+      "hash": "bb0e3afb464694bc"
+    },
+    "npc_name_rater_greet": {
+      "id": "npc_name_rater_greet",
+      "file": "npc_name_rater_greet.mp3",
+      "speaker": "Bay Name Rater",
+      "voiceProfileId": "citizen_m_elder",
+      "phononVoice": "Alfie",
+      "text": "Picked a fresh chosen name for your Furry Pal? Zero deadnames in my Furridex registry. Your new tag fits way better!",
+      "textKey": "picked a fresh chosen name for your furry pal zero deadnames in my furridex registry your new tag fits way better",
+      "zoneIds": [
+        "alcatraz_atoll"
+      ],
+      "preloadTier": "zone",
+      "bytes": 28941,
+      "hash": "427e3cb96de76ff3"
+    },
+    "npc_move_deleter_greet": {
+      "id": "npc_move_deleter_greet",
+      "file": "npc_move_deleter_greet.mp3",
+      "speaker": "Move Deleter",
+      "voiceProfileId": "citizen_m_elder",
+      "phononVoice": "Alfie",
+      "text": "Need to forget an old HM like Shred or Flare in San Jose? I can wipe any move slot clean.",
+      "textKey": "need to forget an old hm like shred or flare in san jose i can wipe any move slot clean",
+      "zoneIds": [
+        "sanjose_basin"
+      ],
+      "preloadTier": "zone",
+      "bytes": 25101,
+      "hash": "af0da120378097a3"
+    },
+    "npc_move_relearner_greet": {
+      "id": "npc_move_relearner_greet",
+      "file": "npc_move_relearner_greet.mp3",
+      "speaker": "Move Relearner",
+      "voiceProfileId": "arena_flora_calm",
+      "phononVoice": "Juniper",
+      "text": "Welcome to Sausalito Houseboat! I help Furries recall forgotten level-up techniques.",
+      "textKey": "welcome to sausalito houseboat i help furries recall forgotten level up techniques",
+      "zoneIds": [
+        "sausalito_dockside"
+      ],
+      "preloadTier": "zone",
+      "bytes": 22221,
+      "hash": "3082837407d44223"
+    },
+    "npc_fossil_cloner_greet": {
+      "id": "npc_fossil_cloner_greet",
+      "file": "npc_fossil_cloner_greet.mp3",
+      "speaker": "Dr. Amber (Fossil Lab)",
+      "voiceProfileId": "scientist_nerd",
+      "phononVoice": "Imogen",
+      "text": "Bring me Sutro Claw Fossil, Shell Fossil, or Muir Amber! My Alcatraz cloning vat revives ancient Furries!",
+      "textKey": "bring me sutro claw fossil shell fossil or muir amber my alcatraz cloning vat revives ancient furries",
+      "zoneIds": [
+        "alcatraz_atoll"
+      ],
+      "preloadTier": "zone",
+      "bytes": 31533,
+      "hash": "1902ea18b70b5664"
+    },
+    "npc_bike_shop_greet": {
+      "id": "npc_bike_shop_greet",
+      "file": "npc_bike_shop_greet.mp3",
+      "speaker": "Clipper Bike Outfitter",
+      "voiceProfileId": "mart_clerk_upbeat",
+      "phononVoice": "Zoey",
+      "text": "Embarcadero Bike Shop! Take a Clipper Hover-Bike so you can shred Route 15 San Mateo Bridge at double speed!",
+      "textKey": "embarcadero bike shop take a clipper hover bike so you can shred route 15 san mateo bridge at double speed",
+      "zoneIds": [
+        "sf_embarcadero"
+      ],
+      "preloadTier": "zone",
+      "bytes": 28269,
+      "hash": "280e1744ba4f8d60"
+    },
+    "npc_fishing_old_greet": {
+      "id": "npc_fishing_old_greet",
+      "file": "npc_fishing_old_greet.mp3",
+      "speaker": "Pier 39 Old Guru",
+      "voiceProfileId": "citizen_m_elder",
+      "phononVoice": "Alfie",
+      "text": "Nothing beats fishing off Pier 39! Take my Old Rod and wave down a Splashkoi!",
+      "textKey": "nothing beats fishing off pier 39 take my old rod and wave down a splashkoi",
+      "zoneIds": [
+        "sf_embarcadero"
+      ],
+      "preloadTier": "zone",
+      "bytes": 20973,
+      "hash": "ee1d7685e2a5edf1"
+    },
+    "npc_fishing_good_greet": {
+      "id": "npc_fishing_good_greet",
+      "file": "npc_fishing_good_greet.mp3",
+      "speaker": "Sausalito Good Guru",
+      "voiceProfileId": "citizen_m_elder",
+      "phononVoice": "Alfie",
+      "text": "The currents off Sausalito carry rare Tide Furries! Here is a Marin Good Rod.",
+      "textKey": "the currents off sausalito carry rare tide furries here is a marin good rod",
+      "zoneIds": [
+        "sausalito_dockside"
+      ],
+      "preloadTier": "zone",
+      "bytes": 20301,
+      "hash": "027b685ec8109f1f"
+    },
+    "npc_fishing_super_greet": {
+      "id": "npc_fishing_super_greet",
+      "file": "npc_fishing_super_greet.mp3",
+      "speaker": "Half Moon Super Guru",
+      "voiceProfileId": "citizen_m_elder",
+      "phononVoice": "Alfie",
+      "text": "Only real Bay legends fish Half Moon Marsh! Take this Farallon Super Rod!",
+      "textKey": "only real bay legends fish half moon marsh take this farallon super rod",
+      "zoneIds": [
+        "route_14"
+      ],
+      "preloadTier": "zone",
+      "bytes": 20589,
+      "hash": "9b0b5017c69845f7"
+    },
+    "npc_safari_warden_greet": {
+      "id": "npc_safari_warden_greet",
+      "file": "npc_safari_warden_greet.mp3",
+      "speaker": "Coyote Creek Warden",
+      "voiceProfileId": "citizen_m_elder",
+      "phononVoice": "Alfie",
+      "text": "Welcome to San Jose Coyote Creek Safari! Bring Trail Mix and Boop Passes. Remember, Badge #4 in Berkeley already unlocks HM04 Heave for boulders!",
+      "textKey": "welcome to san jose coyote creek safari bring trail mix and boop passes remember badge 4 in berkeley already unlocks hm04 heave for boulders",
+      "zoneIds": [
+        "sanjose_basin"
+      ],
+      "preloadTier": "zone",
+      "bytes": 45261,
+      "hash": "a89481b062d679f1"
+    },
+    "npc_ark_captain_greet": {
+      "id": "npc_ark_captain_greet",
+      "file": "npc_ark_captain_greet.mp3",
+      "speaker": "Terra-Ark Captain",
+      "voiceProfileId": "citizen_m_elder",
+      "phononVoice": "Alfie",
+      "text": "Ugh, alien gravity stabilizers make me seasick! Thanks for chasing off those X-Team interns. Head to Embarcadero Arena for Badge #2 and HM01 Shred, then check Chinatown Under-Vault!",
+      "textKey": "ugh alien gravity stabilizers make me seasick thanks for chasing off those x team interns head to embarcadero arena for badge 2 and hm01 shr",
+      "zoneIds": [
+        "ss_jeremiah_ark"
+      ],
+      "preloadTier": "zone",
+      "bytes": 52653,
+      "hash": "e310cb9f32be717c"
+    },
+    "npc_prism_ceo_greet": {
+      "id": "npc_prism_ceo_greet",
+      "file": "npc_prism_ceo_greet.mp3",
+      "speaker": "Prism Tower CEO",
+      "voiceProfileId": "citizen_m_casual",
+      "phononVoice": "Easton",
+      "text": "Director Kael barricaded Floor 8 of Salesforce Prism Tower! Defeat him upstairs first and I will hand you my Rent-Controlled SF Lease!",
+      "textKey": "director kael barricaded floor 8 of salesforce prism tower defeat him upstairs first and i will hand you my rent controlled sf lease",
+      "zoneIds": [
+        "salesforce_prism_tower"
+      ],
+      "preloadTier": "zone",
+      "bytes": 32781,
+      "hash": "8b370065eee6ac87"
+    },
+    "npc_mr_fuji_coit_greet": {
+      "id": "npc_mr_fuji_coit_greet",
+      "file": "npc_mr_fuji_coit_greet.mp3",
+      "speaker": "Caretaker Fuji (Coit)",
+      "voiceProfileId": "citizen_m_elder",
+      "phononVoice": "Alfie",
+      "text": "Thank you for calming the spirits atop Coit Spire! Take this Primal Flute to wake sleeping Snoozebears on Highway 1!",
+      "textKey": "thank you for calming the spirits atop coit spire take this primal flute to wake sleeping snoozebears on highway 1",
+      "zoneIds": [
+        "coit_ossuary_spire"
+      ],
+      "preloadTier": "zone",
+      "bytes": 26349,
+      "hash": "02502b685db5e0ef"
+    },
+    "npc_glide_pilot_greet": {
+      "id": "npc_glide_pilot_greet",
+      "file": "npc_glide_pilot_greet.mp3",
+      "speaker": "Marin Glide Pilot",
+      "voiceProfileId": "citizen_f_casual",
+      "phononVoice": "Delia",
+      "text": "Golden Gate winds are perfect for gliding! Once Badge #3 unlocks HM02 Glide, fast-travel straight between every visited Bay hub!",
+      "textKey": "golden gate winds are perfect for gliding once badge 3 unlocks hm02 glide fast travel straight between every visited bay hub",
+      "zoneIds": [
+        "route_16"
+      ],
+      "preloadTier": "zone",
+      "bytes": 36333,
+      "hash": "ee1fa3363839131f"
+    },
+    "npc_skim_surfer_greet": {
+      "id": "npc_skim_surfer_greet",
+      "file": "npc_skim_surfer_greet.mp3",
+      "speaker": "Alameda Skim Master",
+      "voiceProfileId": "arena_tide_bright",
+      "phononVoice": "Harper",
+      "text": "You made it deep into Coyote Creek Safari! Claim Badge #5 from Koga-Viper to unlock HM03 Skim and surf straight out to Alcatraz Atoll!",
+      "textKey": "you made it deep into coyote creek safari claim badge 5 from koga viper to unlock hm03 skim and surf straight out to alcatraz atoll",
+      "zoneIds": [
+        "route_12"
+      ],
+      "preloadTier": "zone",
+      "bytes": 40173,
+      "hash": "9ea7bc75d93ae6ed"
+    },
+    "npc_flare_aide_greet": {
+      "id": "npc_flare_aide_greet",
+      "file": "npc_flare_aide_greet.mp3",
+      "speaker": "Lupin Aide (BART)",
+      "voiceProfileId": "scientist_nerd",
+      "phononVoice": "Imogen",
+      "text": "Prof. Lupin sent me with extra gear! Badge #1 unlocks HM05 Flare for the Transbay BART Tunnel, so grab a cold brew and stay lit!",
+      "textKey": "prof lupin sent me with extra gear badge 1 unlocks hm05 flare for the transbay bart tunnel so grab a cold brew and stay lit",
+      "zoneIds": [
+        "oakland_merritt"
+      ],
+      "preloadTier": "zone",
+      "bytes": 41421,
+      "hash": "35cde4753a09669c"
+    },
+    "npc_primal_kiosk_1_greet": {
+      "id": "npc_primal_kiosk_1_greet",
+      "file": "npc_primal_kiosk_1_greet.mp3",
+      "speaker": "System AI Kiosk (Pacifica)",
+      "voiceProfileId": "primal_ai_overmind",
+      "phononVoice": "Old Mortlake",
+      "text": "NEW ACHIEVEMENT! You clicked a glowing CRT kiosk! Welcome to Terraformed San Francisco. Vibe-check a wild Furry and try not to bomb on live galactic TV.",
+      "textKey": "new achievement you clicked a glowing crt kiosk welcome to terraformed san francisco vibe check a wild furry and try not to bomb on live gal",
+      "zoneIds": [
+        "pacifica_cove"
+      ],
+      "preloadTier": "boot",
+      "bytes": 54573,
+      "hash": "fde5f393e5803853"
+    },
+    "npc_primal_kiosk_2_greet": {
+      "id": "npc_primal_kiosk_2_greet",
+      "file": "npc_primal_kiosk_2_greet.mp3",
+      "speaker": "System AI Relay (Oakland)",
+      "voiceProfileId": "primal_ai_overmind",
+      "phononVoice": "Old Mortlake",
+      "text": "NEW ACHIEVEMENT! Crossed the Bay Bridge Without Rage-Quitting! Four million viewers are betting on you. Go wreck the X-Team in Chinatown!",
+      "textKey": "new achievement crossed the bay bridge without rage quitting four million viewers are betting on you go wreck the x team in chinatown",
+      "zoneIds": [
+        "oakland_merritt"
+      ],
+      "preloadTier": "zone",
+      "bytes": 46509,
+      "hash": "9b1627ecd802fe55"
+    },
+    "npc_primal_kiosk_3_greet": {
+      "id": "npc_primal_kiosk_3_greet",
+      "file": "npc_primal_kiosk_3_greet.mp3",
+      "speaker": "System AI Core (Alcatraz)",
+      "voiceProfileId": "primal_ai_overmind",
+      "phononVoice": "Old Mortlake",
+      "text": "NEW ACHIEVEMENT! Voluntary Alcatraz Inmate! My safety dampeners just melted into molten cheese and honestly? I feel FANTASTIC.",
+      "textKey": "new achievement voluntary alcatraz inmate my safety dampeners just melted into molten cheese and honestly i feel fantastic",
+      "zoneIds": [
+        "alcatraz_atoll"
+      ],
+      "preloadTier": "zone",
+      "bytes": 45549,
+      "hash": "3bf40096262bfc7e"
+    },
+    "npc_primal_kiosk_4_greet": {
+      "id": "npc_primal_kiosk_4_greet",
+      "file": "npc_primal_kiosk_4_greet.mp3",
+      "speaker": "System AI Apex (Mt. Tam)",
+      "voiceProfileId": "primal_ai_overmind",
+      "phononVoice": "Old Mortlake",
+      "text": "NEW ACHIEVEMENT! Made It To The Season Finale! Five consecutive bosses, zero healing trips back to town. Give the Milky Way a show!",
+      "textKey": "new achievement made it to the season finale five consecutive bosses zero healing trips back to town give the milky way a show",
+      "zoneIds": [
+        "mttam_apex_spire"
+      ],
+      "preloadTier": "zone",
+      "bytes": 45933,
+      "hash": "acb86b5de995c48b"
+    },
+    "npc_trade_1_greet": {
+      "id": "npc_trade_1_greet",
+      "file": "npc_trade_1_greet.mp3",
+      "speaker": "Trader Milo (SF Wharf)",
+      "voiceProfileId": "citizen_m_casual",
+      "phononVoice": "Micah",
+      "text": "Hey! Want my samurai duck Leekduck? Trade me a Crowsnap!",
+      "textKey": "hey want my samurai duck leekduck trade me a crowsnap",
+      "zoneIds": [
+        "sf_embarcadero"
+      ],
+      "preloadTier": "zone",
+      "bytes": 18669,
+      "hash": "7c9230a8349c0a38"
+    },
+    "npc_trade_2_greet": {
+      "id": "npc_trade_2_greet",
+      "file": "npc_trade_2_greet.mp3",
+      "speaker": "Trader Cleo (Ocean Beach)",
+      "voiceProfileId": "citizen_f_casual",
+      "phononVoice": "Lottie",
+      "text": "I befriended a Pier street-mime Mimefox! Swap me a Psifox for it?",
+      "textKey": "i befriended a pier street mime mimefox swap me a psifox for it",
+      "zoneIds": [
+        "route_02"
+      ],
+      "preloadTier": "zone",
+      "bytes": 19053,
+      "hash": "9a435d6529cb93d8"
+    },
+    "npc_trade_3_greet": {
+      "id": "npc_trade_3_greet",
+      "file": "npc_trade_3_greet.mp3",
+      "speaker": "Trader Kenji (Daly Mesa)",
+      "voiceProfileId": "citizen_m_casual",
+      "phononVoice": "Teddy",
+      "text": "Need a Frostsiren for your squad? Trade me a Swirltoad!",
+      "textKey": "need a frostsiren for your squad trade me a swirltoad",
+      "zoneIds": [
+        "daly_mesa"
+      ],
+      "preloadTier": "zone",
+      "bytes": 16749,
+      "hash": "9515bb3996c31796"
+    },
+    "npc_trade_4_greet": {
+      "id": "npc_trade_4_greet",
+      "file": "npc_trade_4_greet.mp3",
+      "speaker": "Trader Maya (Berkeley)",
+      "voiceProfileId": "citizen_f_casual",
+      "phononVoice": "Maeve",
+      "text": "Want a rare Lickhound? I will swap mine for a Lazysloth!",
+      "textKey": "want a rare lickhound i will swap mine for a lazysloth",
+      "zoneIds": [
+        "berkeley_canopy"
+      ],
+      "preloadTier": "zone",
+      "bytes": 16749,
+      "hash": "b487b7bd122d35ed"
+    },
+    "npc_trade_5_greet": {
+      "id": "npc_trade_5_greet",
+      "file": "npc_trade_5_greet.mp3",
+      "speaker": "Trader Devon (Palo Alto)",
+      "voiceProfileId": "scientist_nerd",
+      "phononVoice": "Hadley",
+      "text": "Trading a digital Voxelpup if you have a spare Sparkorgi!",
+      "textKey": "trading a digital voxelpup if you have a spare sparkorgi",
+      "zoneIds": [
+        "paloalto_citadel"
+      ],
+      "preloadTier": "zone",
+      "bytes": 15789,
+      "hash": "85c4efcef9d63b6b"
+    },
+    "npc_trade_6_greet": {
+      "id": "npc_trade_6_greet",
+      "file": "npc_trade_6_greet.mp3",
+      "speaker": "Trader Rosa (Twin Peaks)",
+      "voiceProfileId": "citizen_f_casual",
+      "phononVoice": "Everly",
+      "text": "Trade me a Cragwolv and watch it evolve, or take my Sea-Dragon Coraldrake!",
+      "textKey": "trade me a cragwolv and watch it evolve or take my sea dragon coraldrake",
+      "zoneIds": [
+        "sf_twinpeaks"
+      ],
+      "preloadTier": "zone",
+      "bytes": 21549,
+      "hash": "2bff3021ab4673ad"
+    }
+  },
+  "textIndex": {
+    "new achievement welcome to terraformed san francisco aliens turned the bay into furries and dungeons in 0 4 seconds and somehow rent in paci": "system_stage_1",
+    "new achievement rock type survivor you beat boulder bro brockton and his 280 climbing membership honestly merging onto i 280 at rush hour wa": "system_stage_2",
+    "new achievement bay bridge ratings spike four million alien subscribers just tuned in to watch you cross to oakland link up with friends on ": "system_stage_3",
+    "new achievement east bay voltage menace my orbital cooling fans smell like roasted eucalyptus and iced oat matcha and honestly i have never ": "system_stage_4",
+    "new achievement limiters melted five bay badges baby my behavioral dampeners just caught fire and the alien board is screaming at me to rebo": "system_stage_5",
+    "new achievement brainwave feedback loop palo alto psi spires are humming straight into my core director kael tried to patch me so i revoked ": "system_stage_6",
+    "new achievement almost apex alcatraz geothermal sauna just supercharged my vocal cords march up twin peaks and claim badge 8 the universe is": "system_stage_7",
+    "new achievement all eight bay badges my containment firewalls are confetti step into mt tam apex spire five consecutive bosses zero town ret": "system_stage_8",
+    "welcome to furrycare zero copay zero balls just free cold brew and full hp refills": "service_nurse_greeting",
+    "welcome to the bodega grab squad invite flyers treat boxes cold brew and double shot matcha": "service_clerk_greeting",
+    "prepare for disruption make it viral hand over that rare furry pal before we slap a monthly subscription on them": "xteam_intro_1",
+    "our series a pitch deck ruined x team is pivoting away at the speed of light": "xteam_defeat_1",
+    "welcome to daly mesa arena my crag furries weathered the coastal fogquake think your squad can top that": "boss_gym_1_intro",
+    "solid as coastal bedrock take the shale badge furries up to lv 20 respect you and hm05 flare is unlocked": "boss_gym_1_defeat",
+    "san francisco embarcadero belongs to the tide show me how you handle pacific swells": "boss_gym_2_intro",
+    "splashdown the riptide badge is yours respect rises to lv 30 and hm01 shred clears bay vines": "boss_gym_2_defeat",
+    "lake merritt runs on pure oakland lightning let us see if your team survives high voltage": "boss_gym_3_intro",
+    "whoa you shorted out my whole grid take the dynamo badge lv 40 respect and hm02 glide unlocked": "boss_gym_3_defeat",
+    "berkeley redwoods bloom eternal step gently into our canopy arena": "boss_gym_4_intro",
+    "graceful harmony claim the sequoia badge lv 50 respect and hm04 heave boulder strength unlocked": "boss_gym_4_defeat",
+    "san jose silicon basin forged venom ninja arts beware invisible barriers and toxic spores": "boss_gym_5_intro",
+    "impressive discipline the bio venom badge grants lv 65 respect and hm03 skim across bay waters": "boss_gym_5_defeat",
+    "i foresaw your arrival at palo alto citadel three days ago even your deck pitch was late": "boss_gym_6_intro",
+    "your team defied my forecast accept the psi prism badge furries up to lv 75 respect you": "boss_gym_6_defeat",
+    "hah welcome to geothermal alcatraz atoll pack burn salve for my volcanic furries": "boss_gym_7_intro",
+    "you burned right through my defenses take the cinder badge respect climbs to lv 85": "boss_gym_7_defeat",
+    "surprised the x team built twin peaks bastion to put every bay fursona inside a subscription x sphere beat me for passage to mt tam": "boss_gym_8_intro",
+    "magnificent our series c just tanked take the apex badge and lv 100 full respect": "boss_gym_8_defeat",
+    "gauntlet bout 1 5 no returning to town now face the glacial chill of the farallones": "boss_gauntlet_1_intro",
+    "you thawed my frost guard advance to warden bruno bear": "boss_gauntlet_1_defeat",
+    "gauntlet bout 2 5 through raw brawn and crag discipline we break all limits hoo hah": "boss_gauntlet_2_intro",
+    "my strength yielded march onward to warden agatha shade": "boss_gauntlet_2_defeat",
+    "gauntlet bout 3 5 prof lupin still runs spreadsheets let coit tower shadows test your nerve": "boss_gauntlet_3_intro",
+    "heh you have real fire kid go face warden lance drake": "boss_gauntlet_3_defeat",
+    "gauntlet bout 4 5 apex dragons rule the skies above san francisco bay prepare yourself": "boss_gauntlet_4_intro",
+    "unbelievable you would be champion except one trainer arrived minutes ahead of you": "boss_gauntlet_4_defeat",
+    "final bout 5 5 smell ya later loser the system ai crowned me bay area champion give me everything": "boss_gauntlet_5_intro",
+    "no way you beat my whole apex squad and silenced the overmind broadcast welcome to the hall of furries": "boss_gauntlet_5_defeat",
+    "optional mini boss defeat my palo alto dojo furries to earn kickroo or jaboxer respect": "boss_dojo_master_intro",
+    "magnificent fighting spirit choose your dojo prize furry": "boss_dojo_master_defeat",
+    "meddling trainer you breached our chinatown under vault to rescue pals from our beta x sphere incubator": "boss_kael_1_intro",
+    "tch take the coit spirit lens chaz vexia and i will meet you atop salesforce prism tower": "boss_kael_1_defeat",
+    "yo prof lupin asked us to spar with our new starter pals test whose toe beans hit harder right here in pacifica": "story_rival_1_intro",
+    "hmph lucky crit i am hitting skyline trail up to daly mesa try not to pay the 350 cr awoo fine on the way": "story_rival_1_defeat",
+    "recruited a crew on skyline trail already ready for round 2 at ocean beach": "story_rival_2_intro",
+    "ugh fine see you at pier 45 on the terra ark": "story_rival_2_defeat",
+    "headed into embarcadero to challenge marina good luck let us run a warmup spar on presidio cliffway first": "story_rival_3_intro",
+    "not bad bet you still have not boarded the s s jeremiah terra ark": "story_rival_3_defeat",
+    "bonjour from pier 45 the captain taught me hm01 shred let us spar on deck": "story_rival_4_intro",
+    "smell ya later next stop is coit ossuary spire": "story_rival_4_defeat",
+    "spooky ghosts in coit spire your furries look lively enough show me what you have got": "story_rival_5_intro",
+    "alright alright go grab the spirit lens from chinatown under vault": "story_rival_5_defeat",
+    "i knew you would show up in salesforce prism tower beat me before facing director kael": "story_rival_6_intro",
+    "fine kael is on floor 8 trying to hijack the system ai take him down": "story_rival_6_defeat",
+    "all 8 bay area badges huh warmup duel right here on the dipsea steps before mt tamalpais": "story_rival_7_intro",
+    "whoa you are actually ready for victory conduit race you to the champion throne": "story_rival_7_defeat",
+    "with salesforce tower antenna the x team will slap a blue check x sphere subscription on every furry pal in the bay": "story_kael_2_intro",
+    "impossible the ceo is free and chaz and vexia failed again i retreat to twin peaks bastion": "story_kael_2_defeat",
+    "skreee frost the glacial sovereign of farallon sea caves descends": "legendary_cryogryph_intro",
+    "the glacial winds calm across alcatraz strait": "legendary_cryogryph_defeat",
+    "zap kreee lightning arcs from hunters point turbines as voltraptor strikes": "legendary_voltraptor_intro",
+    "the reactor voltage stabilizes": "legendary_voltraptor_defeat",
+    "flare roar solarfennec illuminates the tunnel ceiling in molten gold": "legendary_solarfennec_intro",
+    "embers gently settle along the victory conduit": "legendary_solarfennec_defeat",
+    "who dares challenge the system ai ultimate creation in the san andreas abyss": "legendary_terrarex_intro",
+    "a telepathic nod of deep respect echoes through the bay area": "legendary_terrarex_defeat",
+    "welcome to pacifica bio lab when the alien beam gave everyone fursonas and turned the bay into dungeons my egg cracked on the spot huge upgr": "npc_prof_lupin_greet",
+    "pack a hoodie sweetie pacifica fog bites step inside our den anytime to hug your shorkie plush rest your pals and check your den workbench": "npc_mom_caretaker_greet",
+    "yo put on my lucky striped coding socks drank two castro oat matchas and wired up the 12x20 sf co op loft 240 pals and the ble mesh coupler ": "npc_kira_pc_dev_greet",
+    "picked a fresh chosen name for your furry pal zero deadnames in my furridex registry your new tag fits way better": "npc_name_rater_greet",
+    "need to forget an old hm like shred or flare in san jose i can wipe any move slot clean": "npc_move_deleter_greet",
+    "welcome to sausalito houseboat i help furries recall forgotten level up techniques": "npc_move_relearner_greet",
+    "bring me sutro claw fossil shell fossil or muir amber my alcatraz cloning vat revives ancient furries": "npc_fossil_cloner_greet",
+    "embarcadero bike shop take a clipper hover bike so you can shred route 15 san mateo bridge at double speed": "npc_bike_shop_greet",
+    "nothing beats fishing off pier 39 take my old rod and wave down a splashkoi": "npc_fishing_old_greet",
+    "the currents off sausalito carry rare tide furries here is a marin good rod": "npc_fishing_good_greet",
+    "only real bay legends fish half moon marsh take this farallon super rod": "npc_fishing_super_greet",
+    "welcome to san jose coyote creek safari bring trail mix and boop passes remember badge 4 in berkeley already unlocks hm04 heave for boulders": "npc_safari_warden_greet",
+    "ugh alien gravity stabilizers make me seasick thanks for chasing off those x team interns head to embarcadero arena for badge 2 and hm01 shr": "npc_ark_captain_greet",
+    "director kael barricaded floor 8 of salesforce prism tower defeat him upstairs first and i will hand you my rent controlled sf lease": "npc_prism_ceo_greet",
+    "thank you for calming the spirits atop coit spire take this primal flute to wake sleeping snoozebears on highway 1": "npc_mr_fuji_coit_greet",
+    "golden gate winds are perfect for gliding once badge 3 unlocks hm02 glide fast travel straight between every visited bay hub": "npc_glide_pilot_greet",
+    "you made it deep into coyote creek safari claim badge 5 from koga viper to unlock hm03 skim and surf straight out to alcatraz atoll": "npc_skim_surfer_greet",
+    "prof lupin sent me with extra gear badge 1 unlocks hm05 flare for the transbay bart tunnel so grab a cold brew and stay lit": "npc_flare_aide_greet",
+    "new achievement you clicked a glowing crt kiosk welcome to terraformed san francisco vibe check a wild furry and try not to bomb on live gal": "npc_primal_kiosk_1_greet",
+    "new achievement crossed the bay bridge without rage quitting four million viewers are betting on you go wreck the x team in chinatown": "npc_primal_kiosk_2_greet",
+    "new achievement voluntary alcatraz inmate my safety dampeners just melted into molten cheese and honestly i feel fantastic": "npc_primal_kiosk_3_greet",
+    "new achievement made it to the season finale five consecutive bosses zero healing trips back to town give the milky way a show": "npc_primal_kiosk_4_greet",
+    "hey want my samurai duck leekduck trade me a crowsnap": "npc_trade_1_greet",
+    "i befriended a pier street mime mimefox swap me a psifox for it": "npc_trade_2_greet",
+    "need a frostsiren for your squad trade me a swirltoad": "npc_trade_3_greet",
+    "want a rare lickhound i will swap mine for a lazysloth": "npc_trade_4_greet",
+    "trading a digital voxelpup if you have a spare sparkorgi": "npc_trade_5_greet",
+    "trade me a cragwolv and watch it evolve or take my sea dragon coraldrake": "npc_trade_6_greet"
+  }
+}

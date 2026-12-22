@@ -22,6 +22,7 @@ import {
 } from './creatureFactory';
 import { addItemToBag } from './inventoryEngine';
 import { computePrimalAiState, triggerSystemAiEvent } from './primalAiDirector';
+import { hasSpiritLens, isPrismLiberated } from '../data/storyArc';
 import { advanceQuestsOnMove, generateBayQuests } from './questGenerator';
 
 export interface RoamingWildFurry {
@@ -656,6 +657,17 @@ export function movePlayerOnMap(
           sfx: 'bump',
         };
       }
+      // Act III -> Act IV Story Gate: Salesforce Prism Tower requires Spirit Lens from Chinatown Under-Vault!
+      if (nextZone.id === 'salesforce_prism_tower' && !hasSpiritLens(state)) {
+        return {
+          state: {
+            ...state,
+            facing,
+            toast: 'X-Team security scan locked! Defeat Director Kael in Chinatown Under-Vault (F4) for the Spirit Lens first.',
+          },
+          sfx: 'bump',
+        };
+      }
       const nextHeal =
         nextZone.kind === 'SMALL_TOWN' || nextZone.kind === 'MAJOR_CITY' || nextZone.kind === 'ENDGAME_HUB'
           ? nextZone.id
@@ -845,6 +857,16 @@ export function movePlayerOnMap(
   }
   const blockingTrainer = getTrainersInZone(state.zoneId, state.floor).find((t) => t.x === nx && t.y === ny);
   if (blockingTrainer) {
+    if (blockingTrainer.id === 'story_rival_1' && (!state.starterChosen || state.party.length === 0)) {
+      return {
+        state: {
+          ...state,
+          facing,
+          toast: 'Vex: Hey! Go pick your starter Pal from Prof. Lupin inside the Bio-Lab before we spar!',
+        },
+        sfx: 'bump',
+      };
+    }
     if (!state.defeatedTrainers.includes(blockingTrainer.id)) {
       return { state: startTrainerBattle({ ...state, facing }, blockingTrainer.id), sfx: 'encounter' };
     }
@@ -920,6 +942,7 @@ export function movePlayerOnMap(
   const trainersHere = getTrainersInZone(state.zoneId, state.floor);
   for (const tr of trainersHere) {
     if (nextState.defeatedTrainers.includes(tr.id) || tr.sightRange <= 0) continue;
+    if (tr.id === 'story_rival_1' && (!nextState.starterChosen || nextState.party.length === 0)) continue;
     const dist = Math.abs(tr.x - nx) + Math.abs(tr.y - ny);
     if (dist <= tr.sightRange && (tr.x === nx || tr.y === ny)) {
       return { state: startTrainerBattle(nextState, tr.id), sfx: 'encounter' };
@@ -1079,6 +1102,13 @@ export function executeValidatedNpcAction(
   }
 
   if (action === 'GIVE_KEY_ITEM' && npc.keyItemRewardId) {
+    if (npc.id === 'npc_prism_ceo' && !isPrismLiberated(state)) {
+      return {
+        state,
+        ok: false,
+        message: 'Prism Tower CEO: Director Kael is still on Floor 8! Defeat him first and the Rent-Controlled SF Lease is all yours!',
+      };
+    }
     const flag = `CLAIMED_${npc.id}_${npc.keyItemRewardId}`;
     const alreadyOwned =
       state.bag.some((s) => s.itemId === npc.keyItemRewardId) ||

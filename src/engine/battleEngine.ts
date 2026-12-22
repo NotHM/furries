@@ -2,6 +2,7 @@ import { ITEM_BY_ID } from '../data/items';
 import { MOVE_BY_ID } from '../data/moves';
 import { SPECIES_BY_ID } from '../data/species';
 import { BOSS_TRAINERS, TRAINER_BY_ID, createXTeamAmbushProfile } from '../data/entities';
+import { STORY_FLAGS } from '../data/storyArc';
 import { getTypeEffectiveness } from '../data/typesMatrix';
 import {
   OPENING_WILD_QUIPS,
@@ -16,6 +17,7 @@ import {
   BattleBeat,
   BattleModifierId,
   BattleState,
+  BattleVfxKind,
   CreatureInstance,
   GAME_LIMITS,
   GameState,
@@ -41,6 +43,19 @@ const BADGE_HM_UNLOCKS: Record<number, HmAbility> = {
   4: 'HEAVE',
   5: 'SKIM',
 };
+
+function classifyMoveVfx(move: MoveDef): BattleVfxKind {
+  if (move.category === 'Status') {
+    if (move.statStage) return move.statStage.target === 'SELF' ? 'BUFF' : 'DEBUFF';
+    return 'STATUS_ICON';
+  }
+  if (move.category === 'Special') {
+    if (move.type === 'Tide' || move.type === 'Gale' || move.type === 'Mind') return 'WAVE';
+    if (move.power >= 80) return 'BEAM';
+    return 'PROJECTILE';
+  }
+  return move.power >= 75 ? 'BURST' : 'SLASH';
+}
 
 function defaultStages() {
   return { atk: 0, def: 0, spAtk: 0, spDef: 0, spd: 0 };
@@ -427,6 +442,24 @@ function resolvePostVictory(state: GameState, battle: BattleState): GameState {
       next.primalAi = triggerSystemAiEvent(next.primalAi, next.badges.length, 'RIVAL_DEFEATED', {
         zoneName: next.zoneId,
       });
+      if (tr.id === 'story_rival_1' && !next.storyFlags.includes(STORY_FLAGS.RIVAL_1_DONE)) {
+        next.storyFlags = [...next.storyFlags, STORY_FLAGS.RIVAL_1_DONE];
+      }
+    }
+
+    // Canonical Plot Milestone Flags!
+    if (tr.id === 'boss_kael_1' && !next.storyFlags.includes(STORY_FLAGS.SPIRIT_LENS_OBTAINED)) {
+      next.storyFlags = [...next.storyFlags, STORY_FLAGS.SPIRIT_LENS_OBTAINED];
+      const lensRes = addItemToBag(next, 'key_spirit_lens', 1);
+      if (lensRes.ok) next = lensRes.state;
+      logs.push('STORY MILESTONE! Seized the Spirit Lens! Salesforce Prism Tower is now unlocked!');
+    }
+    if (tr.id === 'story_kael_2' && !next.storyFlags.includes(STORY_FLAGS.PRISM_LIBERATED)) {
+      next.storyFlags = [...next.storyFlags, STORY_FLAGS.PRISM_LIBERATED];
+      logs.push('ACT IV UNLOCKED! Salesforce Prism Tower liberated! Visit the CEO for your SF Lease!');
+    }
+    if (tr.id === 'boss_gym_8' && !next.storyFlags.includes(STORY_FLAGS.TWIN_PEAKS_CLEARED)) {
+      next.storyFlags = [...next.storyFlags, STORY_FLAGS.TWIN_PEAKS_CLEARED];
     }
 
     if (tr.badgeIndex && !next.badges.includes(tr.badgeIndex)) {
@@ -474,6 +507,9 @@ function resolvePostVictory(state: GameState, battle: BattleState): GameState {
         phase: 'champion',
         gauntletLocked: false,
         gauntletProgress: 5,
+        storyFlags: next.storyFlags.includes(STORY_FLAGS.CHAMPION_CROWNED)
+          ? next.storyFlags
+          : [...next.storyFlags, STORY_FLAGS.CHAMPION_CROWNED],
         primalAi: computePrimalAiState(
           8,
           'NEW ACHIEVEMENT! SF BAY CHAMPION! ALL 5 GAUNTLET BOSSES CRUSHED! SAN ANDREAS ZERO-ORIGIN ABYSS UNLOCKED!',
@@ -507,7 +543,17 @@ function finalizeTurnChecks(
       const label = side === 'ENEMY' ? formatEnemyPrefix(battle, spName) : mon.nickname || spName;
       const msg = `${label} took ${tick} ${mon.status} damage!`;
       battle.log.push(msg);
-      beats.push({ actor: 'SYSTEM', text: msg, damage: tick, targetSide: side });
+      beats.push({
+        actor: 'SYSTEM',
+        phase: 'STATUS',
+        text: msg,
+        damage: tick,
+        targetSide: side,
+        vfxKind: 'STATUS_ICON',
+        playerHpAfter: party[battle.activePlayerIdx].currentHp,
+        enemyHpAfter: battle.enemyTeam[battle.activeEnemyIdx].currentHp,
+        durationMs: 520,
+      });
     }
   }
 
@@ -670,13 +716,39 @@ function runSingleSideAttack(
 
   if (mvSlot.currentPp > 0) mvSlot.currentPp -= 1;
   const useMsg = `${atkName} used ${mv.name}!`;
+  const prePlayerHp = party[battle.activePlayerIdx].currentHp;
+  const preEnemyHp = battle.enemyTeam[battle.activeEnemyIdx].currentHp;
+  const vfxKind = classifyMoveVfx(mv);
   battle.log.push(useMsg);
+
+  // Beat 1: Move announcement (HP frozen at pre-hit values so the player sees their move coming!)
+  beats.push({
+    actor: side,
+    phase: 'ANNOUNCE',
+    text: useMsg,
+    moveName: mv.name,
+    moveType: mv.type,
+    moveCategory: mv.category,
+    targetSide,
+    playerHpAfter: prePlayerHp,
+    enemyHpAfter: preEnemyHp,
+    vibeAfter: battle.vibeMeter,
+    bondAfter: battle.bondGauge,
+    durationMs: 520,
+  });
 
   const accMod = battle.activeModifier === 'FOG_BANK' ? -10 : 0;
   if (rng() * 100 > Math.max(40, mv.accuracy + accMod)) {
     const missMsg = `${atkName}'s ${mv.name} missed!`;
     battle.log.push(missMsg);
-    beats.push({ actor: side, text: missMsg });
+    beats.push({
+      actor: side,
+      phase: 'RESULT',
+      text: missMsg,
+      playerHpAfter: prePlayerHp,
+      enemyHpAfter: preEnemyHp,
+      durationMs: 580,
+    });
     return;
   }
 
@@ -693,28 +765,52 @@ function runSingleSideAttack(
     if (res.effectiveness === 0) {
       const msg = `It doesn't affect ${defName}...`;
       battle.log.push(msg);
-      beats.push({ actor: side, text: `${useMsg} ${msg}`, damage: 0, effectiveness: 0, targetSide });
-    } else {
-      def.currentHp = Math.max(0, def.currentHp - res.damage);
-      let extra = '';
-      if (res.crit) {
-        battle.log.push('A critical hit!');
-        extra += ' CRIT!';
-      }
-      if (res.effectiveness >= 2) {
-        battle.log.push('It is super effective!');
-        extra += ' SUPER EFFECTIVE!';
-      } else if (res.effectiveness < 1) {
-        battle.log.push('It is not very effective...');
-      }
       beats.push({
         actor: side,
-        text: `${useMsg}${extra}`,
+        phase: 'RESULT',
+        text: msg,
+        damage: 0,
+        effectiveness: 0,
+        targetSide,
+        playerHpAfter: prePlayerHp,
+        enemyHpAfter: preEnemyHp,
+        durationMs: 620,
+      });
+    } else {
+      def.currentHp = Math.max(0, def.currentHp - res.damage);
+
+      // Beat 2: Elemental VFX + Hit-Stop + Damage popup + HP drain on ONLY the struck target!
+      beats.push({
+        actor: side,
+        phase: 'ATTACK',
+        text: `${defName} took ${res.damage} damage!`,
         damage: res.damage,
         crit: res.crit,
         effectiveness: res.effectiveness,
+        moveName: mv.name,
+        moveType: mv.type,
+        moveCategory: mv.category,
+        vfxKind,
         targetSide,
+        playerHpAfter: party[battle.activePlayerIdx].currentHp,
+        enemyHpAfter: battle.enemyTeam[battle.activeEnemyIdx].currentHp,
+        vibeAfter: battle.vibeMeter,
+        bondAfter: battle.bondGauge,
+        durationMs: 680,
       });
+
+      const resultNotes: string[] = [];
+      if (res.crit) {
+        battle.log.push('A critical hit!');
+        resultNotes.push('A critical hit!');
+      }
+      if (res.effectiveness >= 2) {
+        battle.log.push('It is super effective!');
+        resultNotes.push('It is super effective!');
+      } else if (res.effectiveness < 1) {
+        battle.log.push('It is not very effective...');
+        resultNotes.push('It is not very effective...');
+      }
 
       // Combat synergy with Vibe Check!
       if (side === 'PLAYER' && (battle.kind === 'WILD' || battle.kind === 'LEGENDARY') && def.currentHp > 0) {
@@ -734,38 +830,120 @@ function runSingleSideAttack(
         battle.vibeMood = moodFromVibe(battle.vibeMeter);
       }
 
+      // Beat 3: Optional Crit / Effectiveness reaction beat!
+      if (resultNotes.length > 0) {
+        beats.push({
+          actor: side,
+          phase: 'RESULT',
+          text: resultNotes.join(' '),
+          crit: res.crit,
+          effectiveness: res.effectiveness,
+          targetSide,
+          playerHpAfter: party[battle.activePlayerIdx].currentHp,
+          enemyHpAfter: battle.enemyTeam[battle.activeEnemyIdx].currentHp,
+          vibeAfter: battle.vibeMeter,
+          bondAfter: battle.bondGauge,
+          durationMs: 620,
+        });
+      }
+
       if (mv.drainRatio) {
         const heal = Math.max(1, Math.floor(res.damage * mv.drainRatio));
         atk.currentHp = Math.min(atk.maxHp, atk.currentHp + heal);
-        battle.log.push(`${atkName} drained ${heal} HP!`);
+        const drainMsg = `${atkName} drained ${heal} HP!`;
+        battle.log.push(drainMsg);
+        beats.push({
+          actor: side,
+          phase: 'HEAL',
+          text: drainMsg,
+          heal,
+          targetSide: side,
+          playerHpAfter: party[battle.activePlayerIdx].currentHp,
+          enemyHpAfter: battle.enemyTeam[battle.activeEnemyIdx].currentHp,
+          durationMs: 500,
+        });
       }
       if (mv.recoilRatio) {
         const rec = Math.max(1, Math.floor(res.damage * mv.recoilRatio));
         atk.currentHp = Math.max(0, atk.currentHp - rec);
-        battle.log.push(`${atkName} took ${rec} recoil damage!`);
+        const recMsg = `${atkName} took ${rec} recoil damage!`;
+        battle.log.push(recMsg);
+        beats.push({
+          actor: side,
+          phase: 'STATUS',
+          text: recMsg,
+          damage: rec,
+          targetSide: side,
+          playerHpAfter: party[battle.activePlayerIdx].currentHp,
+          enemyHpAfter: battle.enemyTeam[battle.activeEnemyIdx].currentHp,
+          durationMs: 500,
+        });
       }
     }
   } else if (mv.drainRatio) {
     const heal = Math.max(1, Math.floor(atk.maxHp * mv.drainRatio));
     atk.currentHp = Math.min(atk.maxHp, atk.currentHp + heal);
-    battle.log.push(`${atkName} recovered ${heal} HP!`);
-    beats.push({ actor: side, text: `${atkName} recovered ${heal} HP!`, heal, targetSide: side });
+    const healMsg = `${atkName} recovered ${heal} HP!`;
+    battle.log.push(healMsg);
+    beats.push({
+      actor: side,
+      phase: 'HEAL',
+      text: healMsg,
+      heal,
+      vfxKind: 'BUFF',
+      targetSide: side,
+      playerHpAfter: party[battle.activePlayerIdx].currentHp,
+      enemyHpAfter: battle.enemyTeam[battle.activeEnemyIdx].currentHp,
+      durationMs: 620,
+    });
   } else {
-    beats.push({ actor: side, text: useMsg });
+    beats.push({
+      actor: side,
+      phase: 'VFX',
+      text: `${atkName} shifted the tempo!`,
+      moveType: mv.type,
+      moveCategory: mv.category,
+      vfxKind,
+      targetSide: mv.statStage?.target === 'SELF' ? side : targetSide,
+      playerHpAfter: prePlayerHp,
+      enemyHpAfter: preEnemyHp,
+      durationMs: 560,
+    });
   }
 
   if (mv.statusEffect && def.currentHp > 0 && def.status === 'NONE' && rng() < mv.statusEffect.chance) {
     def.status = mv.statusEffect.status;
-    battle.log.push(`${defName} was afflicted with ${mv.statusEffect.status}!`);
+    const stMsg = `${defName} was afflicted with ${mv.statusEffect.status}!`;
+    battle.log.push(stMsg);
+    beats.push({
+      actor: side,
+      phase: 'STATUS',
+      text: stMsg,
+      vfxKind: 'STATUS_ICON',
+      targetSide,
+      playerHpAfter: party[battle.activePlayerIdx].currentHp,
+      enemyHpAfter: battle.enemyTeam[battle.activeEnemyIdx].currentHp,
+      durationMs: 520,
+    });
   }
 
   if (mv.statStage && rng() < mv.statStage.chance) {
+    const stageTargetSide = mv.statStage.target === 'SELF' ? side : targetSide;
     const targetStages = mv.statStage.target === 'SELF' ? atkStages : defStages;
     const key = mv.statStage.stat;
     targetStages[key] = Math.max(-6, Math.min(6, targetStages[key] + mv.statStage.delta));
-    battle.log.push(
-      `${mv.statStage.target === 'SELF' ? atkName : defName}'s ${key.toUpperCase()} ${mv.statStage.delta > 0 ? 'rose' : 'fell'}!`
-    );
+    const sMsg = `${mv.statStage.target === 'SELF' ? atkName : defName}'s ${key.toUpperCase()} ${mv.statStage.delta > 0 ? 'rose' : 'fell'}!`;
+    battle.log.push(sMsg);
+    beats.push({
+      actor: side,
+      phase: 'STATUS',
+      text: sMsg,
+      vfxKind: mv.statStage.delta > 0 ? 'BUFF' : 'DEBUFF',
+      targetSide: stageTargetSide,
+      playerHpAfter: party[battle.activePlayerIdx].currentHp,
+      enemyHpAfter: battle.enemyTeam[battle.activeEnemyIdx].currentHp,
+      durationMs: 500,
+    });
   }
 }
 
@@ -977,7 +1155,20 @@ export function performVibeAction(
   battle.vibeMood = moodFromVibe(battle.vibeMeter);
   battle.enemyQuip = quip;
   battle.log.push(logLine);
-  const beats: BattleBeat[] = [{ actor: 'CAPTURE', text: logLine }];
+  const beats: BattleBeat[] = [
+    {
+      actor: 'PLAYER',
+      phase: 'VIBE',
+      text: logLine,
+      vfxKind: 'VIBE_HEART',
+      targetSide: 'ENEMY',
+      vibeAfter: battle.vibeMeter,
+      bondAfter: battle.bondGauge,
+      playerHpAfter: party[battle.activePlayerIdx].currentHp,
+      enemyHpAfter: target.currentHp,
+      durationMs: 720,
+    },
+  ];
 
   if (battle.vibeMeter >= 100) {
     return finalizeSuccessfulRecruit({ ...state, party }, battle, 'vibe_check');

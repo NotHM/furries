@@ -19,6 +19,7 @@ import {
   type BattleMusicGenreId,
   type MusicTrackId,
 } from '../audio/chiptuneMusic';
+import { audioEngine } from '../audio/voiceAndChipEngine';
 import { ITEM_BY_ID } from '../data/items';
 import { MOVE_BY_ID } from '../data/moves';
 import { SPECIES_BY_ID } from '../data/species';
@@ -27,8 +28,9 @@ import { TYPE_COLORS, getTypeEffectiveness } from '../data/typesMatrix';
 import { VIBE_ARCHETYPE_META } from '../data/vibeCheckData';
 import { estimateVibeGainPct } from '../engine/battleEngine';
 import type { QwenSvgAngle } from '../engine/qwenSvgRuntime';
-import type { GameState } from '../types/core';
+import type { BattleBeat, GameState } from '../types/core';
 import { BattleBackdrop } from './battleBackdrops';
+import { BattleVfxLayer } from './battleVfx';
 import { QwenSvgView } from './QwenSvgView';
 
 interface BattleStageProps {
@@ -75,29 +77,161 @@ export const BattleStage: React.FC<BattleStageProps> = ({
   const [shakeStage, setShakeStage] = useState(false);
   const [vibeBurstKey, setVibeBurstKey] = useState(0);
   const [popupKey, setPopupKey] = useState(0);
+  const [speedMult, setSpeedMult] = useState<1 | 1.5 | 2>(1);
+  const [beatQueue, setBeatQueue] = useState<BattleBeat[]>([]);
+  const [beatIdx, setBeatIdx] = useState(-1);
+  const [displayPlayerHp, setDisplayPlayerHp] = useState<number | null>(null);
+  const [displayEnemyHp, setDisplayEnemyHp] = useState<number | null>(null);
+  const [displayVibe, setDisplayVibe] = useState<number | null>(null);
+  const [displayBond, setDisplayBond] = useState<number | null>(null);
+  const [skipToken, setSkipToken] = useState(0);
+  const lastTurnRef = React.useRef<number>(0);
+  const introPlayedRef = React.useRef<string | null>(null);
 
   const battle = state.battle;
 
   useEffect(() => {
-    if (!battle) return;
+    if (!battle) {
+      lastTurnRef.current = 0;
+      introPlayedRef.current = null;
+      setBeatQueue([]);
+      setBeatIdx(-1);
+      setDisplayPlayerHp(null);
+      setDisplayEnemyHp(null);
+      setDisplayVibe(null);
+      setDisplayBond(null);
+      return;
+    }
     const unsub = chiptuneMusic.subscribe(setActiveTrack);
     chiptuneMusic.startBattleMusic(battle.kind);
+    if (battle.trainerId && introPlayedRef.current !== battle.trainerId) {
+      introPlayedRef.current = battle.trainerId;
+      void audioEngine.prefetchBattleVoices(battle.trainerId);
+      void audioEngine.playClipIfExists(
+        `${battle.trainerId}_intro`,
+        battle.trainerName ?? 'Trainer'
+      );
+    } else if (battle.isXTeamAmbush && introPlayedRef.current !== 'xteam') {
+      introPlayedRef.current = 'xteam';
+      void audioEngine.playClipIfExists('xteam_intro_1', 'The X-Team');
+    }
     return () => {
       unsub();
       chiptuneMusic.startOverworldMusic();
     };
-  }, [battle?.kind]);
+  }, [battle?.kind, battle?.trainerId, battle?.isXTeamAmbush]);
+
+  // Enqueue turn beats so player & enemy attacks NEVER resolve in the same frame!
+  useEffect(() => {
+    if (!battle) return;
+    if (battle.turn <= 1) {
+      lastTurnRef.current = battle.turn;
+      setBeatQueue([]);
+      setBeatIdx(-1);
+      setDisplayPlayerHp(null);
+      setDisplayEnemyHp(null);
+      setDisplayVibe(null);
+      setDisplayBond(null);
+      return;
+    }
+    if (battle.turn === lastTurnRef.current) return;
+    lastTurnRef.current = battle.turn;
+    const beats = battle.lastBeats ?? [];
+    if (beats.length === 0) {
+      setBeatQueue([]);
+      setBeatIdx(-1);
+      setDisplayPlayerHp(null);
+      setDisplayEnemyHp(null);
+      return;
+    }
+    setBeatQueue(beats);
+    setBeatIdx(0);
+    setPopupKey((k) => k + 1);
+  }, [battle?.turn, battle?.lastBeats]);
+
+  const activeBeat: BattleBeat | null =
+    beatIdx >= 0 && beatIdx < beatQueue.length ? beatQueue[beatIdx] : null;
+  const isAnimatingTurn = activeBeat !== null;
 
   useEffect(() => {
-    if (!battle || battle.turn <= 1) return;
-    setPopupKey((k) => k + 1);
-    const hasDmg = battle.lastBeats?.some((b) => (b.damage ?? 0) > 0);
-    if (hasDmg) {
+    if (!activeBeat || beatIdx < 0) return;
+    if (typeof activeBeat.playerHpAfter === 'number') setDisplayPlayerHp(activeBeat.playerHpAfter);
+    if (typeof activeBeat.enemyHpAfter === 'number') setDisplayEnemyHp(activeBeat.enemyHpAfter);
+    if (typeof activeBeat.vibeAfter === 'number') setDisplayVibe(activeBeat.vibeAfter);
+    if (typeof activeBeat.bondAfter === 'number') setDisplayBond(activeBeat.bondAfter);
+
+    const hasHit = activeBeat.phase === 'ATTACK' && (activeBeat.damage ?? 0) > 0;
+    if (hasHit) {
+      setPopupKey((k) => k + 1);
       setShakeStage(true);
-      const t = window.setTimeout(() => setShakeStage(false), 280);
-      return () => window.clearTimeout(t);
+      audioEngine.playSfx('hit');
+    } else if (activeBeat.phase === 'VIBE') {
+      setVibeBurstKey((k) => k + 1);
+      audioEngine.playSfx('puzzle');
     }
-  }, [battle?.turn]);
+    const shakeTimer = hasHit
+      ? window.setTimeout(() => setShakeStage(false), Math.round(280 / speedMult))
+      : null;
+
+    const baseMs = activeBeat.durationMs ?? 560;
+    const delay = Math.max(180, Math.round(baseMs / speedMult));
+    const timer = window.setTimeout(() => {
+      if (beatIdx + 1 < beatQueue.length) {
+        setBeatIdx(beatIdx + 1);
+      } else {
+        setBeatIdx(-1);
+        setBeatQueue([]);
+        setDisplayPlayerHp(null);
+        setDisplayEnemyHp(null);
+        setDisplayVibe(null);
+        setDisplayBond(null);
+      }
+    }, delay);
+
+    return () => {
+      window.clearTimeout(timer);
+      if (shakeTimer) window.clearTimeout(shakeTimer);
+    };
+  }, [beatIdx, beatQueue, speedMult, skipToken]);
+
+  const advanceBeat = () => {
+    if (!isAnimatingTurn) return;
+    if (beatIdx + 1 < beatQueue.length) {
+      setBeatIdx(beatIdx + 1);
+      setSkipToken((s) => s + 1);
+    } else {
+      setBeatIdx(-1);
+      setBeatQueue([]);
+      setDisplayPlayerHp(null);
+      setDisplayEnemyHp(null);
+      setDisplayVibe(null);
+      setDisplayBond(null);
+    }
+  };
+
+  useEffect(() => {
+    if (!isAnimatingTurn) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        advanceBeat();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isAnimatingTurn, beatIdx, beatQueue.length]);
+
+  useEffect(() => {
+    if (!battle?.finished || battle.finished !== 'WIN') return;
+    if (battle.trainerId) {
+      void audioEngine.playClipIfExists(
+        `${battle.trainerId}_defeat`,
+        battle.trainerName ?? 'Trainer'
+      );
+    } else if (battle.isXTeamAmbush) {
+      void audioEngine.playClipIfExists('xteam_defeat_1', 'The X-Team');
+    }
+  }, [battle?.finished]);
 
   if (!battle) return null;
 
@@ -108,7 +242,9 @@ export const BattleStage: React.FC<BattleStageProps> = ({
   const zone = ZONE_BY_ID[state.zoneId];
 
   const isWildBattle = battle.kind === 'WILD' || battle.kind === 'LEGENDARY';
-  const vibeMeter = Math.min(100, Math.max(0, battle.vibeMeter ?? 0));
+  const shownPlayerHp = displayPlayerHp !== null ? displayPlayerHp : playerMon.currentHp;
+  const shownEnemyHp = displayEnemyHp !== null ? displayEnemyHp : enemyMon.currentHp;
+  const vibeMeter = Math.min(100, Math.max(0, displayVibe !== null ? displayVibe : battle.vibeMeter ?? 0));
   const vibeMeta = battle.vibeArchetype ? VIBE_ARCHETYPE_META[battle.vibeArchetype] : null;
   const perksInBag = state.bag.filter((s) => {
     const it = ITEM_BY_ID[s.itemId];
@@ -119,14 +255,41 @@ export const BattleStage: React.FC<BattleStageProps> = ({
     return it && it.category === 'CONSUMABLE' && (it.healHp || it.curesStatus || it.statBoost) && s.quantity > 0;
   });
 
-  const pHpPct = Math.max(0, Math.round((playerMon.currentHp / playerMon.maxHp) * 100));
-  const eHpPct = Math.max(0, Math.round((enemyMon.currentHp / enemyMon.maxHp) * 100));
+  const pHpPct = Math.max(0, Math.round((shownPlayerHp / Math.max(1, playerMon.maxHp)) * 100));
+  const eHpPct = Math.max(0, Math.round((shownEnemyHp / Math.max(1, enemyMon.maxHp)) * 100));
   const expPct = Math.min(100, Math.max(4, Math.round((playerMon.exp / Math.max(1, playerMon.nextLevelExp)) * 100)));
-  const bondPct = Math.min(100, Math.max(0, battle.bondGauge ?? 0));
+  const bondPct = Math.min(100, Math.max(0, displayBond !== null ? displayBond : battle.bondGauge ?? 0));
 
-  const enemyDmgBeat = battle.lastBeats?.find((b) => b.targetSide === 'ENEMY' && (b.damage ?? 0) > 0);
-  const playerDmgBeat = battle.lastBeats?.find((b) => b.targetSide === 'PLAYER' && (b.damage ?? 0) > 0);
-  const playerHealBeat = battle.lastBeats?.find((b) => b.targetSide === 'PLAYER' && (b.heal ?? 0) > 0);
+  const enemyDmgBeat =
+    activeBeat && activeBeat.targetSide === 'ENEMY' && (activeBeat.damage ?? 0) > 0
+      ? activeBeat
+      : null;
+  const playerDmgBeat =
+    activeBeat && activeBeat.targetSide === 'PLAYER' && (activeBeat.damage ?? 0) > 0
+      ? activeBeat
+      : null;
+  const playerHealBeat =
+    activeBeat && activeBeat.targetSide === 'PLAYER' && (activeBeat.heal ?? 0) > 0
+      ? activeBeat
+      : null;
+
+  const livePlayerAnim: 'idle' | 'attack' | 'hit' | 'faint' = activeBeat
+    ? activeBeat.actor === 'PLAYER' && activeBeat.phase === 'ATTACK'
+      ? 'attack'
+      : activeBeat.targetSide === 'PLAYER' && (activeBeat.damage ?? 0) > 0 && activeBeat.phase !== 'ANNOUNCE'
+      ? 'hit'
+      : 'idle'
+    : battle.playerAnim;
+  const liveEnemyAnim: 'idle' | 'attack' | 'hit' | 'faint' | 'vibed' = activeBeat
+    ? activeBeat.actor === 'ENEMY' && activeBeat.phase === 'ATTACK'
+      ? 'attack'
+      : activeBeat.targetSide === 'ENEMY' && (activeBeat.damage ?? 0) > 0 && activeBeat.phase !== 'ANNOUNCE'
+      ? 'hit'
+      : activeBeat.phase === 'VIBE'
+      ? 'vibed'
+      : 'idle'
+    : battle.enemyAnim;
+  const cycleSpeed = () => setSpeedMult((s) => (s === 1 ? 1.5 : s === 1.5 ? 2 : 1));
 
   const cycleMusicGenre = () => {
     const idx = BATTLE_GENRE_LIST.findIndex((t) => t.id === activeTrack);
@@ -159,8 +322,19 @@ export const BattleStage: React.FC<BattleStageProps> = ({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className={`relative w-full aspect-[16/10] max-h-[52vh] rounded-lg overflow-hidden gb-bezel select-none ${shakeStage ? 'rpg-shake' : ''}`}>
+      <div
+        onClick={isAnimatingTurn ? advanceBeat : undefined}
+        className={`relative w-full aspect-[16/10] max-h-[52vh] rounded-lg overflow-hidden gb-bezel select-none ${shakeStage ? 'rpg-shake' : ''} ${isAnimatingTurn ? 'cursor-pointer' : ''}`}
+      >
         <BattleBackdrop zoneId={state.zoneId} biome={zone?.biome} isXTeam={battle.isXTeamAmbush} />
+        {activeBeat && (activeBeat.phase === 'ATTACK' || activeBeat.phase === 'VFX' || activeBeat.phase === 'VIBE' || activeBeat.phase === 'STATUS' || activeBeat.phase === 'HEAL') && (
+          <BattleVfxLayer
+            vfxKind={activeBeat.vfxKind}
+            moveType={activeBeat.moveType}
+            targetSide={activeBeat.targetSide}
+            vfxKey={`${battle.turn}-${beatIdx}-${popupKey}`}
+          />
+        )}
 
         {/* Top Bar Overlay */}
         <div className="absolute top-2 left-2 right-2 flex items-center justify-between gap-1 pointer-events-none flex-wrap">
@@ -192,6 +366,17 @@ export const BattleStage: React.FC<BattleStageProps> = ({
                 <LogOut className="w-2.5 h-2.5" /> PEACE OUT
               </button>
             )}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                cycleSpeed();
+              }}
+              title="Toggle battle animation speed"
+              className="px-2 py-0.5 rounded bg-[#d49a2a] hover:bg-[#bf8922] border-2 border-[#1d211f] text-[9px] font-black text-[#1d211f]"
+            >
+              {speedMult}x
+            </button>
             <button
               type="button"
               onClick={cycleMusicGenre}
@@ -251,13 +436,13 @@ export const BattleStage: React.FC<BattleStageProps> = ({
               </div>
               <div className="flex justify-between text-[8px] font-black text-[#1d6f8a] mt-0.5">
                 <span>VIBE {vibeMeter}%</span>
-                <span>HP {enemyMon.currentHp}/{enemyMon.maxHp}</span>
+                <span>HP {shownEnemyHp}/{enemyMon.maxHp}</span>
               </div>
             </div>
           )}
           {!isWildBattle && (
             <div className="flex justify-between text-[8px] font-bold text-[#545047] mt-0.5">
-              <span>HP {enemyMon.currentHp}/{enemyMon.maxHp}</span>
+              <span>HP {shownEnemyHp}/{enemyMon.maxHp}</span>
               {battle.enemyTeam.length > 1 && (
                 <span>{battle.enemyTeam.filter((e) => e.currentHp > 0).length}/{battle.enemyTeam.length} left</span>
               )}
@@ -295,9 +480,9 @@ export const BattleStage: React.FC<BattleStageProps> = ({
             speciesId={enemyMon.speciesId}
             angle={enemyAngle}
             wireframe={wireframe}
-            animState={battle.enemyAnim}
+            animState={liveEnemyAnim}
             playCryOnClick
-            className="w-full h-full drop-shadow-[0_4px_4px_rgba(29,33,31,0.38)]"
+            className={`w-full h-full drop-shadow-[0_4px_4px_rgba(29,33,31,0.38)] ${liveEnemyAnim === 'hit' ? 'battle-hit-flash' : ''}`}
           />
           {!hideRotateButtons && (
             <button
@@ -331,9 +516,9 @@ export const BattleStage: React.FC<BattleStageProps> = ({
             speciesId={playerMon.speciesId}
             angle={playerAngle}
             wireframe={wireframe}
-            animState={battle.playerAnim}
+            animState={livePlayerAnim}
             playCryOnClick
-            className="w-full h-full drop-shadow-[0_5px_5px_rgba(29,33,31,0.42)]"
+            className={`w-full h-full drop-shadow-[0_5px_5px_rgba(29,33,31,0.42)] ${livePlayerAnim === 'hit' ? 'battle-hit-flash' : ''}`}
           />
           {!hideRotateButtons && (
             <button
@@ -378,7 +563,7 @@ export const BattleStage: React.FC<BattleStageProps> = ({
             />
           </div>
           <div className="flex justify-between items-center text-[9px] font-black text-[#1d211f] mt-0.5">
-            <span>HP {playerMon.currentHp}/{playerMon.maxHp}</span>
+            <span>HP {shownPlayerHp}/{playerMon.maxHp}</span>
             <span className="text-[#9c4221]">SYNC {bondPct}%</span>
           </div>
           <div className="w-full h-1.5 bg-[#eae0c8] rounded-full overflow-hidden mt-0.5 border border-[#1d211f]/40">
@@ -387,24 +572,47 @@ export const BattleStage: React.FC<BattleStageProps> = ({
         </div>
       </div>
 
-      {/* 3-Line Color-Coded Battle Log */}
-      <div className="rpg-parchment rounded-lg px-3 py-2 min-h-[70px] text-xs font-bold leading-snug space-y-0.5">
-        {battle.log.slice(-3).map((line, i, arr) => {
-          const isLast = i === arr.length - 1;
-          const colorClass = /CRIT|2x|SUPER|RECRUIT|JOINED/i.test(line)
-            ? 'text-[#2c6e49]'
-            : /miss|fainted|roast|rejected|refused|burn|poison/i.test(line)
-            ? 'text-[#9c4221]'
-            : isLast
-            ? 'text-[#1d211f]'
-            : 'text-[#666055] text-[11px]';
-          return (
-            <div key={i} className={colorClass}>
-              {isLast ? '> ' : ''}
-              {line}
+      {/* Sequenced Live Beat Box vs 3-Line Battle Log */}
+      <div
+        onClick={isAnimatingTurn ? advanceBeat : undefined}
+        className={`rpg-parchment rounded-lg px-3 py-2 min-h-[70px] text-xs font-bold leading-snug space-y-0.5 ${isAnimatingTurn ? 'cursor-pointer ring-2 ring-[#d49a2a]' : ''}`}
+      >
+        {isAnimatingTurn && activeBeat ? (
+          <div className="flex flex-col justify-between min-h-[52px]">
+            <div className="flex items-center justify-between gap-2 text-[10px] font-black text-[#9c4221] uppercase tracking-wider">
+              <span>
+                {activeBeat.actor === 'PLAYER'
+                  ? 'YOUR TURN'
+                  : activeBeat.actor === 'ENEMY'
+                  ? 'FOE TURN'
+                  : 'BATTLE UPDATE'}
+              </span>
+              <span className="text-[#666055]">
+                {beatIdx + 1}/{beatQueue.length} · Tap / Space
+              </span>
             </div>
-          );
-        })}
+            <div className="text-sm font-black text-[#1d211f] leading-snug">
+              &gt; {activeBeat.text}
+            </div>
+          </div>
+        ) : (
+          battle.log.slice(-3).map((line, i, arr) => {
+            const isLast = i === arr.length - 1;
+            const colorClass = /CRIT|2x|SUPER|RECRUIT|JOINED/i.test(line)
+              ? 'text-[#2c6e49]'
+              : /miss|fainted|roast|rejected|refused|burn|poison/i.test(line)
+              ? 'text-[#9c4221]'
+              : isLast
+              ? 'text-[#1d211f]'
+              : 'text-[#666055] text-[11px]';
+            return (
+              <div key={i} className={colorClass}>
+                {isLast ? '> ' : ''}
+                {line}
+              </div>
+            );
+          })
+        )}
       </div>
 
       {/* Post-Spar Respect Recruit Banner */}
@@ -459,8 +667,16 @@ export const BattleStage: React.FC<BattleStageProps> = ({
         </div>
       )}
 
-      {/* Finished vs Active Controls */}
-      {battle.finished && !battle.pendingPostSparRecruit ? (
+      {/* Finished vs Active Controls (locked cleanly while turn beats play!) */}
+      {isAnimatingTurn ? (
+        <button
+          type="button"
+          onClick={advanceBeat}
+          className="w-full py-3 rounded-lg bg-[#eae0c8] hover:bg-[#ded0b0] border-2 border-[#1d211f] text-[#1d211f] font-black text-xs tracking-wider"
+        >
+          SKIP BEAT ({beatIdx + 1}/{beatQueue.length}) &gt;
+        </button>
+      ) : battle.finished && !battle.pendingPostSparRecruit ? (
         <button
           type="button"
           onClick={onFinishClose}

@@ -32,6 +32,7 @@ import { getNpcsInZone } from './data/entities';
 import { buildInteriorLayout } from './data/interiors';
 import { SPECIES_BY_ID } from './data/species';
 import { ZONE_BY_ID } from './data/sfWorld';
+import { getCurrentStoryObjective } from './data/storyArc';
 import {
   acceptPostSparRecruit,
   answerVibeBanter,
@@ -256,6 +257,8 @@ export function App() {
   useEffect(() => {
     if (state.phase === 'playing') {
       bleMeshService.startPresenceLoop(state);
+      void audioEngine.preloadBootVoices();
+      void audioEngine.prefetchZoneVoices(state.zoneId);
     }
   }, [state.phase, state.zoneId, state.badges.length]);
 
@@ -426,12 +429,16 @@ export function App() {
     setState(playing);
     audioEngine.playSfx('victory');
     chiptuneMusic.startOverworldMusic();
-    void audioEngine.speakNpcLine(
-      fresh.primalAi.broadcastTicker,
-      'System AI',
-      'primal_ai_overmind',
-      1
-    );
+    void audioEngine.playClipIfExists('system_stage_1', 'System AI').then((played) => {
+      if (!played) {
+        void audioEngine.speakNpcLine(
+          fresh.primalAi.broadcastTicker,
+          'System AI',
+          'primal_ai_overmind',
+          1
+        );
+      }
+    });
   };
 
   const handleContinueSlot = (slotId: SaveSlotId) => {
@@ -1018,6 +1025,28 @@ export function App() {
               })}
             </div>
           </div>
+
+          {/* 5-Act Story Objective Tracker */}
+          {(() => {
+            const obj = getCurrentStoryObjective(state);
+            return (
+              <div className="rpg-parchment rounded-xl p-3 space-y-1.5">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-[10px] font-black text-[#1d6f8a] tracking-wide truncate">
+                    {obj.actTitle}
+                  </span>
+                  <span className="text-[9.5px] font-black px-1.5 py-0.5 rounded bg-[#2c6e49] text-[#fbf7ec] shrink-0">
+                    {obj.progressPct}%
+                  </span>
+                </div>
+                <div className="text-xs font-black text-[#1d211f] leading-snug">{obj.title}</div>
+                <p className="text-[10.5px] font-semibold text-[#3f3b33] leading-snug">{obj.hint}</p>
+                <div className="w-full h-1.5 bg-[#eae0c8] rounded-full overflow-hidden border border-[#1d211f]/40">
+                  <div className="h-full bg-[#c94a29] transition-all duration-300" style={{ width: `${obj.progressPct}%` }} />
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Active Quest Tracker */}
           <div className="rpg-parchment rounded-xl p-3 space-y-1.5">
